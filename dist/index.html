@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <meta
+      name="description"
+      content="Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành."
+    />
+    <title>Lộ trình AI</title>
+    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=education" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/styles/styles.css" />
+    <link rel="stylesheet" href="assets/styles/diagrams.css" />
+    <link rel="stylesheet" href="assets/styles/route-plan.css" />
+    <link rel="stylesheet" href="assets/styles/ui.css" />
+    <script defer src="assets/scripts/icons.js"></script>
+    <script defer src="assets/content/roadmap.js"></script>
+    <script defer src="assets/content/guides.js"></script>
+    <script defer src="assets/content/diagrams.js"></script>
+    <script defer src="assets/content/knowledge.js"></script>
+    <script defer src="assets/scripts/diagram-graph.js"></script>
+    <script defer src="assets/scripts/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Đến nội dung</a>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#lo-trinh" aria-label="Lộ trình AI, trang chủ">
+          <img
+            class="brand-mark"
+            src="assets/images/favicon.png?v=education"
+            width="36"
+            height="36"
+            alt=""
+          />
+          <span>Lộ trình<span class="brand-accent"> AI</span></span>
+        </a>
+        <button
+          type="button"
+          class="search-trigger"
+          id="open-search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-label="Tìm kiếm kiến thức"
+        >
+          <span data-icon="search"></span><span class="search-trigger-text">Tìm kiếm kiến thức…</span
+          ><kbd id="search-shortcut">Ctrl K</kbd>
+        </button>
+        <nav class="main-nav" aria-label="Trang">
+          <a href="#lo-trinh" data-view="roadmap">Lộ trình</a>
+          <a href="#so-do" data-view="maps">Sơ đồ</a>
+          <a href="#huong-hoc" data-view="paths">Hướng học</a>
+          <a href="#du-an" data-view="projects">Dự án</a>
+          <a href="#tai-lieu" data-view="resources">Tài liệu</a>
+          <a href="#bang-hoc" data-view="table">Bảng học phần</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <div id="roadmap-view" class="view">
+        <section class="editorial-hero" aria-labelledby="hero-title">
+          <div>
+            <h1 id="hero-title">Lộ trình tự học AI</h1>
+            <p>
+              Bản đồ kiến thức AI từ khái niệm, Python, toán, Machine Learning và Deep Learning đến
+              thị giác máy tính, robotics, LLM, agent, bảo mật AI, AI cho khoa học và kỹ thuật triển
+              khai.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#chuyen-nganh/base">Đọc hướng dẫn cho người mới</a>
+              <a class="button secondary" href="#ke-hoach"
+                ><span data-icon="route"></span> Lập lộ trình của bạn</a
+              >
+              <a class="button secondary" href="#so-do"
+                ><span data-icon="network"></span> Mở sơ đồ lộ trình</a
+              >
+            </div>
+          </div>
+          <aside class="reading-sequence" aria-label="Thứ tự học gợi ý">
+            <h2>Thứ tự học gợi ý</h2>
+            <ol id="route-overview"></ol>
+          </aside>
+        </section>
+
+        <section id="planner" class="planner" aria-labelledby="planner-title">
+          <div class="planner-head">
+            <h2 id="planner-title" tabindex="-1">Lộ trình của bạn</h2>
+            <p>
+              Chọn mục tiêu để xem các học phần cần học, xếp theo thứ tự tiên quyết.
+            </p>
+          </div>
+          <div class="planner-controls">
+            <label
+              >Mục tiêu<span class="select-field"><select id="plan-goal"></select></span
+            ></label>
+            <label id="plan-scope-field"
+              >Phạm vi<span class="select-field"
+                ><select id="plan-scope">
+                  <option value="full">Học đủ nền tảng chung</option>
+                  <option value="lean">Chỉ học phần cần cho mục tiêu</option>
+                </select></span
+              ></label
+            >
+          </div>
+          <div id="plan-summary" class="plan-summary" aria-live="polite"></div>
+          <ol id="plan-phases" class="plan-phases" aria-label="Các chặng của lộ trình"></ol>
+          <div id="plan-actions" class="plan-actions"></div>
+        </section>
+        <div class="guide-index" id="guide-index"></div>
+      </div>
+
+      <section
+        id="maps-view"
+        class="view library-view maps-view"
+        aria-labelledby="maps-title"
+        hidden
+      >
+        <div class="page-intro map-intro">
+          <h1 id="maps-title">Sơ đồ lộ trình AI</h1>
+          <p>
+            Xem toàn cảnh các nhánh, lọc theo mục tiêu nghề nghiệp hoặc lần theo chuỗi kiến thức đến
+            một học phần.
+          </p>
+        </div>
+        <nav id="map-modes" class="map-tabs" aria-label="Loại sơ đồ">
+          <a href="#so-do" data-map-mode="tong-quan">Bản đồ các nhánh</a>
+          <a href="#so-do/tien-quyet" data-map-mode="tien-quyet">Tiên quyết học phần</a>
+          <a href="#so-do/chang-nen-tang" data-map-mode="chang-nen-tang">Chặng nền tảng</a>
+          <a href="#so-do/quy-trinh" data-map-mode="quy-trinh">Quy trình dự án</a>
+        </nav>
+        <div id="map-content"></div>
+      </section>
+
+      <section
+        class="view guide-view"
+        id="guide-view"
+        aria-labelledby="guide-title"
+        hidden
+      ></section>
+
+      <section id="table-view" class="view library-view" aria-labelledby="table-title" hidden>
+        <div class="section-heading">
+          <div>
+            <h1 id="table-title" tabindex="-1">Bảng học phần</h1>
+            <p>
+              Lọc theo chuyên ngành hoặc cấp độ. Xuất kết quả hiện tại để mở trong Google Sheets
+              hoặc Excel.
+            </p>
+          </div>
+          <button class="button secondary" id="export-csv" type="button">
+            <span data-icon="download"></span> Xuất CSV
+          </button>
+        </div>
+        <div class="board">
+          <aside class="sidebar" aria-label="Lọc theo chuyên ngành">
+            <div class="sidebar-title"><span data-icon="layers"></span> Chuyên ngành</div>
+            <div id="track-filters" class="track-list"></div>
+          </aside>
+          <div class="board-main">
+            <div class="filters" aria-label="Bộ lọc học phần">
+              <label class="search-field"
+                ><span data-icon="search"></span
+                ><input
+                  id="module-search"
+                  type="search"
+                  placeholder="Tìm học phần, công cụ…"
+                  aria-label="Tìm học phần hoặc công cụ"
+                /><kbd aria-hidden="true">/</kbd></label
+              >
+              <label class="select-field"
+                ><span class="sr-only">Cấp độ</span
+                ><select id="stage-filter">
+                  <option value="">Mọi cấp độ</option>
+                  <option>Nền tảng</option>
+                  <option>Trung cấp</option>
+                  <option>Nâng cao</option>
+                </select></label
+              >
+            </div>
+            <div class="board-info">
+              <div id="active-filter" class="active-filter" aria-live="polite"></div>
+              <button type="button" class="text-button" id="clear-filters" hidden>
+                Xóa bộ lọc
+              </button>
+            </div>
+            <div class="sheet-scroll" tabindex="0" aria-label="Bảng học phần có thể cuộn ngang">
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th scope="col">Học phần</th>
+                    <th scope="col">Cấp độ</th>
+                    <th scope="col">Tiên quyết</th>
+                  </tr>
+                </thead>
+                <tbody id="module-rows"></tbody>
+              </table>
+            </div>
+            <div id="module-empty" class="empty" hidden>
+              <span data-icon="search"></span>
+              <h3>Không tìm thấy học phần</h3>
+              <p>Thử từ khóa khác hoặc xóa bộ lọc.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="paths-view" class="view library-view" aria-labelledby="paths-title" hidden>
+        <div class="page-intro">
+          <div class="eyebrow"><span data-icon="compass"></span> Chọn mục tiêu</div>
+          <h1 id="paths-title">Hướng học theo vai trò</h1>
+          <p>
+            Học phần nền tảng chung, sau đó chọn một hướng và một dự án. Mỗi hướng liệt kê học phần
+            chuyên sâu kèm tiên quyết. Chọn “Lập lộ trình” để xem thứ tự học.
+          </p>
+        </div>
+        <div id="path-cards" class="card-grid"></div>
+      </section>
+
+      <section id="projects-view" class="view library-view" aria-labelledby="projects-title" hidden>
+        <div class="page-intro">
+          <div class="eyebrow"><span data-icon="flask"></span> Xây hồ sơ dự án</div>
+          <h1 id="projects-title">Dự án thực hành</h1>
+          <p>
+            Mỗi dự án có học phần tiên quyết, sản phẩm cần nộp và tiêu chí đánh giá để bạn tự kiểm
+            tra kết quả.
+          </p>
+        </div>
+        <div class="library-filters">
+          <label class="select-field"
+            ><span class="sr-only">Chuyên ngành dự án</span
+            ><select id="project-track">
+              <option value="">Mọi chuyên ngành</option>
+            </select></label
+          ><span id="project-result-count" aria-live="polite"></span>
+        </div>
+        <div id="project-cards" class="card-grid project-grid"></div>
+      </section>
+
+      <section
+        id="resources-view"
+        class="view library-view"
+        aria-labelledby="resources-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="eyebrow"><span data-icon="book"></span> Thư viện tự học</div>
+          <h1 id="resources-title">Tài liệu học AI</h1>
+          <p>
+            Mở nhóm “Nên đọc trước” để tìm nguồn dùng trong các bài hướng dẫn. Chọn “Toàn bộ thư
+            viện” để tra các repo, paper và tài liệu đọc thêm.
+          </p>
+        </div>
+        <div class="library-filters">
+          <label class="select-field"
+            ><span class="sr-only">Phạm vi tài liệu</span
+            ><select id="resource-scope">
+              <option value="featured">Nên đọc trước</option>
+              <option value="all">Toàn bộ thư viện</option>
+            </select></label
+          >
+          <label class="search-field"
+            ><span data-icon="search"></span
+            ><input
+              id="resource-search"
+              type="search"
+              placeholder="Tìm tài liệu, tác giả, chủ đề…"
+              aria-label="Tìm tài liệu"
+          /></label>
+          <label class="select-field"
+            ><span class="sr-only">Chuyên ngành tài liệu</span
+            ><select id="resource-track">
+              <option value="">Mọi chuyên ngành</option>
+            </select></label
+          >
+          <label class="select-field"
+            ><span class="sr-only">Nguồn tài liệu</span
+            ><select id="resource-origin">
+              <option value="">Tất cả nguồn</option>
+              <option>Bạn gửi</option>
+              <option>Bổ sung</option>
+              <option>Cần kiểm tra</option>
+            </select></label
+          >
+          <label class="select-field"
+            ><span class="sr-only">Loại tài liệu</span
+            ><select id="resource-kind">
+              <option value="">Mọi loại tài liệu</option>
+            </select></label
+          >
+        </div>
+        <p class="library-count" id="resource-count" aria-live="polite"></p>
+        <div id="resource-cards" class="card-grid resource-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer shell">
+      <div class="footer-about">
+        <a class="brand" href="#lo-trinh">Lộ trình<span class="brand-accent"> AI</span></a>
+        <p>Bản đồ kiến thức AI tiếng Việt: chuyên ngành, học phần, dự án và tài liệu.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Liên kết chân trang">
+        <a href="#so-do">Sơ đồ</a><a href="#huong-hoc">Hướng học</a><a href="#du-an">Dự án</a
+        ><a href="#tai-lieu">Tài liệu</a><a href="#bang-hoc">Bảng học phần</a>
+      </nav>
+      <p class="footer-credit">
+        Uicons by
+        <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer"
+          >Flaticon</a
+        >
+      </p>
+    </footer>
+    <button type="button" class="to-top" id="to-top" aria-label="Lên đầu trang" hidden>
+      <span data-icon="arrow-up"></span>
+    </button>
+    <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">Tìm kiếm kiến thức</h2>
+      <div class="search-head">
+        <label class="search-box" for="global-search">
+          <span data-icon="search"></span>
+          <span class="sr-only">Từ khóa</span>
+          <input
+            id="global-search"
+            type="search"
+            placeholder="Tìm chuyên ngành, học phần, dự án, tài liệu…"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="global-results"
+            aria-autocomplete="list"
+          />
+        </label>
+        <button type="button" class="icon-button" id="close-search" aria-label="Đóng tìm kiếm">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div id="global-results" class="search-results" role="listbox" aria-label="Kết quả"></div>
+      <p class="search-hint">
+        <kbd>↑</kbd><kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng
+      </p>
+    </dialog>
+    <dialog id="details" aria-labelledby="detail-title">
+      <div class="dialog-bar">
+        <span id="detail-label"></span
+        ><button type="button" class="icon-button" id="close-detail" aria-label="Đóng chi tiết">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div id="detail-content" class="dialog-content"></div>
+    </dialog>
+  </body>
+</html>

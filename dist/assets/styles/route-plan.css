@@ -1,0 +1,243 @@
+/* Lộ trình cá nhân */
+.planner {
+  margin-top: 26px;
+  padding: 24px 26px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  scroll-margin-top: 88px;
+}
+.planner-head h2 {
+  font-family: var(--font-text);
+  font-size: 1.57rem;
+  line-height: 1.3;
+}
+#planner-title:focus {
+  outline: none;
+}
+.planner-head p {
+  max-width: 780px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.62;
+}
+.planner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 16px 0 14px;
+}
+.planner-controls label {
+  display: grid;
+  flex: 1 1 220px;
+  max-width: 330px;
+  gap: 5px;
+  color: #3e547b;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.plan-summary {
+  display: grid;
+  gap: 10px;
+  padding: 15px 17px;
+  border: 1px solid #dbe5fb;
+  border-radius: 12px;
+  background: #f6f8ff;
+}
+.plan-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.plan-stats strong {
+  display: block;
+  color: #1f3a85;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+.plan-stats span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.plan-scope-note {
+  color: #4a5d7c;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.plan-phases {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-phase details {
+  border: 1px solid #e0e7f6;
+  border-radius: 11px;
+  background: #fbfcff;
+}
+.plan-phase details[open] {
+  background: #f8faff;
+}
+.plan-phase summary {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+.plan-phase summary::-webkit-details-marker {
+  display: none;
+}
+.plan-phase summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.5px solid #596b86;
+  border-bottom: 1.5px solid #596b86;
+  transform: rotate(45deg);
+  justify-self: center;
+}
+.plan-phase details[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.plan-phase summary:hover {
+  background: #f0f4ff;
+}
+.plan-phase-index {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #395bd1;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.plan-phase-head {
+  min-width: 0;
+}
+.plan-phase-head strong {
+  display: block;
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+.plan-phase-head span {
+  display: block;
+  margin-top: 2px;
+  color: #4a5d7c;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.plan-phase-note {
+  padding: 0 16px 0 53px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.plan-items {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0 0;
+  padding: 0 12px 12px 46px;
+  list-style: none;
+}
+.plan-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 5px 10px;
+  border: 1px solid #e6ecf7;
+  border-radius: 8px;
+  background: #fff;
+}
+.plan-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+.plan-item-name:hover {
+  color: var(--blue);
+}
+.plan-item-meta {
+  color: #4a5d7c;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .planner {
+    padding: 18px 16px 16px;
+  }
+  .plan-phase-note {
+    padding-left: 16px;
+  }
+  .plan-items {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+@media (max-width: 570px) {
+  .planner {
+    margin-top: 18px;
+    padding: 15px 12px 13px;
+    scroll-margin-top: 108px;
+  }
+  .planner-head h2 {
+    font-size: 1.35rem;
+  }
+  .planner-controls label {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .plan-summary {
+    padding: 12px;
+  }
+  .plan-stats {
+    gap: 8px;
+  }
+  .plan-stats p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+  .plan-stats strong {
+    font-size: 1.15rem;
+  }
+  .plan-phase summary {
+    gap: 9px;
+    padding: 10px;
+  }
+  .plan-items {
+    padding-inline: 6px;
+  }
+}
