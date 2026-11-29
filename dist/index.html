@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="./" />
     <meta name="theme-color" content="#f7f8fc" />
     <meta
       name="description"
@@ -29,13 +30,13 @@
     <script defer src="assets/content/project-plans.js?v=20261129"></script>
     <script defer src="assets/content/trends.js?v=20261129"></script>
     <script defer src="assets/scripts/diagram-graph.js"></script>
-    <script defer src="assets/scripts/app.js?v=search-20261129"></script>
+    <script defer src="assets/scripts/app.js?v=routes-20261129"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung</a>
     <header class="topbar">
       <div class="shell topbar-inner">
-        <a class="brand" href="#lo-trinh" aria-label="Lộ trình AI, trang chủ">
+        <a class="brand" href="./" aria-label="Lộ trình AI, trang chủ">
           <img
             class="brand-mark"
             src="assets/images/favicon.png?v=education"
@@ -57,18 +58,18 @@
           ><kbd id="search-shortcut">Ctrl K</kbd>
         </button>
         <nav class="main-nav" aria-label="Trang">
-          <a href="#lo-trinh" data-view="roadmap">Lộ trình</a>
-          <a href="#so-do" data-view="maps">Sơ đồ</a>
-          <a href="#xu-the" data-view="trends">Xu thế AI</a>
-          <a href="#huong-hoc" data-view="paths">Hướng học</a>
-          <a href="#du-an" data-view="projects">Dự án</a>
-          <a href="#tai-lieu" data-view="resources">Tài liệu</a>
-          <a href="#bang-hoc" data-view="table">Bảng học phần</a>
+          <a href="./" data-view="roadmap">Lộ trình</a>
+          <a href="so-do/" data-view="maps">Sơ đồ</a>
+          <a href="xu-the/" data-view="trends">Xu thế AI</a>
+          <a href="huong-hoc/" data-view="paths">Hướng học</a>
+          <a href="du-an/" data-view="projects">Dự án</a>
+          <a href="tai-lieu/" data-view="resources">Tài liệu</a>
+          <a href="bang-hoc/" data-view="table">Bảng học phần</a>
         </nav>
       </div>
     </header>
 
-    <main id="main" class="shell">
+    <main id="main" class="shell" tabindex="-1">
       <div id="roadmap-view" class="view">
         <section class="editorial-hero" aria-labelledby="hero-title">
           <div>
@@ -79,11 +80,11 @@
               khai.
             </p>
             <div class="hero-actions">
-              <a class="button primary" href="#chuyen-nganh/base">Đọc hướng dẫn cho người mới</a>
-              <a class="button secondary" href="#ke-hoach"
+              <a class="button primary" href="chuyen-nganh/base/">Đọc hướng dẫn cho người mới</a>
+              <a class="button secondary" href="ke-hoach/"
                 ><span data-icon="route"></span> Lập lộ trình của bạn</a
               >
-              <a class="button secondary" href="#so-do"
+              <a class="button secondary" href="so-do/"
                 ><span data-icon="network"></span> Mở sơ đồ lộ trình</a
               >
             </div>
@@ -132,10 +133,10 @@
           <p>Chọn chuyên ngành, lần theo chuỗi tiên quyết hoặc xem các bước triển khai dự án.</p>
         </header>
         <nav id="map-modes" class="map-tabs" aria-label="Loại sơ đồ">
-          <a href="#so-do" data-map-mode="tong-quan"><span data-icon="network"></span> Bản đồ các nhánh</a>
-          <a href="#so-do/tien-quyet" data-map-mode="tien-quyet"><span data-icon="graph"></span> Tiên quyết học phần</a>
-          <a href="#so-do/chang-nen-tang" data-map-mode="chang-nen-tang"><span data-icon="layers"></span> Chặng nền tảng</a>
-          <a href="#so-do/quy-trinh" data-map-mode="quy-trinh"><span data-icon="route"></span> Quy trình dự án</a>
+          <a href="so-do/" data-map-mode="tong-quan"><span data-icon="network"></span> Bản đồ các nhánh</a>
+          <a href="so-do/tien-quyet/" data-map-mode="tien-quyet"><span data-icon="graph"></span> Tiên quyết học phần</a>
+          <a href="so-do/chang-nen-tang/" data-map-mode="chang-nen-tang"><span data-icon="layers"></span> Chặng nền tảng</a>
+          <a href="so-do/quy-trinh/" data-map-mode="quy-trinh"><span data-icon="route"></span> Quy trình dự án</a>
         </nav>
         <div id="map-content"></div>
       </section>
@@ -340,16 +341,16 @@
 
     <footer class="footer shell">
       <div class="footer-about">
-        <a class="brand" href="#lo-trinh">Lộ trình<span class="brand-accent"> AI</span></a>
+        <a class="brand" href="./">Lộ trình<span class="brand-accent"> AI</span></a>
         <p>Bản đồ kiến thức AI tiếng Việt: chuyên ngành, học phần, dự án và tài liệu.</p>
       </div>
       <nav class="footer-nav" aria-label="Liên kết chân trang">
-        <a href="#so-do">Sơ đồ</a>
-        <a href="#xu-the">Xu thế AI</a>
-        <a href="#huong-hoc">Hướng học</a>
-        <a href="#du-an">Dự án</a>
-        <a href="#tai-lieu">Tài liệu</a>
-        <a href="#bang-hoc">Bảng học phần</a>
+        <a href="so-do/">Sơ đồ</a>
+        <a href="xu-the/">Xu thế AI</a>
+        <a href="huong-hoc/">Hướng học</a>
+        <a href="du-an/">Dự án</a>
+        <a href="tai-lieu/">Tài liệu</a>
+        <a href="bang-hoc/">Bảng học phần</a>
       </nav>
       <div class="footer-bottom">
         <button type="button" class="footer-to-top" id="footer-to-top">Lên đầu trang</button>

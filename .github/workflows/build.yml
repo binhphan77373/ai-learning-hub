@@ -1,5 +1,5 @@
 # Tự động build mỗi khi push: kiểm tra dữ liệu lộ trình, kiểm tra cú pháp JavaScript,
-# đóng gói dist/ thành artifact, rồi deploy lên GitHub Pages khi push vào nhánh mặc định.
+# đóng gói bản build thành artifact, rồi deploy lên GitHub Pages khi push vào nhánh mặc định.
 # Cần bật Settings → Pages → Source: GitHub Actions.
 name: Build
 
@@ -32,11 +32,14 @@ jobs:
       - name: Kiểm tra cú pháp JavaScript
         run: find dist scripts \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
+      - name: Tạo các trang với đường dẫn tĩnh
+        run: npm run build
+
       - name: Đóng gói site
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: dist
+          path: pages-build
           if-no-files-found: error
           retention-days: 14
 
@@ -44,7 +47,7 @@ jobs:
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: pages-build
 
   deploy:
     needs: build
