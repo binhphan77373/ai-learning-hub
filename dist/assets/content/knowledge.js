@@ -49,6 +49,7 @@ Diễn giải mô hình|ML06 ML12|Feature importance và permutation importance;
 Bất định và độ tin cậy|ML09 ML13 ML16|Calibration; Conformal prediction; Mô hình Bayes; Gaussian process; Dịch chuyển phân phối; Từ chối dự đoán khi không chắc
 Ít nhãn và nhãn nhiễu|ML10|Semi-supervised learning; Active learning; Weak supervision; Nhãn nhiễu và confident learning; Tăng cường dữ liệu bảng
 Dữ liệu thay đổi theo thời gian|ML14|Online learning; Concept drift và phát hiện drift; Catastrophic forgetting; Học liên tục
+Baselines cho dữ liệu có thời điểm|ML02 ML04 ML08|Chốt thời điểm dự đoán trước khi chọn đặc trưng; Tính nhóm thống kê từ train rồi áp dụng lên test; Kiểm tra đơn vị và biến đổi nhãn; So báo cáo lỗi theo nhóm bên cạnh sai số tổng
 @dl
 Mạng nơ-ron cơ bản|DL01|Perceptron và MLP; Hàm kích hoạt: ReLU, GELU, sigmoid; Hàm mất mát; Backpropagation và autodiff; Định lý xấp xỉ phổ quát
 Huấn luyện|DL02 DL03|Optimizer: SGD, momentum, Adam, AdamW; Lịch learning rate và warmup; Khởi tạo trọng số; BatchNorm, LayerNorm, RMSNorm; Dropout và weight decay; Data augmentation; Gradient clipping; Mixed precision
@@ -69,6 +70,7 @@ Hình học camera và hiệu chuẩn|CV06 CV14|Mô hình camera pinhole; Intrin
 Thị giác 3D|CV10 CV11 CV15 CV16|Ước lượng độ sâu từ stereo và từ một ảnh; Point cloud và đăng ký ICP; Open3D và PCL; NeRF; Gaussian splatting; Phát hiện vật thể 3D từ LiDAR; Biểu diễn BEV
 Tài liệu và OCR|CV09|Phát hiện vùng chữ; Nhận dạng ký tự (OCR); Phân tích bố cục; Trích xuất trường; Mô hình tài liệu đa phương thức
 Dữ liệu, đánh giá và triển khai|CV07 CV08|Quy tắc gán nhãn; Định dạng COCO; Đánh giá theo lát cắt; Xuất ONNX; TensorRT; Lượng tử hóa; Triển khai trên edge
+Bằng chứng và chuẩn hóa trong OCR|CV09 CV17|Gắn mỗi trường với vùng ảnh hoặc đoạn chữ; Phân biệt trường thiếu và trường chưa chắc; Chuẩn hóa đơn vị tiền theo dữ liệu gán nhãn; Đo tỷ lệ điền nhầm trường trống và chất lượng theo bố cục chưa thấy
 @robot
 Toán, động học và điều khiển|RB01 RB02|SE(2), SE(3) và quaternion; Forward và inverse kinematics; Jacobian; Động lực học; Điều khiển PID; LQR và MPC; Sinh và nội suy quỹ đạo
 Middleware ROS 2|RB03 RB09 RB16|Node, topic, service và action; DDS và QoS; tf2 và URDF; Launch và parameter; Executor và callback group; Lifecycle node; Composition và zero-copy; ros2_control; rosbag2; Bản phân phối Humble và Jazzy (LTS), Foxy đã hết hỗ trợ
@@ -81,6 +83,7 @@ Lập kế hoạch và thao tác|RB04 RB06 RB10|Global và local planner; Nav2; 
 Triển khai edge và tăng tốc suy luận|CV07 SY09 RB15|TensorRT; ONNX Runtime; NVIDIA Isaac ROS; Jetson; Ngân sách độ trễ; Truyền dữ liệu zero-copy
 Bộ não robot|RB07 RB17|LLM lập kế hoạch nhiệm vụ; VLM nhận dạng và grounding; Vision-language-action (VLA); Imitation learning; Sim-to-real
 Mô phỏng|RB03 RB12 RB15|Gazebo; Isaac Sim; MuJoCo; Domain randomization; Digital twin
+Kiểm tra nhất quán bộ lọc định vị|RB08 RB14|Giữ seed và ground truth chung cho EKF và dead reckoning; So lỗi trong đoạn mất phép đo; Kiểm tra giả định nhiễu trước khi chỉnh tham số; Kiểm tra độ nhạy khi có độ trễ hoặc sai frame
 @llm
 NLP nền tảng|LM01 LM10|Tokenization: BPE, WordPiece, SentencePiece; Mô hình n-gram; Word embedding: word2vec, GloVe; Gán nhãn chuỗi và NER; Phân tích cú pháp; Xử lý tiếng Việt: tách từ, dấu và Unicode
 Kiến trúc Transformer|LM02 LM09|Self-attention và multi-head attention; Positional encoding và RoPE; Encoder, decoder và encoder–decoder; GQA và MQA; KV cache; Mixture of experts; Ngữ cảnh dài
@@ -98,6 +101,7 @@ Sinh có căn cứ|RA03 RA07|Prompt grounding; Trích dẫn tới đoạn nguồ
 RAG nâng cao|RA09 GR05|Agentic RAG; Truy hồi nhiều bước; GraphRAG; Self-RAG; Định tuyến nguồn dữ liệu
 Đánh giá|RA04|Recall@k, nDCG và MRR; Faithfulness; Độ đúng trích dẫn; Ragas; Độ trễ và chi phí
 Vận hành|RA05|Pipeline nạp dữ liệu; Phân quyền truy cập theo người dùng; Phiên bản tài liệu; Giám sát chất lượng
+Đánh giá theo từng tầng truy hồi|RA02 RA04 RA06 RA07|Recall ứng viên đặt giới hạn cho reranker; Cố định candidate set khi đo hiệu ứng reranking; Ánh xạ chunk và đoạn cha về cùng ID bằng chứng; Đo chi phí nạp lại chỉ mục tách khỏi độ trễ truy vấn
 @agents
 Nền tảng agent|AG01|Tool calling; ReAct; Vòng lặp agent; Workflow và agent tự chủ; Routing và orchestrator
 Giao thức và tích hợp|AG02|Model Context Protocol: tools, resources, prompts; Giao thức giữa các agent (A2A); OpenAPI; Xác thực và phân quyền
@@ -106,6 +110,8 @@ Lập kế hoạch và phối hợp|AG05|Planner–executor; Multi-agent; Reflec
 Agent chuyên biệt|AG08 LM15 AU06|Agent trình duyệt; Computer use; Agent lập trình; Voice agent
 Đánh giá và tối ưu|AG04 AG09|Tỷ lệ hoàn thành tác vụ; Trace và quan sát; Benchmark WebArena, OSWorld, SWE-bench; Tối ưu chương trình LLM với DSPy
 An toàn và vận hành|AG06 AG07 SE02|Quyền tối thiểu; Phê duyệt thao tác ghi; Prompt injection; Sandbox; Retry, timeout và khôi phục
+Agent harness và context engineering|AG10 AG11|Vòng lặp điều phối model và tool; Ngân sách thực thi và điều kiện dừng; Checkpoint có nguồn và phiên bản; Truy hồi khi cần và compaction; Kiểm tra dữ kiện sau khi nén
+Tích hợp và tái sử dụng|AG12|MCP cho công cụ và tài nguyên; Agent Skills cho hướng dẫn theo tác vụ; Agent Card và bàn giao qua A2A; So sánh cùng tác vụ có và không có skill
 @gen
 Mô hình sinh cơ bản|GE01|Autoencoder và VAE; GAN; Mô hình tự hồi quy; Likelihood và đánh giá
 Diffusion|GE02|DDPM và DDIM; Score matching; Classifier-free guidance; Latent diffusion; Scheduler và số bước lấy mẫu
@@ -131,6 +137,7 @@ Suy luận nhân quả|AP04 AP09|DAG nhân quả; Confounding; Propensity score;
 Thử nghiệm|AP06|A/B test; Phân tích power; Guardrail metric; Dừng sớm; Thử nghiệm bandit
 Tối ưu ra quyết định|AP10 AI05|Quy hoạch tuyến tính và nguyên; Predict-then-optimize; OR-Tools; Tối ưu tồn kho và lộ trình
 Học trên đồ thị|AP03|GNN trong ứng dụng; Dự đoán liên kết; Phát hiện gian lận trên đồ thị
+Đánh giá hệ gợi ý theo thời gian|AP02 AP07 AP11|Chọn mốc split toàn cục; Xác định item khả dụng trước thời điểm dự đoán; Giữ candidate set nhất quán giữa reranker; Đo tỷ lệ người dùng và item mới; Báo coverage ngoài Recall và nDCG
 @ops
 Tái lập và theo dõi|OP01|Version code, dữ liệu và mô hình; Experiment tracking với MLflow; Model registry; DVC
 Phục vụ mô hình|OP02 OP04|REST và gRPC; Suy luận batch và online; Container; Triton Inference Server và vLLM; Autoscaling
@@ -148,6 +155,7 @@ Tái lập kết quả|RE02|Môi trường và phiên bản; Cấu hình; Báo c
 Viết và trình bày|RE04|Viết paper; Hình và bảng; Phản biện và trả lời phản biện; Poster và slide
 Benchmark và dữ liệu|RE05|Thiết kế benchmark; Nhiễm bẩn dữ liệu; Datasheet
 Cộng đồng mở|RE06|Mã nguồn mở; Hugging Face Hub; Giấy phép
+Ngân sách suy luận trong benchmark|RE05 RE07|So cùng model và tập test; Chọn trước giới hạn token và lượt gọi; Chấm bằng công thức cố định khi có đáp án; Đo chất lượng theo nhóm độ khó và chi phí thêm
 @data
 Lưu trữ|DE01|Data lake, data warehouse và lakehouse; Parquet và Arrow; Iceberg và Delta Lake; Phân vùng dữ liệu
 Biến đổi dữ liệu|DE02|ETL và ELT; dbt; Nạp tăng dần; Idempotency; Mô hình dữ liệu hình sao
@@ -189,6 +197,7 @@ Alignment|SA07|RLHF; Constitutional AI; Reward hacking; Sycophancy; Giám sát c
 Diễn giải|SA08 ML12|Mechanistic interpretability; Probing; Sparse autoencoder
 Nguồn gốc nội dung|SA06|Watermark; C2PA; Phát hiện deepfake
 Quản trị và pháp lý|SA05 SA09|NIST AI RMF; EU AI Act; ISO/IEC 42001; Quy trình phát hành
+Eval harness cho agent|SA10|Tác vụ và fixture có phiên bản; Chấm trạng thái cuối và chẩn đoán theo trace; Nhiều lần chạy trên cùng cấu hình; So hồi quy trên tập giữ riêng
 @sec
 Mô hình mối đe dọa|SE01|Tài sản cần bảo vệ; Bề mặt tấn công; MITRE ATLAS; OWASP Top 10 cho ứng dụng LLM
 Tấn công ứng dụng LLM|SE02|Prompt injection trực tiếp và gián tiếp; Jailbreak; Rò rỉ dữ liệu; Xử lý đầu ra thiếu an toàn

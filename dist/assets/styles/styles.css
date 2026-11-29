@@ -127,11 +127,11 @@ button:disabled {
   z-index: 3;
 }
 .topbar-inner {
-  height: 72px;
+  min-height: 68px;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 20px;
+  gap: clamp(12px, 1.5vw, 22px);
 }
 .brand {
   display: inline-flex;
@@ -154,33 +154,31 @@ button:disabled {
   color: var(--blue);
 }
 .main-nav {
-  height: 100%;
   display: flex;
-  gap: 24px;
-  align-items: stretch;
+  gap: 3px;
+  align-items: center;
 }
 .main-nav a {
   display: flex;
   align-items: center;
-  position: relative;
+  min-height: 42px;
+  padding: 6px clamp(8px, 0.95vw, 13px);
+  border-radius: 8px;
   color: var(--muted);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
-.main-nav a:hover,
-.main-nav a[aria-current="page"] {
+.main-nav a:hover {
+  background: #f2f5fb;
   color: var(--blue);
 }
-.main-nav a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--blue);
-  border-radius: 3px 3px 0 0;
+.main-nav a[aria-current="page"] {
+  background: #eaf0ff;
+  color: #2648b4;
+}
+.main-nav a:focus-visible {
+  outline-offset: -2px;
 }
 main {
   min-height: calc(100vh - 155px);
@@ -855,12 +853,6 @@ dialog::backdrop {
   .shell {
     width: calc(100% - 36px);
   }
-  .topbar-inner {
-    gap: 11px;
-  }
-  .main-nav {
-    gap: 14px;
-  }
   .board {
     grid-template-columns: 1fr;
   }
@@ -896,13 +888,6 @@ dialog::backdrop {
   .shell {
     width: calc(100% - 24px);
   }
-  .topbar-inner {
-    grid-template-columns: 1fr auto;
-    height: auto;
-    min-height: 58px;
-    gap: 0 8px;
-    padding-top: 7px;
-  }
   .brand-mark {
     width: 31px;
     height: 31px;
@@ -910,17 +895,6 @@ dialog::backdrop {
   .brand {
     font-size: 1rem;
     gap: 7px;
-  }
-  .main-nav {
-    grid-column: 1/-1;
-    grid-row: 2;
-    gap: 0;
-    justify-content: space-between;
-    height: 38px;
-  }
-  .main-nav a {
-    font-size: clamp(0.64rem, 3vw, 0.78rem);
-    padding-inline: 2px;
   }
   .hero-actions {
     margin-top: 14px;

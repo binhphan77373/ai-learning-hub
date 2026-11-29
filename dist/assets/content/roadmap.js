@@ -38,6 +38,29 @@ window.ROADMAP = (() => {
   sources(
     "Bạn gửi",
     `
+gallerydiamond|ml|Repo|AI Project Gallery — Diamond Price Prediction|https://github.com/KalyanM45/Diamond-Price-Prediction|Xem bố cục từ tiền xử lý, huấn luyện đến dự đoán. Dùng P36 để tự lập baseline và kiểm tra độ lệch ở nhóm kim cương ít gặp.
+gallerymovie|applied|Repo|AI Project Gallery — Movie Recommendation System|https://github.com/KalyanM45/End-to-End-Movie-Recommendation-System|Xem app và cách biểu diễn danh sách phim. Đo chất lượng trên split theo thời gian nếu dùng làm ví dụ trình bày P32.
+gallerypdf|rag|Repo|AI Project Gallery — DocGenius|https://github.com/KalyanM45/DocGenius-Revolutionizing-PDFs-with-AI|Xem ứng dụng hỏi đáp PDF. Khi làm P06, bổ sung tập câu hỏi giữ riêng, trích dẫn có thể đối chiếu và ca thiếu bằng chứng.
+genpdfcode|rag|Repo|Gen AI Experiments — mã RAG hỏi đáp tài liệu|https://github.com/buildfastwithai/gen-ai-experiments/blob/main/apps/chat-with-pdf-or-webpage/rag_pipeline.py|Đọc cách nối retrieval với model trả lời. Dùng tài liệu mẫu cục bộ khi thử cải tiến theo P19.
+genquizcode|gen|Repo|Gen AI Experiments — mã Educhain Question Generator|https://github.com/buildfastwithai/gen-ai-experiments/blob/main/apps/educhain-qna-generator/app.py|Dùng cấu trúc form và sinh câu hỏi làm ví dụ. P35 bổ sung đầu vào từ đoạn tài liệu, schema đáp án có dẫn chứng và bộ kiểm tra.
+gentoolcode|agents|Repo|Gen AI Experiments — FunctionGemma tools.py|https://github.com/buildfastwithai/gen-ai-experiments/blob/main/apps/function-gemma-tool-calling/tools.py|Tham khảo cách định nghĩa hàm cho model gọi. Trong P31, dùng truy vấn danh mục giả lập và bộ kiểm tra tham số.
+ragsplitcode|rag|Notebook|RAG Techniques — Semantic Chunking|https://github.com/NirDiamant/RAG_Techniques/blob/main/all_rag_techniques/semantic_chunking.ipynb|Giữ nguyên corpus, qrels và ngân sách ngữ cảnh. So kiểu chia theo ngữ nghĩa với fixed-size trước khi thử reranking.
+rasbtbatch|llm|Notebook|LLMs-from-scratch — Chương 2, DataLoader|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/dataloader.ipynb|Kiểm tra token IDs, cửa sổ và nhãn dịch một token trước khi chạy vòng lặp train.
+rasbtgpt|llm|Notebook|LLMs-from-scratch — Chương 4, dựng GPT|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb|Xem cấu trúc decoder, residual, normalization và đầu ra logits. Dùng tiếp chương 5 để huấn luyện.
+rasbtinstruct|llm|Notebook|LLMs-from-scratch — Chương 7, instruction fine-tuning|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/ch07.ipynb|Đọc định dạng mẫu instruction, loss và cách đối chiếu đầu ra. Dùng ví dụ để thiết kế thí nghiệm LoRA ở P07.
+labpumpkin|ml|Notebook|Microsoft ML for Beginners — Linear Regression notebook|https://github.com/microsoft/ML-For-Beginners/blob/main/2-Regression/3-Linear/notebook.ipynb|Dùng notebook để xem bước làm sạch giá và tạo mô hình tuyến tính. Khi làm P26, tự thay cách chia bằng mốc thời gian cố định.
+labpumpkindata|ml|Dataset|US Pumpkins — dữ liệu của bài hồi quy Microsoft|https://github.com/microsoft/ML-For-Beginners/blob/main/2-Regression/data/US-pumpkins.csv|Kiểm tra cột ngày, thành phố, đơn vị đóng gói và khoảng giá trước khi tạo nhãn. Chỉ so giá đã thống nhất đơn vị.
+labgpttrain|llm|Notebook|LLMs from Scratch — chương 5, vòng lặp huấn luyện GPT|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb|Xem tạo batch, tính loss, training loop và checkpoint. Thu nhỏ số lớp, chiều dài chuỗi và số bước để thử nhanh.
+labgpttext|llm|Dataset|The Verdict — văn bản ví dụ trong chương 2|https://raw.githubusercontent.com/rasbt/LLMs-from-scratch/main/ch02/01_main-chapter-code/the-verdict.txt|Văn bản nhỏ để kiểm tra tokenization, cửa sổ ngữ cảnh và vòng lặp train. Dùng tập lớn hơn nếu muốn đánh giá khả năng khái quát.
+labekfcode|robot|Repo|PythonRobotics — mã Extended Kalman Filter Localization|https://github.com/AtsushiSakai/PythonRobotics/blob/master/Localization/extended_kalman_filter/extended_kalman_filter.py|Xem motion model, predict và update. Giữ seed để dùng cùng quỹ đạo và nhiễu khi so với odometry.
+labroboread|robot|Repo|RoboVision ROS2 — cấu trúc package và hướng dẫn chạy|https://github.com/ARTenshi/robovision_ros2/blob/main/README.md|Đọc cấu trúc package robovision và interfaces trước khi mô hình hóa node, thông điệp và luồng dữ liệu của demo mô phỏng riêng.
+labreceipt|cv|Repo|Hands-On AI Engineering — Receipt and Expense Tracker|https://github.com/Sumanth077/Hands-On-AI-Engineering/blob/main/OCR/receipt_expense_tracker/README.md|Dùng preprocessor và extractor làm mẫu tách tầng xử lý ảnh và trích trường JSON. Thử trên ảnh hóa đơn giả lập khi làm bài.
+labsimplerag|rag|Notebook|RAG Techniques — Simple RAG notebook|https://github.com/NirDiamant/RAG_Techniques/blob/main/all_rag_techniques/simple_rag.ipynb|Dùng làm baseline đọc tài liệu, tạo chunk, lưu vector và trả về ứng viên. Chạy cùng bộ câu hỏi trước khi thêm reranker.
+labrerank|rag|Notebook|RAG Techniques — Reranking notebook|https://github.com/NirDiamant/RAG_Techniques/blob/main/all_rag_techniques/reranking.ipynb|Giữ danh sách ứng viên cố định, chạy lại với và không reranker. Ghi top-k, metric và độ trễ theo truy vấn.
+labcontext|rag|Notebook|RAG Techniques — Contextual Chunk Headers|https://github.com/NirDiamant/RAG_Techniques/blob/main/all_rag_techniques/contextual_chunk_headers.ipynb|Thử thêm tiêu đề và ngữ cảnh trước bước lập chỉ mục, rồi so lại trên cùng tập nhãn bằng chứng.
+labagenttool|agents|Notebook|Microsoft AI Agents for Beginners — Python tool-use notebook|https://github.com/microsoft/ai-agents-for-beginners/blob/main/04-tool-use/code_samples/04-python-agent-framework.ipynb|Tham khảo cách khai hàm, mô tả tham số và trả kết quả. Trong P31, thay tool mẫu bằng ba hàm chỉ đọc dữ liệu giả lập.
+labthinking|research|Notebook|GenAI Agents — Thinking Budgets From Scratch|https://github.com/NirDiamant/GenAI_Agents/blob/main/all_agents_tutorials/thinking_budgets_from_scratch.ipynb|Dùng ví dụ bài toán có đáp án và so ngân sách suy luận, phép kiểm tra kết quả và thử lại. Chỉ kết luận trong phạm vi bộ thử.
+labmadetrain|ops|Repo|Made With ML — mã huấn luyện phân loại chủ đề|https://github.com/GokuMohandas/Made-With-ML/blob/main/madewithml/train.py|Theo luồng nạp dữ liệu, cấu hình, huấn luyện và ghi kết quả trước khi đóng gói API cho P12.
 ragnotion|rag|Hướng dẫn|Tổng hợp về RAG — ghi chú tiếng Việt|https://spiffy-attention-05a.notion.site/T-ng-h-p-v-RAG-220e1a3b0e448002b18aea461f59f01d|Đọc mục 4.1 để nắm luồng retrieve rồi generate. Đọc 4.2.1 cho baseline và 4.2.5 cho hybrid. Xem mục 4.4 khi đọc luồng code minh họa.
 vinijarecs|applied|Bài viết|Vinija’s Notes — LLMs trong recommender systems|https://vinija.ai/recsys/LLM/|Bản tổng hợp nghiên cứu về mô hình sinh và LLM cho hệ gợi ý. Dùng để tìm paper rồi kiểm tra thiết kế benchmark trong bài gốc.
 secondbrain|rag|Khóa học|Decoding AI — Second Brain AI Assistant|https://github.com/itsdecodingai/second-brain-ai-assistant-course|Đọc Course Outline, kiến trúc và phần retrieval/evaluation. Fine-tuning, agent và triển khai từ xa là phần mở rộng cho dự án P19.
@@ -45,8 +68,8 @@ ragtech|rag|Notebook|Nir Diamant — RAG Techniques|https://github.com/NirDiaman
 archgallery|llm|Danh mục|Sebastian Raschka — LLM Architecture Gallery|https://sebastianraschka.com/llm-architecture-gallery/|Chọn hai kiến trúc và so sánh kiểu attention, số KV heads, kiểu feed-forward và thông số MoE. Kiểm tra cùng cấu hình khi phân tích chi phí.
 pyresearch|cv|Notebook|PyResearch Notebooks|https://github.com/pyresearch/notebooks|Kho notebook Python và computer vision để thử nhanh. Đọc yêu cầu dữ liệu, phiên bản thư viện và metric trước khi đối chiếu kết quả.
 aiinterview|ops|Bài tập|AI Interview Questions theo vai trò|https://github.com/aakriti1318/interview_questions|Dùng để tự giải thích quyết định về dữ liệu, mô hình và hệ thống sau khi đã làm một dự án.
-projectgallery|applied|Repo|AI Project Gallery — Kalyan M|https://github.com/KalyanM45/AI-Project-Gallery|Xem cách trình bày các dự án ML, DL và GenAI. Chọn một ví dụ rồi viết lại baseline và metric phù hợp dữ liệu của bạn.
-genexperiments|gen|Notebook|Build Fast with AI — Gen AI Experiments|https://github.com/buildfastwithai/gen-ai-experiments|Notebook để thử một kỹ thuật GenAI trên bộ dữ liệu nhỏ. Ghi phiên bản model, API hoặc thư viện trước khi so sánh.
+projectgallery|applied|Repo|AI Project Gallery — Kalyan M|https://github.com/KalyanM45/AI-Project-Gallery|Danh mục dẫn tới các repo dự án riêng. Mở P36 để thực hành hồi quy giá kim cương, P32 để tham khảo gợi ý phim và P06 để xem hỏi đáp PDF.
+genexperiments|gen|Notebook|Build Fast with AI — Gen AI Experiments|https://github.com/buildfastwithai/gen-ai-experiments|Kho app và notebook GenAI. Trên roadmap, ví dụ hỏi đáp tài liệu, tool calling và sinh câu hỏi lần lượt gắn với P19, P31 và P35.
 mlresources|ml|Danh mục|ML Resources|https://ml-resources.vercel.app/|Danh mục theo nhóm paper, blog, Deep Learning, ML/Data Analysis, RL và GPU. Dùng để tìm một nguồn đọc thêm khi đã chọn chủ đề.
 csvideo|base|Danh mục|Computer Science Video Courses|https://github.com/Developer-Y/cs-video-courses|Danh mục chọn khóa CS, thuật toán và hệ thống.
 penpaper|math|Bài tập|Pen and Paper Exercises in Machine Learning|https://arxiv.org/abs/2206.13446|Bài tập của Michael U. Gutmann về đại số, tối ưu, đồ thị xác suất và suy luận.
@@ -147,6 +170,37 @@ datahustle|applied|Newsletter|Data Hustle|https://thedatahustle.substack.com/|B�
   sources(
     "Bổ sung",
     `
+diamondsdata|ml|Dataset|ggplot2 — Diamonds dataset|https://ggplot2.tidyverse.org/reference/diamonds.html|Tra ý nghĩa carat, cut, color, clarity và giá. Giữ một split và nhóm carat đã xác định trước rồi báo MAE theo nhóm.
+practicepr|ml|Notebook|scikit-learn — Precision–Recall example|https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html|Dùng dữ liệu có nhãn để vẽ đường precision–recall. Chọn điểm quyết định trên dev rồi đánh giá lại trên test.
+practicetransfer|dl|Hướng dẫn|PyTorch — Transfer Learning for Computer Vision|https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html|So fine-tuning với dùng bộ trích đặc trưng cố định. Giữ riêng nguồn ảnh giữa train và test khi áp dụng.
+practiceseed|dl|Hướng dẫn|PyTorch — Reproducibility|https://docs.pytorch.org/docs/stable/notes/randomness.html|Ghi seed, môi trường và nguồn tính ngẫu nhiên. Dùng cùng runtime khi so sánh và báo biến động qua seed.
+practicelora|llm|Hướng dẫn|Hugging Face PEFT — LoRA|https://huggingface.co/docs/peft/main/package_reference/lora|Xem LoraConfig, nhóm module áp dụng adapter và cách tải đúng adapter với base model.
+practiceforecast|applied|Notebook|scikit-learn — Lagged features for time series|https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html|Đọc cách tạo lag và thử đánh giá theo thời gian. Khóa horizon trước khi so mô hình.
+practiceforecastmetric|applied|Sách|Forecasting: Principles and Practice — Forecast accuracy|https://otexts.com/fpp3/accuracy.html|Chọn thước đo phù hợp dữ liệu có giá trị nhỏ hoặc có nhiều chuỗi. Đo lỗi trên phần dữ liệu giữ riêng.
+practicewhisper|audio|Repo|Whisper — mã transcribe.py|https://github.com/openai/whisper/blob/main/whisper/transcribe.py|Xem luồng chia đoạn, decode và xử lý timestamp. So đầu ra giữa hai cách cắt trước khi thêm diarization.
+practicelibrispeech|audio|Dataset|OpenSLR — LibriSpeech|https://www.openslr.org/12|Corpus đọc thành tiếng có transcript. Chọn tập con cho ASR. Dùng dữ liệu có nhãn người nói chồng lấn riêng để đo diarization.
+practicestrict|cv|Hướng dẫn|Pydantic — Strict Mode|https://pydantic.dev/docs/validation/latest/concepts/strict_mode/|Kiểm tra những trường số và định dạng bắt buộc. Khai báo rõ khi nào cho phép giá trị null và test trường hợp coercion.
+practicegptcode|llm|Repo|LLMs from Scratch — gpt_train.py|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_train.py|Xem mã train dạng script sau khi thử notebook. Thu nhỏ cấu hình để thử checkpoint và data loader trên tài nguyên hiện có.
+practicerecleak|applied|Paper|A Critical Study on Data Leakage in Recommender System Offline Evaluation|https://arxiv.org/abs/2010.11060|Đọc vai trò của mốc thời gian toàn cục và chỉ dùng tương tác có sẵn tại thời điểm gợi ý.
+practicecross|rag|Hướng dẫn|Sentence Transformers — Cross-Encoder usage|https://www.sbert.net/docs/cross_encoder/usage/usage.html|So sánh chấm cặp query và tài liệu trên tập ứng viên đã lưu. Ghi kích thước batch và số cặp mỗi truy vấn.
+practiceonnxprofile|sys|Hướng dẫn|ONNX Runtime — Profiling tools|https://onnxruntime.ai/docs/performance/tune-performance/profiling-tools.html|Tách chi phí kernel, I/O và bản thân model. Chỉ so cùng thiết bị, shape và chế độ luồng.
+practiceapi|ops|Hướng dẫn|FastAPI — Testing Dependencies with Overrides|https://fastapi.tiangolo.com/advanced/testing-dependencies/|Thay model hoặc loader bằng fixture để kiểm tra validation, dự đoán và rollback mà không phụ thuộc dịch vụ ngoài.
+practicesdpa|sys|Hướng dẫn|PyTorch — scaled_dot_product_attention API|https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html|Kiểm tra mask, dropout, causal và backend được chọn. Chạy parity trước khi đo hiệu năng.
+practicemodelcard|ops|Hướng dẫn|Hugging Face Hub — Model Cards|https://huggingface.co/docs/hub/main/model-cards|Ghi mục đích sử dụng, dữ liệu, giới hạn và kết quả để người khác tái lập hoặc đánh giá phạm vi.
+practiceeval|research|Hướng dẫn|Hugging Face Evaluate — Model evaluation considerations|https://huggingface.co/docs/evaluate/main/en/considerations|Chọn metric theo tác vụ, ghi cách gán nhãn, độ bất định và giới hạn trước khi diễn giải kết quả.
+labcvsplit|ml|Hướng dẫn|scikit-learn — So sánh các cách chia cross-validation|https://scikit-learn.org/stable/auto_examples/model_selection/plot_cv_indices.html|Xem TimeSeriesSplit và GroupKFold. Chọn chiều chia phù hợp với thứ thực sự sẽ mới khi triển khai.
+labekfdocs|robot|Hướng dẫn|PythonRobotics — EKF Localization|https://atsushisakai.github.io/PythonRobotics/modules/2_localization/extended_kalman_filter_localization_files/extended_kalman_filter_localization.html|Đọc mô hình chuyển động, quan sát và Jacobian. Dùng làm chuẩn đối chiếu khi đổi mức nhiễu.
+labcord|cv|Dataset|CORD — dữ liệu và schema trích xuất hóa đơn|https://github.com/clovaai/cord|Đọc annotation trường, vùng chữ và thứ tự đọc. Có thể dùng schema để gán nhãn hóa đơn giả lập.
+labpaddleocr|cv|Repo|PaddleOCR — OCR và phân tích tài liệu|https://github.com/PaddlePaddle/PaddleOCR|Chọn một OCR pipeline làm baseline đọc chữ. Tách lỗi OCR khỏi lỗi ánh xạ trường và chuẩn hóa số.
+labirqrels|rag|Dataset|ir_datasets — BEIR và qrels|https://ir-datasets.com/beir.html|Chọn tập con SciFact. Dùng cùng query ID, document ID và nhãn relevance giữa các lần chạy.
+labsberteval|rag|Hướng dẫn|Sentence Transformers — Information Retrieval Evaluation|https://www.sbert.net/docs/package_reference/sentence_transformer/evaluation.html|Xem cách truyền queries, corpus và relevant_docs, cùng Recall và nDCG theo k.
+labduckparquet|data|Hướng dẫn|DuckDB — Querying Parquet Files|https://duckdb.org/docs/stable/guides/file_formats/query_parquet|Làm ví dụ chọn cột, lọc và đọc nhóm tệp. Trong P31, chỉ chạy truy vấn được ứng dụng định nghĩa, với tham số từ schema.
+labmovielens|applied|Dataset|TensorFlow Datasets — MovieLens|https://www.tensorflow.org/datasets/catalog/movielens|Chọn 100k-ratings có timestamp, user ID và movie ID. Giữ lại các mốc thời gian làm train, dev và test trước khi tạo ứng viên.
+labtfrretrieve|applied|Notebook|TensorFlow Recommenders — Recommending movies retrieval|https://www.tensorflow.org/recommenders/examples/basic_retrieval|Dùng MovieLens và xây two-tower. Khi làm P32, thay cách chia trong tutorial bằng split theo thời gian.
+labtfrrank|applied|Notebook|TensorFlow Recommenders — Recommending movies ranking|https://www.tensorflow.org/recommenders/examples/basic_ranking|Mở phần ranking model. Đo reranking trên cùng tập ứng viên và giữ các item ngoài catalog train thành nhóm riêng.
+labsdpa|sys|Hướng dẫn|PyTorch — Scaled Dot Product Attention tutorial|https://docs.pytorch.org/tutorials/intermediate/scaled_dot_product_attention_tutorial.html|So output, kiểu mask, dtype và backend khả dụng trước khi đo độ trễ hoặc bộ nhớ.
+labtorchbench|sys|Hướng dẫn|PyTorch Benchmark tutorial|https://docs.pytorch.org/tutorials/recipes/recipes/benchmark.html|Dùng warm-up, lặp phép đo và tách chi phí khởi tạo. So backend trên cùng phần cứng và shape.
+labfastapitest|ops|Hướng dẫn|FastAPI — Testing với TestClient|https://fastapi.tiangolo.com/tutorial/testing/|Viết test cho schema và các trường thiếu. Đối chiếu dự đoán qua API với dự đoán trực tiếp của cùng model.
 contextretrieval|rag|Bài viết|Anthropic — Contextual Retrieval|https://www.anthropic.com/research/contextual-retrieval|Xem quy trình thêm ngữ cảnh cho chunk trước lexical/dense indexing, rồi đo lại trên bộ câu hỏi của mình.
 gqapaper|llm|Paper|GQA — Grouped-Query Attention|https://arxiv.org/abs/2305.13245|So sánh MHA, MQA và GQA, đặc biệt số nhóm KV và kết quả về chất lượng/độ trễ.
 mixtral|llm|Paper|Mixtral of Experts|https://arxiv.org/abs/2401.04088|Đọc sparse feed-forward, routing và cách phân biệt tổng số tham số với số tham số hoạt động.
@@ -529,6 +583,27 @@ instagram|base|Liên kết|Bài viết Instagram|https://www.instagram.com/p/DcO
 `,
   );
 
+  sources(
+    "Bổ sung",
+    `
+openharness|agents|Bài viết|Harness engineering — OpenAI|https://openai.com/index/harness-engineering/|Case study về cách viết tài liệu trong repo, kiểm tra kiến trúc và cho agent quan sát kết quả chạy khi làm việc với mã nguồn.
+anlongharness|agents|Bài viết|Effective harnesses for long-running agents — Anthropic|https://www.anthropic.com/research/effective-harnesses-for-long-running-agents|Xem cách khởi tạo môi trường, lưu tiến độ ngoài context và xác nhận kết quả trước khi bàn giao sang phiên tiếp theo.
+ancontext|agents|Bài viết|Effective context engineering for AI agents — Anthropic|https://www.anthropic.com/research/effective-context-engineering-for-ai-agents|Đọc các phần về lấy ngữ cảnh khi cần, compaction và ghi chú giữa các phiên.
+anagenteval|safety|Bài viết|Demystifying evals for AI agents — Anthropic|https://www.anthropic.com/research/demystifying-evals-for-ai-agents|Phân biệt tác vụ, lần chạy, bản ghi thực thi, trạng thái đầu ra và bộ chấm.
+inspecteval|safety|Hướng dẫn|Inspect AI — UK AI Security Institute|https://inspect.aisi.org.uk/|Dùng tutorial để thiết lập dataset, solver, scorer và đọc log của bộ đánh giá.
+otelgenai|ops|Repo|OpenTelemetry GenAI semantic conventions|https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/README.md|Tham khảo tên span và thuộc tính cho agent, lần gọi mô hình và công cụ. Kiểm tra trạng thái ổn định của từng quy ước trước khi dựa vào schema.
+mcpspec|agents|Tiêu chuẩn|Model Context Protocol — Specification|https://modelcontextprotocol.io/specification/|Đọc cấu trúc client/server và cách server quảng bá tools, resources và prompts.
+agentsspec|agents|Tiêu chuẩn|Agent Skills — Specification|https://agentskills.io/specification|Đọc cấu trúc SKILL.md và cách một skill cung cấp hướng dẫn, tài liệu hoặc script cho agent.
+a2aspec|agents|Tiêu chuẩn|Agent2Agent Protocol — Specification|https://a2a-protocol.org/latest/specification/|Xem Agent Card, message, task và artifact khi hai agent ở hai dịch vụ trao đổi công việc.
+skillsbench|research|Paper|SkillsBench|https://arxiv.org/abs/2602.12670|Xem cách so sánh cùng tác vụ có và không có skill. Dùng kết quả nghiên cứu để đặt giả thuyết cho tập tác vụ riêng.
+vllmservebench|sys|Hướng dẫn|vLLM — Online serving benchmark|https://docs.vllm.ai/en/latest/cli/bench/serve/|Chọn workload và dùng ngưỡng TTFT, TPOT hoặc độ trễ đầu cuối để tính goodput.
+mmtemplates|gen|Hướng dẫn|Transformers — Multimodal chat templates|https://huggingface.co/docs/transformers/chat_templating_multimodal|Xem cách processor đóng gói ảnh và văn bản rồi kiểm tra đúng định dạng input của từng model.
+ocrbench2|cv|Paper|OCRBench v2|https://arxiv.org/abs/2501.00321|Xem cách tách bài toán đọc chữ, định vị văn bản và suy luận trên tài liệu.
+smolvla|robot|Hướng dẫn|LeRobot — SmolVLA|https://huggingface.co/docs/lerobot/smolvla|Xem cấu hình policy nhận quan sát và chỉ dẫn để dự đoán chuỗi hành động robot.
+lerobotevalsim|robot|Bài viết|Generalist Robot Policy Evaluation in Simulation — NVIDIA và LeRobot|https://huggingface.co/blog/nvidia/generalist-robotpolicy-eval-isaaclab-arena-lerobot|Xem cách nối policy với bộ tác vụ mô phỏng để đo tỷ lệ hoàn thành theo kịch bản.
+`,
+  );
+
   const modules = [];
   function lessons(track, raw) {
     for (const line of raw.trim().split("\n")) {
@@ -657,6 +732,7 @@ CV13|Hiểu video và nhận dạng hành động|Nâng cao|CV05 DL05|Lấy mẫ
 CV14|Hiệu chuẩn camera: intrinsic, méo ảnh và stereo|Nâng cao|CV06|Mô hình pinhole, ma trận intrinsic, méo radial và tangential, mô hình fisheye, bảng hiệu chuẩn checkerboard và ChArUco, reprojection error, hiệu chuẩn và rectification stereo|OpenCV calib3d, Kalibr, ROS 2 camera_calibration|Hiệu chuẩn một camera bằng bảng ChArUco, so mô hình pinhole với fisheye, rồi hiệu chuẩn cặp stereo và rectify ảnh.|Báo reprojection error theo từng ảnh, độ phủ của bảng trên khung hình và kiểm tra đường epipolar nằm ngang sau khi rectify.|opencvcalib charuco kalibr
 CV15|Xử lý point cloud với Open3D và PCL|Nâng cao|CV10|Đọc và hiển thị point cloud, voxel downsampling, lọc nhiễu, ước lượng pháp tuyến, phân đoạn mặt phẳng bằng RANSAC, phân cụm Euclidean, đăng ký ICP, tái dựng bề mặt|Open3D, PCL, ROS 2|Từ point cloud RGB-D hoặc LiDAR công khai: lọc nhiễu, tách mặt sàn bằng RANSAC, phân cụm vật thể và ghép hai lần quét bằng ICP.|Báo số điểm sau từng bước, sai số đăng ký ICP, thời gian xử lý mỗi khung và ảnh hưởng của kích thước voxel.|open3d pcl
 CV16|Nhận dạng 3D từ LiDAR và biểu diễn BEV|Nâng cao|CV15 CV03|Voxel và pillar, PointPillars, CenterPoint, phân vùng point cloud, biểu diễn BEV, hợp nhất camera–LiDAR, mAP và NDS|OpenPCDet, nuScenes devkit, PyTorch|Chạy hoặc huấn luyện PointPillars trên tập con nuScenes, so với CenterPoint và phân tích lỗi theo khoảng cách.|Báo mAP và NDS theo lớp, chất lượng theo khoảng cách và mật độ điểm, cùng tốc độ suy luận.|openpcdet pointpillars centerpoint bevfusion
+CV17|Trích xuất có bằng chứng và từ chối khi thiếu trường|Nâng cao|CV09 LM03|JSON schema, vùng bằng chứng, chuẩn hóa đơn vị, field-level F1, precision ở nhiều độ phủ|Pydantic, OCR engine, Python|Gán nhãn hóa đơn giả lập có nhiều bố cục, ảnh mờ và trường cố tình bị bỏ trống. So OCR có rule với một model có thể trích trường.|Đo exact match theo trường và tỷ lệ điền sai trường thiếu, giữ mẫu bố cục mới trong test và kiểm tra bằng chứng cho trường ngày, tiền và đơn vị.|labreceipt labcord labpaddleocr
 `,
   );
   lessons(
@@ -727,6 +803,9 @@ AG06|Quyền công cụ và vận hành an toàn|Nâng cao|AG02 AG04|Phạm vi q
 AG07|Workflow bất đồng bộ và khôi phục lỗi|Nâng cao|AG03 AG04|Async tools, checkpoints, backpressure, idempotency keys, retry budget|Python asyncio, SQLite, LangGraph|Dựng workflow tổng hợp báo cáo từ API giả lập có rate limit và call chậm. Lưu checkpoint giữa các bước.|Khôi phục giữa chừng, đo p95, giới hạn concurrency và kiểm tra side effect không bị ghi trùng.|langgraph anagents otel
 AG08|Agent điều khiển trình duyệt và máy tính|Nâng cao|AG04|Không gian hành động, DOM và accessibility tree, ảnh màn hình, xác nhận thao tác, sandbox, WebArena và OSWorld|Playwright, Docker|Dựng agent hoàn thành tác vụ trên một web app tự host. Bắt buộc xác nhận trước mọi thao tác ghi.|Báo tỷ lệ hoàn thành, số bước, lỗi chọn phần tử và chứng minh agent không thao tác ngoài sandbox.|webarena osworld playwright computeruse
 AG09|Tối ưu chương trình LLM với DSPy|Nâng cao|AG04 LM06|Chữ ký module, pipeline nhiều bước, metric, tối ưu prompt và ví dụ few-shot, tránh overfit tập phát triển|DSPy, Python|Viết pipeline hỏi đáp nhiều bước bằng DSPy và tối ưu theo metric trên tập dev.|So với prompt viết tay trên tập test giữ riêng, báo chi phí tối ưu và độ ổn định qua seed.|dspy
+AG10|Agent harness và tác vụ chạy dài|Nâng cao|AG06 AG07|Vòng lặp thực thi, model adapter, registry công cụ và schema, ngân sách token và thời gian, điều kiện dừng, checkpoint và phục hồi|Python, Pydantic, SQLite, pytest|Làm harness tối thiểu cho tác vụ đối chiếu tài liệu với công cụ giả lập chỉ đọc. Ngắt giữa lượt và tiếp tục từ checkpoint.|Chứng minh harness dừng khi hết ngân sách, phục hồi đúng bước và ghi rõ nguyên nhân kết thúc trong trace.|anlongharness openharness
+AG11|Context engineering và bộ nhớ agent|Nâng cao|AG10 LM08|Ngân sách context, truy hồi khi cần, compaction, bộ nhớ bền có schema, nguồn và phiên bản|Tokenizer, SQLite, JSON|Tạo tác vụ nhiều lượt trên bộ ghi chú giả lập. So lịch sử nguyên vẹn với context nén có ID nguồn và trạng thái công việc.|Đo độ chính xác của dữ kiện sau khi nén, tỷ lệ dẫn chứng đúng, số token và lỗi khi đọc ghi chú đã cũ.|ancontext anlongharness
+AG12|Tích hợp agent với MCP, Agent Skills và A2A|Nâng cao|AG02 AG06|MCP cho tài nguyên và công cụ, SKILL.md cho hướng dẫn tái sử dụng, A2A cho trao đổi tác vụ giữa dịch vụ agent|MCP SDK, Markdown, fixture HTTP|Cho agent tra cứu danh mục giả qua MCP chỉ đọc, dùng một skill để thống nhất cách đối chiếu, rồi thử bàn giao bằng hai dịch vụ giả lập A2A.|So cùng tác vụ có và không có skill. Kiểm tra Agent Card, trạng thái bàn giao, schema kết quả và giới hạn quyền.|mcpspec agentsspec a2aspec skillsbench
 `,
   );
   lessons(
@@ -768,6 +847,7 @@ AP07|Dùng LLM trong hệ thống gợi ý|Nâng cao|AP02 LM03|Item text embeddi
 AP08|Dự báo chuỗi thời gian bằng deep learning và mô hình nền tảng|Nâng cao|AP01 DL05|Mô hình toàn cục, N-BEATS, Temporal Fusion Transformer, dự báo xác suất, mô hình nền tảng zero-shot|Darts, PyTorch|So seasonal naïve, mô hình thống kê, mô hình học sâu và một mô hình nền tảng zero-shot trên cùng backtest.|Báo MASE, CRPS hoặc coverage theo horizon và chỉ ra chuỗi nào mô hình phức tạp không thắng baseline.|darts chronos forecast
 AP09|Causal ML: uplift và hiệu ứng không đồng nhất|Nâng cao|AP04 ML04|Meta-learner S, T và X, double machine learning, causal forest, uplift modeling, kiểm tra giả định|DoWhy, EconML|Mô phỏng chiến dịch có hiệu ứng khác nhau theo nhóm khách hàng và ước lượng uplift bằng nhiều phương pháp.|So ước lượng với hiệu ứng thật của dữ liệu mô phỏng, báo đường uplift và kết quả kiểm tra phản bác.|dowhy econml causal
 AP10|Tối ưu hóa ra quyết định kết hợp dự đoán|Nâng cao|MA06 ML04|Quy hoạch tuyến tính và nguyên, mô hình hóa ràng buộc, dự đoán rồi tối ưu, học hướng quyết định, phân tích độ nhạy|OR-Tools, CVXPY, scikit-learn|Dự đoán nhu cầu rồi tối ưu tồn kho có ràng buộc ngân sách và sức chứa.|So chi phí quyết định khi dùng dự đoán điểm, dự đoán có bất định và thông tin hoàn hảo.|ortoolslp cvxpy forecast
+AP11|Đánh giá hệ gợi ý theo thời điểm|Nâng cao|AP02 ML08|Global temporal split, item availability, cold start, retrieval recall, ranking nDCG và coverage|TensorFlow Recommenders, pandas|Chia MovieLens theo mốc toàn cục. Lập ứng viên từ item đã xuất hiện trong train và so popularity với two-tower. Dùng cùng candidate set để thử reranker.|Báo Recall@K, nDCG@K, coverage và lỗi theo nhóm người dùng hoặc item mới, kể cả tỷ lệ test item chưa có trong catalog train.|labmovielens labtfrretrieve labtfrrank
 `,
   );
   lessons(
@@ -795,6 +875,7 @@ RE03|Thống kê thực nghiệm và kiểm tra độ nhạy|Nâng cao|RE02 MA02
 RE04|Viết paper, phản biện và trình bày kết quả|Nâng cao|RE02|Cấu trúc bài báo, đóng góp chính, hình và bảng, related work, phản biện, trả lời phản biện, poster và bài nói|LaTeX, Git|Viết bản thảo ngắn cho kết quả đã tái lập và phản biện chéo một bản thảo khác theo checklist.|Bản thảo nêu rõ đóng góp và giới hạn, có phần trả lời từng ý phản biện.|writepaper neurips
 RE05|Thiết kế benchmark và tài liệu hóa bộ dữ liệu|Nâng cao|RE03|Tính hợp lệ của phép đo, nhiễm bẩn dữ liệu, overfit leaderboard, datasheet, giấy phép và đồng thuận|Python, Hugging Face Datasets|Thiết kế một benchmark nhỏ cho một tác vụ, viết datasheet và kiểm tra nhiễm bẩn với dữ liệu huấn luyện công khai.|Datasheet đủ các mục nguồn gốc, thành phần, giới hạn và quy trình kiểm tra trùng lặp.|datasheets benchlottery helm
 RE06|Đóng góp mã nguồn mở và chia sẻ nghiên cứu|Trung cấp|PY05 RE01|Đọc codebase lớn, issue và pull request, giấy phép, model card, dataset card, phát hành trên Hugging Face Hub|Git, GitHub, Hugging Face Hub|Tái hiện một lỗi trong thư viện mã nguồn mở và gửi pull request có test. Đăng một mô hình kèm model card.|Pull request có test tái hiện lỗi, model card nêu dữ liệu, metric và giới hạn sử dụng.|opensourceguide hfhub choosealicense
+RE07|Ngân sách suy luận và kiểm tra đáp án|Nâng cao|RE05 AG04|Token budget, bounded retry, verification, paired evaluation, cost–quality trade-off|Python, notebook, bộ câu hỏi giả lập|Trên bài toán có đáp án chính xác, so một lần gọi với một lần thử lại có điều kiện. Dùng cùng model, câu hỏi giữ riêng và công thức chấm.|Báo exact match, lượt gọi, token và p95 latency theo độ khó. Tách ca sửa được bằng retry khỏi lỗi định nghĩa bài toán.|labthinking helm labtorchbench
 `,
   );
 
@@ -861,6 +942,7 @@ SA06|Nguồn gốc nội dung, watermark và deepfake|Nâng cao|SA01 GE02|Waterm
 SA07|Alignment: RLHF, Constitutional AI và reward hacking|Nâng cao|LM05 SA01|Mô hình phần thưởng, RLHF, DPO, RLAIF và Constitutional AI, reward hacking, sycophancy, giám sát có thể mở rộng|TRL, Python|Huấn luyện reward model nhỏ từ dữ liệu ưa thích và tìm ví dụ policy khai thác điểm yếu của reward model.|Báo độ đồng thuận của reward model với nhãn giữ riêng và mô tả các kiểu reward hacking tìm được.|instructgpt constitutional dpo concrete
 SA08|Mechanistic interpretability|Nâng cao|LM09|Residual stream, attention head, mạch, probing, activation patching, sparse autoencoder, đặc trưng đơn nghĩa|TransformerLens, PyTorch|Tìm head thực hiện sao chép chuỗi (induction head) trong một mô hình nhỏ bằng activation patching.|Chứng minh vai trò của head bằng can thiệp có đối chứng và nêu giới hạn của cách diễn giải.|circuits monosemantic tlens
 SA09|Pháp lý và tiêu chuẩn AI|Trung cấp|SA01|Phân loại rủi ro của EU AI Act, nghĩa vụ với mô hình đa dụng, ISO/IEC 42001, NIST AI RMF, bảo vệ dữ liệu cá nhân|EU AI Act, NIST AI RMF|Phân loại rủi ro cho ba ứng dụng AI giả định và lập danh sách nghĩa vụ về tài liệu, giám sát và minh bạch.|Bảng đối chiếu nghĩa vụ với bằng chứng kỹ thuật cần có, ghi rõ phần cần chuyên gia pháp lý xác nhận.|euaiact nist oecdai nistplay
+SA10|Eval harness và kiểm thử hồi quy agent|Nâng cao|AG04 SA04|Tác vụ và fixture có phiên bản, nhiều lần chạy, bộ chấm theo luật, kiểm tra trạng thái cuối, đối chiếu trace và ngưỡng phát hành|Inspect AI hoặc pytest, JSONL, OpenTelemetry|Chạy lại cùng bộ tác vụ bằng hai cấu hình. Đặt trước điều kiện đạt và chấm cả ca thiếu bằng chứng, timeout và phục hồi.|Báo số lần chạy, tỷ lệ hoàn thành theo nhóm, token và p95 latency. Dùng trace giải thích ít nhất một lỗi gọi tool và một lỗi chấm điểm.|anagenteval inspecteval otelgenai
 `,
   );
   lessons(
@@ -906,6 +988,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Logistic baseline, gradient boosting, pipeline và model card.",
       "PR-AUC, calibration, metric theo nhóm, không rò dữ liệu.",
       "isl sklearn",
+      "practicepr",
     ],
     [
       "P02",
@@ -915,7 +998,8 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Bộ ảnh có giấy phép và split theo nguồn.",
       "Notebook EDA, script train, checkpoint và demo dự đoán.",
       "Macro-F1, 3 seed, confusion matrix và ví dụ lỗi.",
-      "torchbasics fastbook",
+      "torchbasics fastbook practiceseed",
+      "practicetransfer",
     ],
     [
       "P03",
@@ -936,6 +1020,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "ROS 2 launch, map, Nav2 config, rosbag và video 10 nhiệm vụ.",
       "Tỷ lệ đến đích, sai số vị trí, thời gian và va chạm mô phỏng.",
       "ros nav2 pyrobot",
+      "labekfdocs",
     ],
     [
       "P05",
@@ -946,6 +1031,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Vision node, TF, MoveIt planning scene và demo pick-and-place.",
       "Sai số pose, tỷ lệ gắp thành công và lỗi theo vị trí.",
       "robovision moveit manip",
+      "labroboread",
     ],
     [
       "P06",
@@ -956,6 +1042,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "BM25, dense, reranker, API trả trích dẫn và báo cáo đánh giá.",
       "Recall@k, nDCG@10, citation precision, p95 latency và chi phí.",
       "rerank aivietnam ragas",
+      "labsimplerag labrerank gallerypdf",
     ],
     [
       "P07",
@@ -965,7 +1052,8 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Tập instruction công khai, tập test giữ riêng và model phù hợp máy.",
       "Adapter LoRA, prompt baseline, script chạy lại và model card.",
       "Chất lượng theo rubric, peak VRAM, latency, trường hợp suy giảm.",
-      "peft unslothnb lm_eval",
+      "peft unslothnb lm_eval practicemodelcard",
+      "practicelora rasbtinstruct",
     ],
     [
       "P08",
@@ -976,6 +1064,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Workflow có trạng thái, MCP tra cứu, ticket nháp và trace.",
       "Task success, tính đúng tool/schema, p95 và retry idempotent.",
       "anagents mcp langgraph",
+      "labagenttool",
     ],
     [
       "P09",
@@ -1005,7 +1094,8 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Chuỗi nhu cầu theo thời gian từ dữ liệu công khai.",
       "Seasonal naïve, một model ML, rolling backtest và dự báo khoảng.",
       "MASE, coverage, lỗi theo mùa và theo nhóm sản phẩm.",
-      "forecast sklearn",
+      "forecast sklearn practiceforecastmetric",
+      "practiceforecast",
     ],
     [
       "P12",
@@ -1016,6 +1106,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Container, CI, nhật ký, dashboard, model card và kịch bản rollback.",
       "p95, error rate, drift giả lập và thời gian rollback.",
       "madewithml mlflow otel",
+      "labmadetrain labfastapitest practiceapi",
     ],
     [
       "P13",
@@ -1046,6 +1137,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Hai bản runtime, cấu hình lượng tử hóa, benchmark và hướng dẫn quay về model gốc.",
       "Macro-F1, p95, peak memory, size và sai khác đầu ra.",
       "onnxquant executorch mlperf",
+      "practiceonnxprofile",
     ],
     [
       "P16",
@@ -1056,6 +1148,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Pipeline xử lý audio dài, transcript có timestamp và báo cáo theo nhóm âm thanh.",
       "WER/CER, DER, real-time factor và lỗi vùng chồng giọng.",
       "whisper pyaudio jiwer",
+      "practicewhisper practicelibrispeech",
     ],
     [
       "P17",
@@ -1085,7 +1178,8 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Ghi chú Markdown giả lập hoặc tài liệu công khai có quyền sử dụng, nhiều phiên bản và khoảng 30 câu hỏi gán nhãn.",
       "CLI lập chỉ mục, hybrid retrieval, câu trả lời trích đoạn gốc, bộ kiểm thử thêm/sửa/xóa và báo cáo ablation.",
       "Recall@k, độ đúng trích dẫn, tỷ lệ từ chối sai và độ trễ, cùng kiểm tra tài liệu đã xóa không còn được truy hồi.",
-      "secondbrain ragtech contextretrieval ragmetrics",
+      "secondbrain ragtech contextretrieval ragmetrics practiceeval",
+      "labsimplerag labcontext genpdfcode ragsplitcode",
     ],
     [
       "P20",
@@ -1146,8 +1240,140 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Báo cáo hiệu chuẩn, node phát hiện và theo dõi vật thể 3D trong ROS 2, engine TensorRT và ngân sách độ trễ.",
       "Reprojection error, mAP và NDS, chỉ số theo dõi, độ trễ p95 toàn đường ống và FPS trên thiết bị đích.",
       "nuscenes isaacros openpcdet",
+      "labroboread",
     ],
-  ].map(([id, name, track, prereq, data, deliver, evals, refs]) => ({
+    [
+      "P26",
+      "Dự báo giá bí ngô với hồi quy tuyến tính",
+      "ml",
+      "ML02 ML04",
+      "US-pumpkins.csv của bài Microsoft. Giữ mốc thời gian test riêng và chỉ so giá theo cùng đơn vị đóng gói.",
+      "Notebook làm sạch, median theo train làm baseline, mô hình tuyến tính và bảng lỗi theo thành phố hoặc loại đóng gói.",
+      "MAE theo giai đoạn và nhóm. Kiểm tra biến tổng hợp chỉ được tính từ train.",
+      "labcvsplit sklearn",
+      "labpumpkin labpumpkindata",
+    ],
+    [
+      "P27",
+      "Huấn luyện GPT mini từ tệp văn bản",
+      "llm",
+      "LM02 DL02",
+      "The Verdict hoặc corpus nhỏ có quyền sử dụng. Chia văn bản trước khi tạo các cửa sổ token để tránh chồng train và validation.",
+      "Tokenizer, DataLoader, decoder nhỏ, tập lệnh train/tiếp tục từ checkpoint và vài mẫu sinh văn bản.",
+      "Validation loss hoặc perplexity, số tham số, token/giây và kết quả khi tải checkpoint.",
+      "buildllm cs336",
+      "rasbtbatch rasbtgpt labgpttrain practicegptcode labgpttext",
+    ],
+    [
+      "P28",
+      "Định vị EKF cho robot mô phỏng",
+      "robot",
+      "RB08",
+      "Mô phỏng PythonRobotics có ground truth, odometry và phép đo vị trí có nhiễu. Đặt một đoạn mất phép đo định vị.",
+      "Phiên bản đối chứng dead reckoning và EKF, đồ thị quỹ đạo, sai số theo thời gian và log tham số nhiễu.",
+      "RMSE vị trí qua nhiều seed, sai số trong đoạn mất đo và độ nhạy với giả định nhiễu.",
+      "pyrobot navsetup",
+      "labekfcode labekfdocs",
+    ],
+    [
+      "P29",
+      "OCR hóa đơn giả lập thành JSON kiểm chứng được",
+      "cv",
+      "CV17",
+      "Ảnh hóa đơn giả lập có nhiều bố cục, ánh sáng và trường bị thiếu. Dùng schema CORD làm gợi ý gán nhãn.",
+      "Baseline OCR cộng rule, extractor xuất JSON đúng schema, vùng hoặc đoạn bằng chứng và bộ test có bố cục mới.",
+      "Exact match theo trường, field-level F1, tỷ lệ điền sai trường trống, p95 latency và ví dụ lỗi.",
+      "layoutlm practicestrict",
+      "labreceipt labcord labpaddleocr",
+    ],
+    [
+      "P30",
+      "Benchmark hybrid search và reranking",
+      "rag",
+      "RA02 RA04",
+      "Một split BEIR có qrels, ví dụ SciFact. Cố định corpus, truy vấn, giới hạn ứng viên và cách ánh xạ kết quả về document ID.",
+      "Bốn cấu hình BM25, dense, hybrid, hybrid cộng reranking. Lưu bảng xếp hạng theo truy vấn và thời gian từng tầng.",
+      "Recall@K trước reranking, nDCG@10, p95 latency, chi phí và ví dụ truy vấn bị xếp hạng xấu đi.",
+      "rerank beir practicecross",
+      "labsimplerag labrerank labirqrels labsberteval",
+    ],
+    [
+      "P31",
+      "Trợ lý tra cứu danh mục qua tool chỉ đọc",
+      "agents",
+      "AG02 AG04 PY04",
+      "Danh mục sản phẩm và đơn hàng giả lập ở Parquet hoặc DuckDB. Tạo câu hỏi thường gặp có đáp án xác định.",
+      "Ba truy vấn chỉ đọc do ứng dụng định nghĩa, schema tham số, bộ router cố định làm baseline và bản có LLM chọn tool.",
+      "Tỷ lệ chọn đúng tool, đáp án đúng, suy giảm khi thiếu dữ liệu, p95 latency và số lượt gọi.",
+      "msagents duckdb fastmcp",
+      "labagenttool labduckparquet gentoolcode",
+    ],
+    [
+      "P32",
+      "Gợi ý phim hai tầng với MovieLens",
+      "applied",
+      "AP11",
+      "MovieLens 100K có timestamp. Chia theo mốc thời gian và xác định item nào khả dụng khi dự đoán.",
+      "Baseline popularity, two-tower retrieval, reranker trên cùng ứng viên và bảng lỗi theo nhóm mới/đã thấy.",
+      "Recall@K, nDCG@K, catalog coverage và chất lượng cold-start.",
+      "tfr vinijarecs practicerecleak",
+      "labmovielens labtfrretrieve labtfrrank gallerymovie",
+    ],
+    [
+      "P33",
+      "Benchmark attention eager và SDPA",
+      "sys",
+      "SY01 DL05 DL06",
+      "Tensor ngẫu nhiên cùng seed, shape, dtype và mask. Dùng backend math trên CPU hoặc backend phù hợp phần cứng GPU đang có.",
+      "Script có warm-up, lưới kích thước chuỗi, kiểm tra output và bảng benchmark theo từng backend.",
+      "Sai khác số, p50/p95 latency và bộ nhớ đỉnh nếu đo được. Ghi phiên bản runtime và backend thực sự chạy.",
+      "torch flash practicesdpa",
+      "labsdpa labtorchbench",
+    ],
+    [
+      "P34",
+      "Khi nào thử lại giúp LLM trả lời chính xác hơn",
+      "research",
+      "RE07",
+      "Câu hỏi đếm, tổng hợp và lọc trên bảng giả lập có đáp án tính trước. Tách bộ phát triển và bộ test.",
+      "Ba chế độ một lượt gọi, thử lại theo điều kiện và thử lại kèm bộ kiểm tra kết quả. Giữ cùng model và giới hạn gọi.",
+      "Exact match theo độ khó, số lượt gọi, token, p95 latency và các ca thử lại vẫn sai.",
+      "helm neurips",
+      "labthinking labtorchbench",
+    ],
+    [
+      "P35",
+      "Sinh câu hỏi ôn tập có dẫn chứng từ tài liệu",
+      "gen",
+      "RA03 LM03",
+      "Dùng vài đoạn ghi chú hoặc giáo trình công khai có quyền sử dụng và giữ riêng một số chủ đề để kiểm tra.",
+      "Ứng dụng xuất câu hỏi, lựa chọn, đáp án và ID đoạn dẫn chứng theo schema. Kèm bảng kiểm tra thủ công trên cùng tập tài liệu.",
+      "Tỷ lệ hợp lệ theo schema, câu có đúng một đáp án, độ đúng dẫn chứng, tỷ lệ trùng câu và lỗi theo chủ đề.",
+      "genexperiments practiceeval",
+      "genquizcode",
+    ],
+    [
+      "P36",
+      "Dự báo giá kim cương từ đặc trưng bảng",
+      "ml",
+      "ML02 ML04",
+      "Dữ liệu diamonds có nhãn giá và đặc trưng như carat, cut, color và clarity. Dùng cùng dữ liệu và split khi so mô hình.",
+      "Pipeline mã hóa biến phân loại, median baseline, hồi quy tuyến tính hoặc cây và script inference cho một dòng dữ liệu.",
+      "MAE trên test theo nhóm carat hoặc cut, tỷ lệ hàng thiếu dữ liệu và khả năng tái chạy với cùng split.",
+      "projectgallery labcvsplit",
+      "gallerydiamond diamondsdata",
+    ],
+    [
+      "P37",
+      "Agent harness cho trợ lý đối chiếu tài liệu",
+      "agents",
+      "AG10 AG11 SA10",
+      "Hai bộ hướng dẫn giả lập có ID và phiên bản. Tạo câu hỏi đối chiếu, câu có dữ kiện mâu thuẫn và câu không có đủ bằng chứng. Chuẩn bị đáp án và đoạn dẫn chứng gốc.",
+      "Một bản gọi model trực tiếp, một harness có công cụ chỉ đọc, checkpoint và log, kèm eval harness chạy trên cùng bộ tác vụ.",
+      "Đo độ đúng câu trả lời và dẫn chứng, số lần gọi, token và p95 latency. Kiểm thử timeout giả lập, dừng khi hết ngân sách và phục hồi từ checkpoint.",
+      "openharness anlongharness ancontext anagenteval inspecteval",
+    ],
+  ].map(([id, name, track, prereq, data, deliver, evals, refs, examples = ""]) => ({
     id,
     name,
     track,
@@ -1156,6 +1382,7 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
     deliver,
     evals,
     refs: refs.split(" "),
+    examples: examples ? examples.split(" ") : [],
   }));
 
   const paths = [

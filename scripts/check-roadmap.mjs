@@ -11,6 +11,8 @@ for (const file of [
   "content/guides.js",
   "content/diagrams.js",
   "content/knowledge.js",
+  "content/project-plans.js",
+  "content/trends.js",
 ]) {
   runInThisContext(readFileSync(new URL(file, root), "utf8"), { filename: file });
 }
@@ -19,6 +21,7 @@ const knowledge = window.AI_KNOWLEDGE;
 const { tracks, modules, resources, projects, paths } = window.ROADMAP;
 const { groups, guides } = window.AI_GUIDES;
 const { foundations, branches, stages, flows } = window.AI_MAPS;
+const trends = window.AI_TRENDS;
 // Chỉ các icon SVG có trong assets/scripts/icons.js mới hiển thị được.
 const ICONS = new Set(Object.keys(window.AI_ICONS));
 const LEVELS = ["Nền tảng", "Trung cấp", "Nâng cao"];
@@ -44,6 +47,7 @@ for (const [kind, ids] of [
   ["tài liệu", resources.map((source) => source.id)],
   ["dự án", projects.map((project) => project.id)],
   ["hướng học", paths.map((path) => path.id)],
+  ["xu thế", trends.map((trend) => trend.id)],
 ]) {
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   if (duplicates.length) errors.push(`Mã ${kind} bị trùng: ${duplicates.join(", ")}`);
@@ -77,6 +81,13 @@ for (const project of projects) {
   needTrack(project.track, project.id);
   project.prereq.forEach((id) => needModule(id, project.id));
   project.refs.forEach((id) => needSource(id, project.id));
+  project.examples.forEach((id) => needSource(id, `Mã mẫu của ${project.id}`));
+}
+for (const [id, plan] of Object.entries(window.AI_PROJECT_PLANS)) {
+  if (!projectById.has(id)) errors.push(`Kế hoạch thực hành trỏ tới dự án không tồn tại: ${id}`);
+  for (const step of ["scope", "baseline", "verification", "deliverables"]) {
+    if (!plan[step]?.trim()) errors.push(`Kế hoạch ${id} thiếu bước: ${step}`);
+  }
 }
 for (const path of paths) {
   if (!ICONS.has(path.icon)) errors.push(`Hướng ${path.id} dùng icon không có: ${path.icon}`);
@@ -96,7 +107,24 @@ for (const guide of guides) {
 }
 for (const flow of flows) {
   needTrack(flow.track, `Quy trình ${flow.id}`);
+  if (!projectById.has(flow.project)) errors.push(`Quy trình ${flow.id} trỏ tới dự án ${flow.project}`);
   flow.steps.forEach(([, id]) => needModule(id, `Quy trình ${flow.id}`));
+}
+const flowIds = new Set(flows.map((flow) => flow.id));
+for (const trend of trends) {
+  const where = `Xu thế ${trend.id}`;
+  needTrack(trend.track, where);
+  trend.modules.forEach((id) => needModule(id, where));
+  trend.refs.forEach((id) => needSource(id, where));
+  for (const id of trend.projects) {
+    if (!projectById.has(id)) errors.push(`${where} trỏ tới dự án không tồn tại: ${id}`);
+  }
+  if (trend.flow && !flowIds.has(trend.flow)) {
+    errors.push(`${where} trỏ tới quy trình không tồn tại: ${trend.flow}`);
+  }
+  if (![trend.name, trend.summary, trend.practice, ...trend.study.flat()].every((entry) => entry.trim())) {
+    errors.push(`${where} có nội dung rỗng`);
+  }
 }
 if (errors.length) finish();
 
@@ -179,6 +207,7 @@ console.log(
 );
 console.log(`Bản đồ kiến thức: ${topicTotal} chủ đề, ${itemTotal} mục`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);
+console.log(`Xu thế AI: ${trends.length} bài`);
 for (const track of tracks) {
   const own = modules.filter((module) => module.track === track.id);
   const levels = LEVELS.map((level) => own.filter((module) => module.stage === level).length);

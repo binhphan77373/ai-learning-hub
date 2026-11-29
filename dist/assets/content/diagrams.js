@@ -151,6 +151,21 @@ window.AI_MAPS = {
       ],
     },
     {
+      id: "harness",
+      title: "Agent harness từ thực thi đến đánh giá",
+      track: "agents",
+      project: "P37",
+      about:
+        "Dùng kho tài liệu giả lập để xem một tác vụ đi qua model, công cụ, checkpoint và bộ đánh giá như thế nào.",
+      steps: [
+        ["Định nghĩa tác vụ và ngân sách", "AG10", "Chốt đầu ra hợp lệ, quyền công cụ, giới hạn lượt gọi, token và thời gian."],
+        ["Chạy vòng lặp với công cụ", "AG06", "Kiểm tra schema và quyền, rồi chuyển kết quả từ tool chỉ đọc cho model."],
+        ["Giữ ngữ cảnh cần thiết", "AG11", "Lưu dữ kiện có ID nguồn, quyết định chưa xong và bước hiện tại trước khi nén lịch sử."],
+        ["Khôi phục từ checkpoint", "AG07", "Mô phỏng timeout hoặc khởi động lại. Kiểm tra trạng thái, điều kiện thử lại và ngân sách còn lại."],
+        ["Đo hồi quy và sửa harness", "SA10", "Chấm đầu ra trên fixture giữ riêng, tìm tầng gây lỗi từ trace và chạy lại khi đổi runtime."],
+      ],
+    },
+    {
       id: "second-brain",
       title: "Second Brain có trích dẫn",
       track: "rag",
