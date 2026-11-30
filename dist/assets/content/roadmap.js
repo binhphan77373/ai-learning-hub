@@ -10,7 +10,7 @@ window.ROADMAP = (() => {
     ["dl", "Deep Learning", "PyTorch, backpropagation, kiến trúc mới và huấn luyện quy mô lớn", "brain", "indigo"],
     ["cv", "Computer Vision", "Ảnh, video, hình học 3D, NeRF và edge", "camera", "violet"],
     ["robot", "Robotics & ROS 2", "Điều khiển, SLAM, motion planning, xe tự hành và robot learning", "robot", "mint"],
-    ["llm", "NLP & LLM", "NLP kinh điển, Transformer, suy luận, fine-tuning và inference", "chat", "blue"],
+    ["llm", "NLP & LLM", "NLP, gọi API mô hình, Transformer, fine-tuning và inference", "chat", "blue"],
     ["rag", "Search & RAG", "Truy hồi, embedding, reranking, trích dẫn và đánh giá", "search", "mint"],
     ["agents", "AI Agents & MCP", "Tool calling, MCP, agent trình duyệt và đánh giá", "agent", "violet"],
     ["gen", "GenAI đa phương thức", "Diffusion, flow matching, video và vision-language", "spark", "violet"],
@@ -626,6 +626,12 @@ instagram|base|Liên kết|Bài viết Instagram|https://www.instagram.com/p/DcO
   sources(
     "Bổ sung",
     `
+openaiquick|llm|Hướng dẫn|OpenAI API Quickstart|https://developers.openai.com/api/docs/quickstart|Tạo API key, đặt OPENAI_API_KEY và gửi yêu cầu đầu tiên qua Responses API bằng SDK hoặc cURL.
+openaistream|llm|Hướng dẫn|OpenAI — Streaming API responses|https://developers.openai.com/api/docs/guides/streaming-responses|Đọc các sự kiện SSE, ghép phần văn bản nhận được và xử lý khi luồng kết thúc hoặc báo lỗi.
+claudeapi|llm|Hướng dẫn|Claude API — Messages|https://platform.claude.com/docs/en/api/overview|Xem endpoint /v1/messages, các header xác thực và cách đọc khối nội dung trong phản hồi.
+geminiapi|llm|Hướng dẫn|Gemini API — Getting started|https://aistudio.google.com/docs/get-started|Đặt GEMINI_API_KEY và gửi yêu cầu sinh văn bản bằng Google Gen AI SDK hoặc REST.
+ollamachat|llm|Hướng dẫn|Ollama API — Generate a chat message|https://docs.ollama.com/api/chat|Gọi /api/chat trên máy cá nhân và thử cả phản hồi JSON lẫn luồng NDJSON.
+vllmapi|llm|Hướng dẫn|vLLM — OpenAI-Compatible Server|https://docs.vllm.ai/en/stable/serving/online_serving/|Đổi base_url của OpenAI SDK để gọi endpoint Chat Completions do vLLM phục vụ. Kiểm tra tính năng được hỗ trợ với model đang chạy.
 openharness|agents|Bài viết|Harness engineering — OpenAI|https://openai.com/index/harness-engineering/|Case study về cách viết tài liệu trong repo, kiểm tra kiến trúc và cho agent quan sát kết quả chạy khi làm việc với mã nguồn.
 anlongharness|agents|Bài viết|Effective harnesses for long-running agents — Anthropic|https://www.anthropic.com/research/effective-harnesses-for-long-running-agents|Xem cách khởi tạo môi trường, lưu tiến độ ngoài context và xác nhận kết quả trước khi bàn giao sang phiên tiếp theo.
 ancontext|agents|Bài viết|Effective context engineering for AI agents — Anthropic|https://www.anthropic.com/research/effective-context-engineering-for-ai-agents|Đọc các phần về lấy ngữ cảnh khi cần, compaction và ghi chú giữa các phiên.
@@ -802,7 +808,7 @@ RB17|Bộ não robot: LLM, VLM và vision-language-action|Nâng cao|RB07 GE03|LL
     `
 LM01|NLP, tokenization và embeddings|Nền tảng|ML02 PY03|Unicode, TF-IDF, subword BPE, embeddings, tiếng Việt|Hugging Face Tokenizers, scikit-learn|So sánh TF-IDF với embeddings trên phân loại văn bản tiếng Việt.|Đo macro-F1 và mô tả lỗi với từ hiếm, dấu và độ dài khác nhau.|cs224n hfllm handsllm
 LM02|Transformer và GPT từ đầu|Trung cấp|LM01 DL05|Causal LM, decoding, temperature, top-p, perplexity|PyTorch, Transformers|Train mini-GPT trên corpus nhỏ và thử nhiều cách decoding.|Báo validation perplexity và kiểm tra causal mask.|karpathy buildllm attn
-LM03|Sử dụng LLM và structured output|Trung cấp|LM01|Prompt, few-shot, JSON schema, context budget, streaming|Transformers, Ollama, Pydantic|Xây bộ trích xuất trường từ phản hồi khách hàng giả lập.|Test schema, input rỗng, fallback và trường không có trong văn bản.|hfllm promptguide ollama
+LM03|Sử dụng LLM và structured output|Trung cấp|LM01 LM16|Prompt, few-shot, JSON schema, context budget, streaming|Transformers, Ollama, Pydantic|Xây bộ trích xuất trường từ phản hồi khách hàng giả lập.|Test schema, input rỗng, fallback và trường không có trong văn bản.|hfllm promptguide ollama
 LM04|Fine-tuning với LoRA/QLoRA|Nâng cao|LM02 LM03|Instruction data, SFT, LoRA, quantization, data leakage|PEFT, TRL, Unsloth|Tinh chỉnh model nhỏ trên dữ liệu được cấp phép, so với prompt baseline.|Dùng tập test giữ riêng và báo chất lượng, peak VRAM và thời gian.|lora peft unslothguide unslothnb
 LM05|Pretraining và post-training|Nâng cao|LM02 DL06|Data dedup, tokenizer, scaling, SFT, DPO, RLHF, GRPO|PyTorch, TRL|Pretrain model đồ chơi hoặc chạy DPO trên tập preference nhỏ.|Nêu objective, so với baseline và phân tích chất lượng tập preference.|cs336 trl
 LM06|Đánh giá và inference LLM|Nâng cao|LM03|Golden set, context length, TTFT, tokens/s, quantization|lm-eval, Ollama, vLLM|Benchmark hai model hoặc hai mức quantization trên cùng tập dữ liệu.|Báo quality, TTFT p95, throughput và bộ nhớ theo môi trường.|lm_eval vllmdocs fsdlllm drive1
@@ -815,6 +821,7 @@ LM12|Suy luận của LLM và tính toán lúc suy luận|Nâng cao|LM03 LM05|Ch
 LM13|Dữ liệu tổng hợp và chưng cất từ LLM|Nâng cao|LM04|Self-Instruct, sinh dữ liệu có ràng buộc, lọc và loại trùng, nhiễm bẩn benchmark, điều khoản sử dụng, chưng cất sang mô hình nhỏ|distilabel, TRL|Sinh tập instruction cho một miền hẹp, lọc bằng quy tắc và mô hình chấm rồi fine-tune mô hình nhỏ.|So với mô hình huấn luyện trên dữ liệu thật, kiểm tra trùng lặp với tập test và ghi rõ nguồn sinh dữ liệu.|selfinstruct distilabel trl
 LM14|Lượng tử hóa và chạy LLM cục bộ|Trung cấp|LM03|GGUF, llama.cpp, GPTQ, AWQ, 4-bit và 8-bit, đánh đổi giữa chất lượng và bộ nhớ|llama.cpp, Ollama, bitsandbytes|Chạy cùng một mô hình ở nhiều mức lượng tử hóa trên máy cá nhân và đo trên bộ câu hỏi cố định.|Báo chất lượng, bộ nhớ, tokens/s và mức lượng tử hóa bắt đầu làm giảm chất lượng rõ rệt.|llamacpp gptq awq bnb
 LM15|LLM cho lập trình và agent sửa mã|Nâng cao|LM06 AG01|Sinh mã, pass@k, đánh giá bằng chạy test, sandbox, ngữ cảnh ở mức repo, agent sửa lỗi theo issue|Docker, pytest, SWE-bench|Đánh giá một mô hình trên bộ bài lập trình có test ẩn, rồi cho agent sửa một lỗi thật trong repo nhỏ.|Báo pass@1 và pass@k, tỷ lệ bản vá qua test và các bản vá làm hỏng test khác.|codex swebench claudecoding
+LM16|Gọi LLM qua API cloud và local|Trung cấp|PY08|REST và SDK Python, API key trên máy chủ, model ID, lịch sử hội thoại, streaming, timeout, rate limit, token usage|cURL, HTTPX, OpenAI SDK, Anthropic SDK, Google Gen AI SDK, Ollama, vLLM|Gửi một prompt tóm tắt tiếng Việt tới API cloud hoặc Ollama cục bộ. Thử phản hồi đầy đủ rồi streaming. Nếu có cả hai môi trường, chạy cùng tập prompt để so sánh.|Viết client đọc model ID và API key từ biến môi trường. Ghi số token và độ trễ. Mô phỏng 401, 429 và timeout. Chỉ retry lỗi tạm thời với số lần giới hạn.|openaiquick claudeapi geminiapi ollamachat vllmapi openaistream httpx
 `,
   );
   lessons(

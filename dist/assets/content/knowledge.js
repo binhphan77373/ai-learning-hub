@@ -93,6 +93,7 @@ Dùng LLM trong ứng dụng|LM03 LM12|Prompting và few-shot; Structured output
 Đánh giá|LM06 LM07 LM11|Benchmark tổng quát; Perplexity; LLM-as-judge; BLEU, ROUGE và COMET; Đánh giá tiếng Việt; Nhiễm bẩn benchmark
 Suy luận và triển khai|LM06 LM14|Decoding: greedy, beam search, sampling, top-p; Lượng tử hóa: GPTQ, AWQ, GGUF; vLLM và llama.cpp; Speculative decoding; Chi phí và độ trễ
 Ứng dụng NLP|LM11 LM15|Dịch máy; Tóm tắt; Hỏi đáp; Trích xuất thông tin; Sinh mã và agent lập trình
+Tích hợp API mô hình|LM16|OpenAI Responses, Claude Messages và Gemini API; Ollama và vLLM cục bộ; API key qua biến môi trường; Model ID, đầu vào và lịch sử hội thoại; Streaming qua SSE hoặc NDJSON; Timeout và retry có giới hạn; Lượng token, chi phí và độ trễ
 @rag
 Truy hồi|RA01 RA02 RA06|BM25 và TF-IDF; Dense retrieval; Hybrid search và RRF; Reranking bằng cross-encoder; Viết lại và mở rộng truy vấn
 Embedding|RA08|Sentence embedding; Huấn luyện contrastive; Hard negative; Late interaction (ColBERT); Đánh giá bằng MTEB
