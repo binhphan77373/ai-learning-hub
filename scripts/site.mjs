@@ -60,7 +60,7 @@ function pageHtml(template, route, english = false) {
       '<span class="brand-accent">AI</span> Roadmap')
     .replace(catalogMarker, [
       '<script defer src="assets/content/ui-en.js"></script>',
-      '<script defer src="assets/content/content-en.js"></script>',
+      '<script defer src="assets/content/content-en.js?v=20261130-4"></script>',
     ].join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
 }
