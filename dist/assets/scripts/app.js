@@ -1,12 +1,17 @@
 "use strict";
 
 (() => {
-  const { tracks, modules, resources, projects, paths } = window.ROADMAP;
-  const { groups, guides, research } = window.AI_GUIDES;
-  const mapData = window.AI_MAPS;
-  const projectPlans = window.AI_PROJECT_PLANS;
-  const trends = window.AI_TRENDS ?? [];
-  const knowledge = window.AI_KNOWLEDGE;
+  const english = document.documentElement.lang === "en";
+  const { text: t, html, localize } = window.AI_LOCALE.create(
+    english ? window.AI_UI_EN : undefined,
+    english ? window.AI_CONTENT_EN : undefined,
+  );
+  const { tracks, modules, resources, projects, paths } = localize(window.ROADMAP);
+  const { groups, guides, research } = localize(window.AI_GUIDES);
+  const mapData = localize(window.AI_MAPS);
+  const projectPlans = localize(window.AI_PROJECT_PLANS);
+  const trends = localize(window.AI_TRENDS ?? []);
+  const knowledge = localize(window.AI_KNOWLEDGE);
   const dependencyGraph = window.AI_DEPENDENCY_GRAPH;
   let disconnectGraph;
   const $ = (selector) => document.querySelector(selector);
@@ -15,6 +20,8 @@
   const base = $("base");
   if (base) base.href = siteRoot.href;
   const mainNav = $(".main-nav");
+  const languageLink = $("#language-switch");
+  const otherLanguageRoot = new URL(english ? "../" : "en/", siteRoot);
   const trackById = new Map(tracks.map((track) => [track.id, track]));
   const moduleById = new Map(modules.map((module) => [module.id, module]));
   const dependentsById = new Map(modules.map((module) => [module.id, []]));
@@ -129,7 +136,7 @@
     resources.map((source) => [
       source.id,
       searchable(
-        [source.name, source.note, source.kind, source.url, trackById.get(source.track).name].join(
+        [source.name, source.note, t(source.kind), source.url, trackById.get(source.track).name].join(
           " ",
         ),
       ),
@@ -154,7 +161,7 @@
 
   function renderTracks() {
     const opts = [
-      { id: "", name: "Tất cả học phần", icon: "all", tone: "blue", count: modules.length },
+      { id: "", name: t("Tất cả học phần"), icon: "all", tone: "blue", count: modules.length },
       ...tracks.map((track) => ({
         ...track,
         count: modules.filter((module) => module.track === track.id).length,
@@ -184,21 +191,21 @@
         const stage = stageIndex.get(module.id);
         const subtitle = [
           path?.id === "core" && stage !== undefined
-            ? `Chặng ${stage + 1}: ${stages[stage].title}`
+            ? t`Chặng ${stage + 1}: ${stages[stage].title}`
             : trackById.get(module.track).name,
           module.skills,
         ].join(" · ");
         return `<tr>
         <td><button class="lesson-title" type="button" data-module="${module.id}"><span class="lesson-id">${module.id}</span><span>${esc(module.name)}</span></button>
           <div class="lesson-sub">${esc(subtitle)}</div></td>
-        <td><span class="level ${levels[module.stage]}">${module.stage}</span></td>
+        <td><span class="level ${levels[module.stage]}">${t(module.stage)}</span></td>
         <td class="prereq-ids">${module.prereq.length ? module.prereq.join(", ") : "—"}</td>
       </tr>`;
       })
       .join("");
 
     const activeTags = [path?.name, state.track && trackById.get(state.track).name].filter(Boolean);
-    const countText = `${state.shown.length} học phần`;
+    const countText = t`${state.shown.length} học phần`;
     $("#active-filter").innerHTML =
       activeTags.map((tag) => `<span class="filter-chip">${esc(tag)}</span>`).join("") +
       `<span>${countText}</span>`;
@@ -238,7 +245,7 @@
 
   function mapTrack(id, relation = "") {
     const track = trackById.get(id);
-    const labels = { goal: "Nhánh có mốc học", planned: "Có trong tuyến" };
+    const labels = { goal: t("Nhánh có mốc học"), planned: t("Có trong tuyến") };
     return `<a class="branch-link tone-${track.tone}" ${relation ? `data-relation="${relation}"` : ""} href="chuyen-nganh/${id}/">
       ${icon(track.icon)}<span>${esc(track.name)}${labels[relation] ? `<small>${labels[relation]}</small>` : ""}</span>
     </a>`;
@@ -255,8 +262,8 @@
         id,
         path && (goalTracks.has(id) ? "goal" : included.has(id) ? "planned" : "outside"),
       );
-    const roleOptions = [{ id: "", name: "Tất cả chuyên ngành" }, ...paths];
-    return `<section class="map-panel" aria-labelledby="branch-title">
+    const roleOptions = [{ id: "", name: t("Tất cả chuyên ngành") }, ...paths];
+    return html`<section class="map-panel" aria-labelledby="branch-title">
       <header class="map-heading branch-heading">
         <div><h2 id="branch-title">Từ nền tảng đến chuyên ngành</h2>
           <p>Chọn mục tiêu để làm nổi các nhánh cần học.</p></div>
@@ -283,10 +290,10 @@
   function routeSummary(path, route, goals) {
     const { project, extra } = pathSummary(path);
     const shared = route.length - extra.length;
-    return `<section class="role-summary" aria-labelledby="role-summary-title">
+    return html`<section class="role-summary" aria-labelledby="role-summary-title">
       <header><div><h3 id="role-summary-title">${esc(path.name)}</h3><p>${esc(path.about)}</p></div>
         <div class="route-counts"><strong>${route.length} học phần trong tuyến</strong>
-          <span>${shared} học phần thuộc nền tảng chung${extra.length ? ` · ${extra.length} học phần chuyên sâu` : ""}</span>
+          <span>${shared} học phần thuộc nền tảng chung${extra.length ? t` · ${extra.length} học phần chuyên sâu` : ""}</span>
           <span>Dự án gợi ý: ${esc(project.name)}</span></div>
       </header>
       <ol class="role-milestones" aria-label="Mốc học phần">
@@ -321,7 +328,7 @@
     const dependents = dependentsById.get(current.id);
     const sequence = withPrerequisites(current.prereq);
     const options = modules.filter((module) => module.track === track.id);
-    return `<section class="map-panel dependency-panel" aria-labelledby="dependency-title">
+    return html`<section class="map-panel dependency-panel" aria-labelledby="dependency-title">
       <header class="map-heading"><h2 id="dependency-title">Tiên quyết học phần</h2></header>
       <div class="map-controls dependency-controls">
         <label class="map-search">Tìm theo mã, tên hoặc kỹ năng
@@ -338,18 +345,18 @@
           <p>${esc(current.skills)}</p>
           <div class="dependency-actions">
             <button class="button primary" type="button" data-module="${current.id}">Đọc học phần</button>
-            ${sequence.length ? '<button class="button secondary" type="button" data-open-chain aria-controls="map-chain">Xem cả chuỗi</button>' : ""}
+            ${sequence.length ? html`<button class="button secondary" type="button" data-open-chain aria-controls="map-chain">Xem cả chuỗi</button>` : ""}
           </div>
         </section>
         <section class="dependency-column dependency-before"><h3>Học trước</h3>${
           prerequisites.length
             ? `<ul>${prerequisites.map(mapModuleLink).join("")}</ul>`
-            : "<p>Có thể bắt đầu từ học phần này.</p>"
+            : html`<p>Có thể bắt đầu từ học phần này.</p>`
         }</section>
         <section class="dependency-column dependency-after"><h3>Có thể học tiếp</h3>${
           dependents.length
             ? `<ul>${dependents.map(mapModuleLink).join("")}</ul>`
-            : `<a href="chuyen-nganh/${track.id}/">Đọc các chặng của ${esc(track.name)}</a>`
+            : html`<a href="chuyen-nganh/${track.id}/">Đọc các chặng của ${esc(track.name)}</a>`
         }</section>
       </div>
       ${sequence.length ? prerequisiteChart(sequence, current, mode === "chuoi") : ""}
@@ -358,7 +365,7 @@
 
   function prerequisiteChart(sequence, current, expanded) {
     const ranks = dependencyGraph.ranks([...sequence, current]);
-    return `<details class="prerequisite-chain" id="map-chain" ${expanded ? "open" : ""}>
+    return html`<details class="prerequisite-chain" id="map-chain" ${expanded ? "open" : ""}>
       <summary><strong>Chuỗi từ nền tảng</strong><span>${sequence.length} học phần tiên quyết · ${ranks.length} tầng</span></summary>
       <div class="graph-toolbar">
         <p class="graph-caption">Các học phần cùng tầng có thể học song song. Đưa con trỏ hoặc dùng Tab để xem liên kết của từng học phần.</p>
@@ -373,7 +380,7 @@
           <ol class="graph-ranks">${ranks
             .map(
               (rank, index) => `
-            <li class="graph-rank"><h4>${index === 0 ? "Bắt đầu" : index === ranks.length - 1 ? "Học phần đích" : `Tầng ${index + 1}`}</h4>
+            <li class="graph-rank"><h4>${index === 0 ? t("Bắt đầu") : index === ranks.length - 1 ? t("Học phần đích") : t`Tầng ${index + 1}`}</h4>
               <ul>${rank.map((module) => graphNode(module, current)).join("")}</ul>
             </li>`,
             )
@@ -389,7 +396,7 @@
     const data = `data-graph-node="${module.id}" data-prerequisites="${module.prereq.join(" ")}"`;
     const content = `<span class="lesson-id">${module.id} · ${esc(track.name)}</span>
       <strong>${esc(module.name)}</strong>
-      <span class="graph-prerequisites">${module.prereq.length ? `Học sau ${module.prereq.join(", ")}` : "Có thể học ngay"}</span>`;
+      <span class="graph-prerequisites">${module.prereq.length ? t`Học sau ${module.prereq.join(", ")}` : t("Có thể học ngay")}</span>`;
     return goal
       ? `<li><button class="dependency-link graph-node graph-goal tone-${track.tone}" ${data} data-module="${module.id}" type="button">${content}</button></li>`
       : `<li><a class="dependency-link graph-node tone-${track.tone}" ${data} href="so-do/tien-quyet/${module.id}/chuoi/">${content}</a></li>`;
@@ -406,10 +413,10 @@
       .sort((left, right) => left.priority - right.priority);
     $("#map-search-count").textContent =
       results.length > 8
-        ? `Hiện 8 trong ${results.length} học phần. Nhập thêm từ khóa để thu hẹp.`
+        ? t`Hiện 8 trong ${results.length} học phần. Nhập thêm từ khóa để thu hẹp.`
         : results.length
-          ? `${results.length} học phần`
-          : "Không tìm thấy học phần.";
+          ? t`${results.length} học phần`
+          : t("Không tìm thấy học phần.");
     $("#map-search-links").innerHTML = results
       .slice(0, 8)
       .map(
@@ -420,7 +427,7 @@
   }
 
   function mapStages() {
-    return `<section class="map-panel" aria-labelledby="stages-title">
+    return html`<section class="map-panel" aria-labelledby="stages-title">
       <header class="map-heading map-heading-actions">
         <div><h2 id="stages-title">Các chặng nền tảng chung</h2>
           <p>${coreRoute.length} học phần theo thứ tự tiên quyết. Mở từng chặng để xem nội dung.</p></div>
@@ -428,7 +435,7 @@
       </header>
       <ol class="map-sequence">${stages
         .map(
-          (stage, index) => `<li class="map-sequence-item">
+          (stage, index) => html`<li class="map-sequence-item">
           <span class="map-step-marker" aria-hidden="true">${index + 1}</span>
           <details class="map-stage" ${index === 0 ? "open" : ""}>
             <summary><span><strong>${esc(stage.title)}</strong><span class="map-stage-outcome">${esc(stage.result)}</span></span><span class="map-stage-count">${stage.modules.length} học phần</span></summary>
@@ -448,7 +455,7 @@
 
   function mapWorkflow(selection) {
     const current = mapData.flows.find((flow) => flow.id === selection) ?? mapData.flows[0];
-    return `<section class="map-panel" aria-labelledby="workflow-title">
+    return html`<section class="map-panel" aria-labelledby="workflow-title">
       <header class="map-heading map-heading-actions">
         <div><h2 id="workflow-title">${esc(current.title)}</h2><p>${esc(current.about)}</p></div>
         <label class="map-role-field">Chọn quy trình<span class="select-field"><select id="map-flow">${optionList(
@@ -520,7 +527,7 @@
           .map((id) => {
             const track = trackById.get(id);
             const count = modules.filter((module) => module.track === id).length;
-            return `<a class="guide-card" href="chuyen-nganh/${id}/">
+            return html`<a class="guide-card" href="chuyen-nganh/${id}/">
             <span class="card-icon tone-${track.tone}">${icon(track.icon)}</span>
             <strong>${esc(track.name)}</strong>
             <span class="guide-summary">${esc(track.description)}</span>
@@ -537,7 +544,7 @@
     const guide = guideById.get(id);
     const track = trackById.get(id);
     const project = projectById.get(guide.project);
-    $("#guide-view").innerHTML = `
+    $("#guide-view").innerHTML = html`
       <p class="guide-breadcrumb"><a href="./">Lộ trình</a> / ${esc(track.name)}</p>
       <article>
         <header class="guide-header">
@@ -570,7 +577,7 @@
           <aside class="guide-aside">
             <section><h2>Sản phẩm thực hành</h2><p>${esc(guide.outcome)}</p>${
               project
-                ? `<button class="button secondary" data-project="${project.id}" type="button">Xem đề bài dự án</button>`
+                ? html`<button class="button secondary" data-project="${project.id}" type="button">Xem đề bài dự án</button>`
                 : ""
             }</section>
             <section><h2>Điểm cần kiểm chứng</h2><p>${esc(guide.check)}</p></section>
@@ -580,7 +587,7 @@
                   `<li><a href="chuyen-nganh/${related}/">${esc(trackById.get(related).name)}</a></li>`,
               )
               .join("")}</ul></section>
-            ${research[id] ? `<a class="button secondary" href="chuyen-nganh/${id}/nghien-cuu/">Nghiên cứu chuyên sâu</a>` : ""}
+            ${research[id] ? html`<a class="button secondary" href="chuyen-nganh/${id}/nghien-cuu/">Nghiên cứu chuyên sâu</a>` : ""}
             <a class="button secondary" href="chuyen-nganh/${id}/kien-thuc/">${icon("list")} Bản đồ kiến thức</a>
             <a class="button secondary" href="so-do/tien-quyet/${guide.steps[0].modules[0]}/">${icon("network")} Sơ đồ tiên quyết</a>
             <button class="button secondary" type="button" data-guide-table="${id}">${icon("all")} Tra bảng học phần</button>
@@ -590,10 +597,10 @@
   }
 
   function renderGuideResearch(id) {
-    return `<section class="guide-research" id="${id}-nghien-cuu" tabindex="-1" aria-labelledby="${id}-research-title">
+    return html`<section class="guide-research" id="${id}-nghien-cuu" tabindex="-1" aria-labelledby="${id}-research-title">
       <h2 id="${id}-research-title">Nghiên cứu chuyên sâu</h2>
       ${research[id]
-        .map(({ title, paragraphs, table, refs }, index) => `
+        .map(({ title, paragraphs, table, refs }, index) => html`
         <details class="research-topic"${index === 0 ? " open" : ""}>
           <summary>${esc(title)}</summary>
           <div class="research-body">
@@ -621,7 +628,7 @@
     const topics = knowledge[id] ?? [];
     if (!topics.length) return "";
     const itemCount = topics.reduce((sum, topic) => sum + topic.items.length, 0);
-    return `<section class="knowledge" id="${id}-kien-thuc" aria-labelledby="${id}-kien-thuc-title">
+    return html`<section class="knowledge" id="${id}-kien-thuc" aria-labelledby="${id}-kien-thuc-title">
       <h2 id="${id}-kien-thuc-title">Bản đồ kiến thức</h2>
       <p class="knowledge-intro">${topics.length} chủ đề với ${itemCount} mục kiến thức cần nắm. Học phần liên quan nằm dưới mỗi chủ đề.</p>
       <ol class="knowledge-topics">${topics
@@ -651,7 +658,7 @@
               `<button type="button" data-module="${id}">${esc(moduleById.get(id).name)}</button>`,
           )
           .join("");
-        return `<article class="card">
+        return html`<article class="card">
         <div class="card-icon tone-blue">${icon(path.icon)}</div>
         <h3>${esc(path.name)}</h3>
         <div class="card-meta">${esc(pathMeta(path))}</div>
@@ -688,17 +695,17 @@
           relevance(query, right, projectIndex.get(right.id)),
       );
     }
-    $("#project-result-count").textContent = `${shown.length} dự án`;
+    $("#project-result-count").textContent = t`${shown.length} dự án`;
     $("#project-cards").innerHTML = shown.length
       ? shown
           .map((project) => {
             const track = trackById.get(project.track);
             const buttonLabel = projectPlans[project.id]
-              ? "Xem kế hoạch thực hành"
+              ? t("Xem kế hoạch thực hành")
               : project.examples.length
-                ? "Xem đề bài và mã mẫu"
-                : "Xem đề bài";
-            return `<article class="card">
+                ? t("Xem đề bài và mã mẫu")
+                : t("Xem đề bài");
+            return html`<article class="card">
         <div class="card-icon tone-${track.tone}">${icon(track.icon)}</div>
         <div class="card-meta"><span class="lesson-id">${project.id}</span> · ${esc(track.name)} · ${withPrerequisites(project.prereq).length} học phần kèm tiên quyết</div>
         <h3>${esc(project.name)}</h3><p>${esc(project.deliver)}</p>
@@ -706,7 +713,7 @@
       </article>`;
           })
           .join("")
-      : '<div class="empty"><h3>Không tìm thấy dự án</h3><p>Thử từ khóa hoặc chuyên ngành khác.</p></div>';
+      : html`<div class="empty"><h3>Không tìm thấy dự án</h3><p>Thử từ khóa hoặc chuyên ngành khác.</p></div>`;
   }
 
   function renderResources() {
@@ -724,23 +731,23 @@
         (!origin || origin === source.origin) &&
         matches(query, resourceIndex.get(source.id)),
     );
-    $("#resource-count").textContent = `${shown.length} tài liệu`;
+    $("#resource-count").textContent = t`${shown.length} tài liệu`;
     $("#resource-cards").innerHTML = shown.length
       ? shown
           .map((source) => {
             const needsReview = source.origin === "Cần kiểm tra";
-            const label = needsReview ? "Mở liên kết gốc" : "Mở tài liệu";
+            const label = needsReview ? t("Mở liên kết gốc") : t("Mở tài liệu");
             const originTag = source.origin === "Nguồn ban đầu"
               ? ""
-              : `<span class="source-tag${needsReview ? " check" : ""}">${esc(source.origin)}</span>`;
+              : `<span class="source-tag${needsReview ? " check" : ""}">${esc(t(source.origin))}</span>`;
             return `<article class="card">
-        <div class="source-tags"><span class="source-tag">${esc(source.kind)}</span>${originTag}</div>
+        <div class="source-tags"><span class="source-tag">${esc(t(source.kind))}</span>${originTag}</div>
         <h3>${esc(source.name)}</h3><p>${esc(source.note)}</p>
         <div class="card-footer"><a class="button secondary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a></div>
       </article>`;
           })
           .join("")
-      : '<div class="empty"><h3>Không tìm thấy tài liệu</h3><p>Thử từ khóa hoặc bộ lọc khác.</p></div>';
+      : html`<div class="empty"><h3>Không tìm thấy tài liệu</h3><p>Thử từ khóa hoặc bộ lọc khác.</p></div>`;
   }
 
   const dialog = $("#details");
@@ -754,7 +761,7 @@
     detailLabel.textContent = label;
     detailContent.innerHTML = content;
     detailBack.hidden = !detailHistory.length && !detailFromSearch;
-    detailBack.textContent = detailHistory.length ? "Quay lại chi tiết trước" : "Về kết quả tìm kiếm";
+    detailBack.textContent = detailHistory.length ? t("Quay lại chi tiết trước") : t("Về kết quả tìm kiếm");
     if (!dialog.open) dialog.showModal();
     detailContent.scrollTop = scrollTop;
     const heading = detailContent.querySelector("h2");
@@ -795,7 +802,7 @@
       .join("")}</dl>`;
   }
 
-  function sourceLinks(ids, title = "Tài liệu học") {
+  function sourceLinks(ids, title = t("Tài liệu học")) {
     return `<div class="detail-resources"><h3>${esc(title)}</h3><ul>${ids
       .map((id) => {
         const source = sourceById.get(id);
@@ -808,18 +815,18 @@
     const module = moduleById.get(id);
     const track = trackById.get(module.track);
     const fields = [
-      ["Kiến thức tiên quyết", prerequisiteLinks(module.prereq, "Có thể bắt đầu ngay.")],
-      ["Kiến thức cần học", esc(module.skills)],
-      ["Công cụ thực hành", esc(module.tools)],
-      ["Bài thực hành", esc(module.practice)],
-      ["Kết quả cần kiểm chứng", esc(module.result)],
+      [t("Kiến thức tiên quyết"), prerequisiteLinks(module.prereq, t("Có thể bắt đầu ngay."))],
+      [t("Kiến thức cần học"), esc(module.skills)],
+      [t("Công cụ thực hành"), esc(module.tools)],
+      [t("Bài thực hành"), esc(module.practice)],
+      [t("Kết quả cần kiểm chứng"), esc(module.result)],
     ];
     showDetail(
       `${module.id} · ${track.name}`,
-      `
+      html`
       <h2 id="detail-title">${esc(module.name)}</h2>
-      <div class="detail-meta"><span class="level ${levels[module.stage]}">${module.stage}</span>
-        ${stageIndex.has(module.id) ? `<span>Nền tảng chung · chặng ${stageIndex.get(module.id) + 1}: ${esc(stages[stageIndex.get(module.id)].title)}</span>` : ""}</div>
+      <div class="detail-meta"><span class="level ${levels[module.stage]}">${t(module.stage)}</span>
+        ${stageIndex.has(module.id) ? html`<span>Nền tảng chung · chặng ${stageIndex.get(module.id) + 1}: ${esc(stages[stageIndex.get(module.id)].title)}</span>` : ""}</div>
       <div class="detail-actions">
         <a class="button secondary" href="so-do/tien-quyet/${module.id}/" data-close-detail>${icon("network")} Xem sơ đồ tiên quyết</a>
         <a class="button secondary" href="chuyen-nganh/${track.id}/" data-close-detail>${icon("book")} Hướng dẫn chuyên ngành</a>
@@ -832,15 +839,15 @@
 
   function projectOutcomes(project) {
     return [
-      ["Sản phẩm cần nộp", esc(project.deliver)],
-      ["Tiêu chí đánh giá", esc(project.evals)],
+      [t("Sản phẩm cần nộp"), esc(project.deliver)],
+      [t("Tiêu chí đánh giá"), esc(project.evals)],
     ];
   }
 
   function projectSources(project) {
     return (
       (project.examples.length
-        ? sourceLinks(project.examples, "Mã mẫu, notebook và bộ dữ liệu")
+        ? sourceLinks(project.examples, t("Mã mẫu, notebook và bộ dữ liệu"))
         : "") + sourceLinks(project.refs)
     );
   }
@@ -851,13 +858,13 @@
     const plan = projectPlans[id];
     const steps = plan
       ? [
-          ["Chạy bản tối thiểu", plan.scope],
-          ["So với đối chứng", plan.baseline],
-          ["Kiểm thử và đo lỗi", plan.verification],
-          ["Đóng gói kết quả", plan.deliverables],
+          [t("Chạy bản tối thiểu"), plan.scope],
+          [t("So với đối chứng"), plan.baseline],
+          [t("Kiểm thử và đo lỗi"), plan.verification],
+          [t("Đóng gói kết quả"), plan.deliverables],
         ]
       : [];
-    $("#project-view").innerHTML = `<article>
+    $("#project-view").innerHTML = html`<article>
       <p class="guide-breadcrumb"><a href="du-an/">Dự án</a> / ${id}</p>
       <header class="guide-header">
         <span class="lesson-id">${id} · ${esc(track.name)}</span>
@@ -868,21 +875,21 @@
         <section class="guide-body">
           ${
             steps.length
-              ? `<h2>Kế hoạch thực hành</h2><ol class="project-plan">${steps
+              ? html`<h2>Kế hoạch thực hành</h2><ol class="project-plan">${steps
                   .map(
                     ([title, body]) =>
                       `<li class="guide-step"><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`,
                   )
                   .join("")}</ol>`
-              : `<h2>Đề bài thực hành</h2>${detailList(projectOutcomes(project))}`
+              : html`<h2>Đề bài thực hành</h2>${detailList(projectOutcomes(project))}`
           }
           ${projectSources(project)}
         </section>
         <aside class="guide-aside" aria-label="Thông tin dự án">
           <section><h2>Kiến thức tiên quyết</h2>
-            ${prerequisiteLinks(project.prereq, "Có thể bắt đầu ngay.")}
+            ${prerequisiteLinks(project.prereq, t("Có thể bắt đầu ngay."))}
           </section>
-          ${plan ? `<section><h2>Đầu ra và cách đánh giá</h2>${detailList(projectOutcomes(project))}</section>` : ""}
+          ${plan ? html`<section><h2>Đầu ra và cách đánh giá</h2>${detailList(projectOutcomes(project))}</section>` : ""}
           <a class="button secondary" href="chuyen-nganh/${track.id}/">Xem lộ trình ${esc(track.name)}</a>
         </aside>
       </div>
@@ -892,11 +899,11 @@
   function renderTrends() {
     const featured = trendById.get("harness");
     const flow = mapData.flows.find(({ id }) => id === featured?.flow);
-    const preview = flow ? `<div class="trend-preview">
+    const preview = flow ? html`<div class="trend-preview">
         <a href="so-do/quy-trinh/${flow.id}/">${icon("network")} Xem sơ đồ quy trình</a>
         <ol>${flow.steps.map(([title]) => `<li>${esc(title)}</li>`).join("")}</ol>
       </div>` : "";
-    $("#trends-feature").innerHTML = featured ? `<section class="trend-feature" aria-labelledby="trend-feature-title">
+    $("#trends-feature").innerHTML = featured ? html`<section class="trend-feature" aria-labelledby="trend-feature-title">
       <div class="trend-feature-copy">
         <h2 id="trend-feature-title">${esc(featured.name)}</h2>
         <p>${esc(featured.summary)}</p>
@@ -906,16 +913,16 @@
     </section>` : "";
 
     if (!trends.length) {
-      $("#trend-cards").innerHTML = '<div class="empty"><p>Chưa tải được danh sách bài. Hãy tải lại trang.</p></div>';
+      $("#trend-cards").innerHTML = html`<div class="empty"><p>Chưa tải được danh sách bài. Hãy tải lại trang.</p></div>`;
       return;
     }
 
     const categories = {
-      agents: "Agent và đánh giá",
-      safety: "Agent và đánh giá",
-      sys: "Mô hình và triển khai",
-      gen: "Đa phương thức và robotics",
-      robot: "Đa phương thức và robotics",
+      agents: t("Agent và đánh giá"),
+      safety: t("Agent và đánh giá"),
+      sys: t("Mô hình và triển khai"),
+      gen: t("Đa phương thức và robotics"),
+      robot: t("Đa phương thức và robotics"),
     };
     const groupedTrends = new Map();
     for (const trend of trends) {
@@ -954,9 +961,9 @@
     }));
     const jumpLinks = [
       ...chapters,
-      { title: "Thực hành", anchor: "thuc-hanh" },
-      { title: "Học phần liên quan", anchor: "hoc-phan" },
-      { title: "Tài liệu gốc", anchor: "tai-lieu" },
+      { title: t("Thực hành"), anchor: "thuc-hanh" },
+      { title: t("Học phần liên quan"), anchor: "hoc-phan" },
+      { title: t("Tài liệu gốc"), anchor: "tai-lieu" },
     ];
     const heading = (anchor, title) => `<h2 id="${articlePath}/${anchor}" tabindex="-1">${esc(title)}</h2>`;
     const chaptersHtml = chapters
@@ -971,7 +978,7 @@
         return `<li>${sourceAnchor(source)}<p>${esc(source.note)}</p></li>`;
       })
       .join("");
-    $("#trend-view").innerHTML = `<article>
+    $("#trend-view").innerHTML = html`<article>
       <nav class="trend-breadcrumb" aria-label="Vị trí bài viết">
         <a href="xu-the/">Xu thế AI</a>
         <span aria-hidden="true">/</span>
@@ -989,17 +996,17 @@
         <div class="trend-body">
           ${chaptersHtml}
           <section class="trend-practice">
-            ${heading("thuc-hanh", "Thực hành")}
+            ${heading("thuc-hanh", t("Thực hành"))}
             <p>${esc(trend.practice)}</p>
             <div class="trend-project-links">${projectLinks}</div>
-            ${flow ? `<a class="trend-flow-link" href="so-do/quy-trinh/${flow.id}/">${icon("network")} Xem sơ đồ quy trình</a>` : ""}
+            ${flow ? html`<a class="trend-flow-link" href="so-do/quy-trinh/${flow.id}/">${icon("network")} Xem sơ đồ quy trình</a>` : ""}
           </section>
           <section class="trend-modules">
-            ${heading("hoc-phan", "Học phần liên quan")}
+            ${heading("hoc-phan", t("Học phần liên quan"))}
             ${prerequisiteLinks(trend.modules)}
           </section>
           <section class="trend-reading">
-            ${heading("tai-lieu", "Tài liệu gốc")}
+            ${heading("tai-lieu", t("Tài liệu gốc"))}
             <ul>${readingList}</ul>
           </section>
         </div>
@@ -1010,13 +1017,13 @@
   function showProject(id) {
     const project = projectById.get(id);
     const fields = [
-      ["Kiến thức tiên quyết", prerequisiteLinks(project.prereq, "Có thể bắt đầu ngay.")],
-      ["Dữ liệu hoặc môi trường", esc(project.data)],
+      [t("Kiến thức tiên quyết"), prerequisiteLinks(project.prereq, t("Có thể bắt đầu ngay."))],
+      [t("Dữ liệu hoặc môi trường"), esc(project.data)],
       ...projectOutcomes(project),
     ];
     showDetail(
-      `Dự án · ${trackById.get(project.track).name}`,
-      `
+      t`Dự án · ${trackById.get(project.track).name}`,
+      html`
       <h2 id="detail-title">${esc(project.name)}</h2>
       <div class="detail-map"><a class="button primary" href="${projectHref(id)}" data-close-detail>Mở trang dự án</a></div>
       ${detailList(fields)}
@@ -1043,25 +1050,25 @@
 
   function exportCsv() {
     const columns = [
-      "Mã",
-      "Chuyên ngành",
-      "Học phần",
-      "Cấp độ",
-      "Chặng nền tảng",
-      "Tiên quyết",
-      "Kiến thức",
-      "Công cụ",
-      "Bài thực hành",
-      "Kết quả cần kiểm chứng",
-      "Tài liệu",
+      t("Mã"),
+      t("Chuyên ngành"),
+      t("Học phần"),
+      t("Cấp độ"),
+      t("Chặng nền tảng"),
+      t("Tiên quyết"),
+      t("Kiến thức"),
+      t("Công cụ"),
+      t("Bài thực hành"),
+      t("Kết quả cần kiểm chứng"),
+      t("Tài liệu"),
     ];
     const rows = state.shown.map((module) => [
       module.id,
       trackById.get(module.track).name,
       module.name,
-      module.stage,
+      t(module.stage),
       stageIndex.has(module.id)
-        ? `Chặng ${stageIndex.get(module.id) + 1}: ${stages[stageIndex.get(module.id)].title}`
+        ? t`Chặng ${stageIndex.get(module.id) + 1}: ${stages[stageIndex.get(module.id)].title}`
         : "",
       module.prereq.join(", "),
       module.skills,
@@ -1090,8 +1097,8 @@
   function pathMeta(path) {
     const { route, project, extra } = pathSummary(path);
     return path.id === "core"
-      ? `${stages.length} chặng · ${route.length} học phần · dự án ${project.id}`
-      : `${extra.length} học phần chuyên sâu sau nền tảng · ${route.length} học phần kèm tiên quyết`;
+      ? t`${stages.length} chặng · ${route.length} học phần · dự án ${project.id}`
+      : t`${extra.length} học phần chuyên sâu sau nền tảng · ${route.length} học phần kèm tiên quyết`;
   }
 
   function planGoal(id) {
@@ -1099,7 +1106,7 @@
     if (path) {
       return {
         core: path.id === "core",
-        title: `Chuyên sâu: ${path.name}`,
+        title: t`Chuyên sâu: ${path.name}`,
         about: path.about,
         goals: path.id === "core" ? [] : path.goals,
         project: projectById.get(path.project),
@@ -1111,7 +1118,7 @@
     const guide = guideById.get(track.id);
     return {
       core: false,
-      title: `Chuyên ngành: ${track.name}`,
+      title: t`Chuyên ngành: ${track.name}`,
       about: guide.outcome,
       goals: modules.filter((module) => module.track === track.id).map((module) => module.id),
       project: projectById.get(guide.project),
@@ -1162,7 +1169,7 @@
       const { project } = goal;
       phases.push({
         key: "du-an",
-        title: `Dự án: ${project.name}`,
+        title: t`Dự án: ${project.name}`,
         note: project.deliver,
         items: [{ id: project.id, name: project.name, project }],
       });
@@ -1176,7 +1183,7 @@
   }
 
   function planItem(item) {
-    const level = item.project ? "Dự án" : item.module.stage;
+    const level = item.project ? t("Dự án") : t(item.module.stage);
     return `<li class="plan-item">${planButton(item)}<span class="plan-item-meta">${esc(level)}</span></li>`;
   }
 
@@ -1189,17 +1196,17 @@
     const scopeNote = !optional.length
       ? ""
       : planner.scope === "full"
-        ? `${optional.length} học phần nền tảng không nằm trên chuỗi tiên quyết của mục tiêu này. Chọn phạm vi “Chỉ học phần cần cho mục tiêu” nếu muốn bỏ qua chúng.`
-        : `Đã bỏ ${optional.length} học phần nền tảng không nằm trên chuỗi tiên quyết của mục tiêu này.`;
+        ? t`${optional.length} học phần nền tảng không nằm trên chuỗi tiên quyết của mục tiêu này. Chọn phạm vi “Chỉ học phần cần cho mục tiêu” nếu muốn bỏ qua chúng.`
+        : t`Đã bỏ ${optional.length} học phần nền tảng không nằm trên chuỗi tiên quyết của mục tiêu này.`;
 
     $("#plan-goal").value = planner.goal;
     $("#plan-scope").value = planner.scope;
     $("#plan-scope-field").hidden = goal.core;
 
-    $("#plan-summary").innerHTML = `<div class="plan-stats">
+    $("#plan-summary").innerHTML = html`<div class="plan-stats">
         <p><strong>${moduleCount} học phần</strong><span>đã gồm đủ tiên quyết</span></p>
         <p><strong>${stageCount} chặng</strong><span>xếp theo thứ tự tiên quyết</span></p>
-        ${project ? `<p><strong>Dự án ${project.id}</strong><span>${esc(project.name)}</span></p>` : ""}
+        ${project ? html`<p><strong>Dự án ${project.id}</strong><span>${esc(project.name)}</span></p>` : ""}
       </div>
       ${scopeNote ? `<p class="plan-scope-note">${esc(scopeNote)}</p>` : ""}`;
 
@@ -1215,7 +1222,7 @@
         (phase, index) => `<li class="plan-phase">
         <details data-phase="${phase.key}"${opened.has(phase.key) ? " open" : ""}>
           <summary><span class="plan-phase-index" aria-hidden="true">${index + 1}</span>
-            <span class="plan-phase-head"><strong>${esc(phase.title)}</strong><span>${phase.key === "du-an" ? "Dự án cuối" : `${phase.items.length} học phần`}</span></span></summary>
+            <span class="plan-phase-head"><strong>${esc(phase.title)}</strong><span>${phase.key === "du-an" ? t("Dự án cuối") : t`${phase.items.length} học phần`}</span></span></summary>
           <p class="plan-phase-note">${esc(phase.note)}</p>
           <ul class="plan-items">${phase.items.map(planItem).join("")}</ul>
         </details>
@@ -1223,13 +1230,13 @@
       )
       .join("");
 
-    $("#plan-actions").innerHTML = `<button type="button" class="button secondary" ${goal.table}>${icon("all")} Tra bảng học phần</button>
+    $("#plan-actions").innerHTML = html`<button type="button" class="button secondary" ${goal.table}>${icon("all")} Tra bảng học phần</button>
       <button type="button" class="button secondary" id="plan-csv">${icon("download")} Tải danh sách CSV</button>`;
   }
 
   function initPlanner() {
     const trackGoals = tracks.map((track) => ({ id: `track:${track.id}`, name: track.name }));
-    $("#plan-goal").innerHTML = `<optgroup label="Theo hướng học">${optionList(paths, planner.goal)}</optgroup>
+    $("#plan-goal").innerHTML = html`<optgroup label="Theo hướng học">${optionList(paths, planner.goal)}</optgroup>
       <optgroup label="Theo chuyên ngành">${optionList(trackGoals, planner.goal)}</optgroup>`;
     renderPlan();
   }
@@ -1252,7 +1259,7 @@
           phase.title,
           item.id,
           item.name,
-          item.project ? "Dự án" : item.module.stage,
+          item.project ? t("Dự án") : t(item.module.stage),
           trackById.get(source.track).name,
           source.prereq.join(", "),
         ];
@@ -1260,7 +1267,7 @@
     );
     downloadCsv(
       `lo-trinh-ai-ca-nhan-${planner.goal.replace("track:", "")}.csv`,
-      ["Chặng", "Mã", "Học phần", "Cấp độ", "Chuyên ngành", "Tiên quyết"],
+      [t("Chặng"), t("Mã"), t("Học phần"), t("Cấp độ"), t("Chuyên ngành"), t("Tiên quyết")],
       rows,
     );
   }
@@ -1271,7 +1278,7 @@
       (stage) =>
         `<li><a href="chuyen-nganh/${stage.tracks[0]}/">${esc(stage.title)}</a><span>${esc(stage.result)}</span></li>`,
     );
-    $("#route-overview").innerHTML = `${items.join("")}<li><a href="huong-hoc/">Chọn hướng chuyên sâu và làm dự án</a><span>${roles} hướng theo vai trò và ${tracks.length} chuyên ngành, mỗi hướng kèm dự án thực hành.</span></li>`;
+    $("#route-overview").innerHTML = html`${items.join("")}<li><a href="huong-hoc/">Chọn hướng chuyên sâu và làm dự án</a><span>${roles} hướng theo vai trò và ${tracks.length} chuyên ngành, mỗi hướng kèm dự án thực hành.</span></li>`;
   }
 
   // Tìm kiếm toàn trang: chuyên ngành, học phần, dự án và tài liệu.
@@ -1315,18 +1322,18 @@
     trends.map((trend) => [trend.id, searchable([trend.name, trend.summary, ...trend.study.flat()].join(" "))]),
   );
   const searchTypes = [
-    { kind: "track", title: "Chuyên ngành", items: tracks, index: trackIndex, limit: 5 },
-    { kind: "module", title: "Học phần", items: modules, index: moduleIndex, limit: 8 },
-    { kind: "topic", title: "Chủ đề", items: topicList, index: topicIndex, limit: 5 },
-    { kind: "project", title: "Dự án", items: projects, index: projectIndex, limit: 4 },
-    { kind: "trend", title: "Xu thế AI", items: trends, index: trendIndex, limit: 4 },
-    { kind: "resource", title: "Tài liệu", items: resources, index: resourceIndex, limit: 6 },
+    { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },
+    { kind: "module", title: t("Học phần"), items: modules, index: moduleIndex, limit: 8 },
+    { kind: "topic", title: t("Chủ đề"), items: topicList, index: topicIndex, limit: 5 },
+    { kind: "project", title: t("Dự án"), items: projects, index: projectIndex, limit: 4 },
+    { kind: "trend", title: t("Xu thế AI"), items: trends, index: trendIndex, limit: 4 },
+    { kind: "resource", title: t("Tài liệu"), items: resources, index: resourceIndex, limit: 6 },
   ];
   const searchFilters = $("#search-filters");
   const searchStatus = $("#search-status");
   const clearSearch = $("#clear-search");
   const searchResults = $("#global-results");
-  searchFilters.innerHTML = [{ kind: "", title: "Tất cả" }, ...searchTypes]
+  searchFilters.innerHTML = [{ kind: "", title: t("Tất cả") }, ...searchTypes]
     .map(({ kind, title }) => `<button type="button" data-search-kind="${kind}" aria-pressed="false">${title}</button>`)
     .join("");
   let visibleResults = 0;
@@ -1376,10 +1383,10 @@
     }
     if (kind === "module" || kind === "project") {
       const track = trackById.get(item.track);
-      const detail = kind === "module" ? `${track.name} · ${item.stage}` : `Dự án · ${track.name}`;
+      const detail = kind === "module" ? `${track.name} · ${t(item.stage)}` : t`Dự án · ${track.name}`;
       return `<button type="button" ${attributes} data-search-${kind}="${item.id}"><span class="search-option-icon tone-${track.tone}">${icon(kind === "module" ? track.icon : "flask")}</span>${text(code(item.id, item.name), detail)}</button>`;
     }
-    return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${item.kind} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
+    return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
   }
 
   function highlightResult() {
@@ -1410,8 +1417,8 @@
     activeResult = Math.min(activeResult, Math.max(visibleResults - 1, 0));
     searchStatus.hidden = !searchKey || !total;
     searchStatus.textContent = visibleResults < total
-      ? `Hiện ${visibleResults} trong ${total} kết quả`
-      : `${total} kết quả`;
+      ? t`Hiện ${visibleResults} trong ${total} kết quả`
+      : t`${total} kết quả`;
     let index = 0;
     searchResults.innerHTML = groups.length
       ? groups
@@ -1423,8 +1430,8 @@
           )
           .join("")
       : `<p class="search-empty" role="status">${searchKind
-          ? 'Không có kết quả trong mục này. Chọn “Tất cả” để tìm ở các mục khác.'
-          : 'Không tìm thấy kết quả. Thử tìm theo mã như “MA02” hoặc theo tên ngắn như “ROS 2”.'}</p>`;
+          ? t("Không có kết quả trong mục này. Chọn “Tất cả” để tìm ở các mục khác.")
+          : t("Không tìm thấy kết quả. Thử tìm theo mã như “MA02” hoặc theo tên ngắn như “ROS 2”.")}</p>`;
     searchResults.scrollTop = 0;
     highlightResult();
   }
@@ -1466,21 +1473,21 @@
     if (view === "guide") {
       renderGuide(viewId);
       $("#guide-title").focus({ preventScroll: true });
-      document.title = `${trackById.get(viewId).name} | Lộ trình AI`;
+      document.title = t`${trackById.get(viewId).name} | Lộ trình AI`;
     } else if (view === "project") {
       renderProjectPage(viewId);
       $("#project-page-title").focus({ preventScroll: true });
-      document.title = `${projectById.get(viewId).name} | Lộ trình AI`;
+      document.title = t`${projectById.get(viewId).name} | Lộ trình AI`;
     } else if (view === "trend") {
       renderTrendPage(viewId);
       $("#trend-title").focus({ preventScroll: true });
-      document.title = `${trendById.get(viewId).name} | Lộ trình AI`;
+      document.title = t`${trendById.get(viewId).name} | Lộ trình AI`;
     } else if (view === "trends") {
       renderTrends();
       $("#trends-title").focus({ preventScroll: true });
-      document.title = "Xu thế AI | Lộ trình AI";
+      document.title = t("Xu thế AI | Lộ trình AI");
     } else {
-      document.title = "Lộ trình AI";
+      document.title = t("Lộ trình AI");
     }
     if (view === "paths") renderPaths();
     if (view === "projects") renderProjects();
@@ -1516,6 +1523,11 @@
     }
     const route = location.pathname.slice(siteRoot.pathname.length)
       .replace(/(?:^|\/)index\.html$|\/$/g, "");
+    if (!english && route === "chuyen-nganh/audio/en") {
+      location.replace(new URL("chuyen-nganh/audio/" + location.search, otherLanguageRoot));
+      return;
+    }
+    languageLink.href = new URL((route ? `${route}/` : "") + location.search, otherLanguageRoot);
     if (route === "ke-hoach") {
       renderView("roadmap");
       $("#planner").scrollIntoView({ block: "start", behavior: "instant" });
@@ -1583,7 +1595,9 @@
   );
   configureDropdown(
     $("#resource-kind"),
-    [...new Set(resources.map((source) => source.kind))].sort().map((kind) => [kind, kind]),
+    [...new Set(resources.map((source) => source.kind))]
+      .map((kind) => [kind, t(kind)])
+      .sort(([, left], [, right]) => left.localeCompare(right, english ? "en" : "vi")),
   );
   new ResizeObserver(revealActiveNav).observe(mainNav);
   readRoute();
@@ -1771,6 +1785,7 @@
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
+    if (link === languageLink) return;
     if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       if (link.getAttribute("href") === "#main") {
         event.preventDefault();

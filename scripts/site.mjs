@@ -2,14 +2,17 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname } from "node:path";
-import { runInNewContext } from "node:vm";
 
 const source = new URL("../dist/", import.meta.url);
 const index = new URL("index.html", source);
-const window = {};
-for (const name of ["roadmap", "guides", "diagrams", "knowledge", "trends"]) {
-  const file = new URL(`assets/content/${name}.js`, source);
-  runInNewContext(readFileSync(file, "utf8"), { window }, { filename: file.pathname });
+// Import these browser data files so Node watch mode also tracks changes to routes and labels.
+const window = globalThis.window = {};
+for (const name of [
+  "content/roadmap", "content/guides", "content/diagrams", "content/knowledge", "content/trends",
+  "content/ui-en", "scripts/locale",
+]) {
+  const file = new URL(`assets/${name}.js`, source);
+  await import(file.href);
 }
 
 const { modules, paths, projects, tracks } = window.ROADMAP;
@@ -37,11 +40,29 @@ for (const route of routes) {
 }
 
 const baseTag = '<base href="./" />';
-function pageHtml(template, route) {
+const previewPath = "chuyen-nganh/audio/en";
+const previewTarget = "en/chuyen-nganh/audio/";
+const catalogMarker = "<!-- English catalog -->";
+
+function pageHtml(template, route, english = false) {
   // Không có thẻ base thì mọi trang con sẽ tải sai tài nguyên, nên dừng hẳn thay vì build ra trang hỏng.
   if (!template.includes(baseTag)) throw new Error(`dist/index.html thiếu ${baseTag}`);
   const base = route ? "../".repeat(route.split("/").length) : "./";
-  return template.replace(baseTag, `<base href="${base}" />`);
+  const destination = `${english ? "../" : "en/"}${route ? `${route}/` : ""}`;
+  const page = template.replace(baseTag, `<base href="${base}" />`)
+    .replace('href="en/" id="language-switch"', `href="${destination}" id="language-switch"`);
+  if (!english) return page.replace(catalogMarker, "");
+  return window.AI_LOCALE.translateMarkup(page, window.AI_UI_EN)
+    .replace('<html lang="vi">', '<html lang="en">')
+    .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
+      'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
+    .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
+      '<span class="brand-accent">AI</span> Roadmap')
+    .replace(catalogMarker, [
+      '<script defer src="assets/content/ui-en.js"></script>',
+      '<script defer src="assets/content/content-en.js"></script>',
+    ].join("\n    "))
+    .replace(/\b(src|href)="assets\//g, '$1="../assets/');
 }
 
 if (process.argv[2] === "build") {
@@ -49,13 +70,20 @@ if (process.argv[2] === "build") {
   rmSync(output, { recursive: true, force: true });
   cpSync(source, output, { recursive: true });
   const template = readFileSync(index, "utf8");
-  for (const route of routes) {
-    if (!route) continue;
-    const directory = new URL(`${route}/`, output);
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(new URL("index.html", directory), pageHtml(template, route));
+  for (const english of [false, true]) {
+    const root = english ? new URL("en/", output) : output;
+    for (const route of routes) {
+      const directory = route ? new URL(`${route}/`, root) : root;
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(new URL("index.html", directory), pageHtml(template, route, english));
+    }
   }
-  console.log(`Đã tạo ${routes.size} địa chỉ trong pages-build/.`);
+  const preview = new URL(`${previewPath}/`, output);
+  const target = `../../../${previewTarget}`;
+  mkdirSync(preview, { recursive: true });
+  writeFileSync(new URL("index.html", preview),
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Speech &amp; Audio AI</title><meta http-equiv="refresh" content="0; url=${target}"><a href="${target}">Open the English guide</a></html>\n`);
+  console.log(`Đã tạo ${routes.size * 2} địa chỉ Việt–Anh trong pages-build/.`);
 } else if (process.argv[2] === "dev") {
   const port = Number(process.argv[3] ?? 5173);
   const types = {
@@ -64,18 +92,24 @@ if (process.argv[2] === "build") {
     ".js": "text/javascript; charset=utf-8",
     ".png": "image/png",
   };
-  createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
-    const route = url.pathname.slice(1).replace(/(?:^|\/)index\.html$|\/$/g, "");
+    const requestPath = url.pathname.slice(1).replace(/(?:^|\/)index\.html$|\/$/g, "");
+    const english = requestPath === "en" || requestPath.startsWith("en/");
+    const route = english ? requestPath.slice(3) : requestPath;
     response.setHeader("Cache-Control", "no-store");
+    if (!english && route === previewPath) {
+      response.writeHead(302, { Location: `/${previewTarget}${url.search}` }).end();
+      return;
+    }
     if (routes.has(route)) {
       if (!url.pathname.endsWith("/")) {
-        const directory = route ? `/${route}/` : "/";
+        const directory = requestPath ? `/${requestPath}/` : "/";
         response.writeHead(302, { Location: directory + url.search }).end();
         return;
       }
       response.setHeader("Content-Type", types[".html"]);
-      response.end(pageHtml(await readFile(index, "utf8"), route));
+      response.end(pageHtml(await readFile(index, "utf8"), route, english));
       return;
     }
     if (/^\/assets\/(?:[\w.-]+\/)*[\w.-]+$/.test(url.pathname)) {
@@ -91,8 +125,18 @@ if (process.argv[2] === "build") {
         }
       }
     }
-    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Không tìm thấy trang.");
-  }).listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/`));
+    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })
+      .end(english ? "Page not found." : "Không tìm thấy trang.");
+  });
+  server.on("error", (error) => {
+    if (error.code === "EADDRINUSE") {
+      console.error(`Cổng ${port} đang được sử dụng. Mở http://127.0.0.1:${port}/ hoặc chạy npm run dev -- ${port + 1}.`);
+    } else {
+      console.error(error);
+    }
+    process.exitCode = 1;
+  });
+  server.listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/`));
 } else {
   console.error("Cách dùng: node scripts/site.mjs build | dev [cổng]");
   process.exit(1);

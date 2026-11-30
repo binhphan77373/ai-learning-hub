@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="assets/styles/styles.css?v=nav-20261129" />
     <link rel="stylesheet" href="assets/styles/diagrams.css?v=maps-20261129" />
     <link rel="stylesheet" href="assets/styles/route-plan.css" />
-    <link rel="stylesheet" href="assets/styles/ui.css?v=search-20261129" />
+    <link rel="stylesheet" href="assets/styles/ui.css?v=20261130" />
     <link rel="stylesheet" href="assets/styles/trends.css?v=20261129" />
     <link rel="stylesheet" href="assets/styles/guide-research.css" />
     <script defer src="assets/scripts/icons.js"></script>
@@ -30,8 +30,10 @@
     <script defer src="assets/content/knowledge.js?v=20261130"></script>
     <script defer src="assets/content/project-plans.js?v=20261130"></script>
     <script defer src="assets/content/trends.js?v=20261129"></script>
+    <!-- English catalog -->
+    <script defer src="assets/scripts/locale.js?v=20261130"></script>
     <script defer src="assets/scripts/diagram-graph.js"></script>
-    <script defer src="assets/scripts/app.js?v=20261130-2"></script>
+    <script defer src="assets/scripts/app.js?v=20261130-4"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung</a>
@@ -47,17 +49,20 @@
           />
           <span>Lộ trình<span class="brand-accent"> AI</span></span>
         </a>
-        <button
-          type="button"
-          class="search-trigger"
-          id="open-search"
-          aria-haspopup="dialog"
-          aria-keyshortcuts="Control+K Meta+K"
-          aria-label="Tìm kiếm kiến thức"
-        >
-          <span data-icon="search"></span><span class="search-trigger-text">Tìm kiến thức</span
-          ><kbd id="search-shortcut">Ctrl K</kbd>
-        </button>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="search-trigger"
+            id="open-search"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            aria-label="Tìm kiếm kiến thức"
+          >
+            <span data-icon="search"></span><span class="search-trigger-text">Tìm kiến thức</span
+            ><kbd id="search-shortcut">Ctrl K</kbd>
+          </button>
+          <a href="en/" id="language-switch" class="language-switch" lang="en" hreflang="en" aria-label="English">EN</a>
+        </div>
         <nav class="main-nav" aria-label="Trang">
           <a href="./" data-view="roadmap">Lộ trình</a>
           <a href="so-do/" data-view="maps">Sơ đồ</a>
@@ -182,9 +187,9 @@
                 ><span class="sr-only">Cấp độ</span
                 ><select id="stage-filter">
                   <option value="">Mọi cấp độ</option>
-                  <option>Nền tảng</option>
-                  <option>Trung cấp</option>
-                  <option>Nâng cao</option>
+                  <option value="Nền tảng">Nền tảng</option>
+                  <option value="Trung cấp">Trung cấp</option>
+                  <option value="Nâng cao">Nâng cao</option>
                 </select></label
               >
             </div>
@@ -323,9 +328,9 @@
             ><span class="sr-only">Nguồn tài liệu</span
             ><select id="resource-origin">
               <option value="">Tất cả nguồn</option>
-              <option>Nguồn ban đầu</option>
-              <option>Bổ sung</option>
-              <option>Cần kiểm tra</option>
+              <option value="Nguồn ban đầu">Nguồn ban đầu</option>
+              <option value="Bổ sung">Bổ sung</option>
+              <option value="Cần kiểm tra">Cần kiểm tra</option>
             </select></label
           >
           <label class="select-field"

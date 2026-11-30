@@ -1,8 +1,31 @@
 /* Khung giao diện: tìm kiếm, menu, chân trang và các chi tiết tương tác */
 
 /* Ô tìm kiếm trên thanh đầu trang */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.language-switch {
+  display: inline-flex;
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--blue);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.language-switch:hover {
+  background: #eaf0ff;
+}
 .search-trigger {
   justify-self: start;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 9px;

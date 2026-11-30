@@ -9,10 +9,13 @@ for (const file of [
   "scripts/icons.js",
   "content/roadmap.js",
   "content/guides.js",
+  "content/content-en.js",
+  "content/ui-en.js",
   "content/diagrams.js",
   "content/knowledge.js",
   "content/project-plans.js",
   "content/trends.js",
+  "scripts/locale.js",
 ]) {
   runInThisContext(readFileSync(new URL(file, root), "utf8"), { filename: file });
 }
@@ -103,6 +106,19 @@ for (const guide of guides) {
   for (const step of guide.steps) {
     step.modules.forEach((id) => needModule(id, `Hướng dẫn ${guide.id}`));
     step.reading.forEach((reading) => needSource(reading.id, `Hướng dẫn ${guide.id}`));
+  }
+}
+const englishContent = window.AI_CONTENT_EN;
+for (const key of window.AI_LOCALE.contentStrings([
+  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends,
+])) {
+  if (typeof englishContent[key] !== "string" || !englishContent[key].trim()) {
+    errors.push(`Thiếu bản dịch tiếng Anh: ${key}`);
+  }
+}
+for (const key of [...LEVELS, ...resources.flatMap(({ kind, origin }) => [kind, origin])]) {
+  if (window.AI_LOCALE.contentStrings(key).length && !window.AI_UI_EN[key]) {
+    errors.push(`Thiếu nhãn tiếng Anh: ${key}`);
   }
 }
 for (const [id, sections] of Object.entries(research)) {
