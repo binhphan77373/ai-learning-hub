@@ -728,9 +728,13 @@
     $("#resource-cards").innerHTML = shown.length
       ? shown
           .map((source) => {
-            const label = source.origin === "Cần kiểm tra" ? "Mở liên kết gốc" : "Mở tài liệu";
+            const needsReview = source.origin === "Cần kiểm tra";
+            const label = needsReview ? "Mở liên kết gốc" : "Mở tài liệu";
+            const originTag = source.origin === "Nguồn ban đầu"
+              ? ""
+              : `<span class="source-tag${needsReview ? " check" : ""}">${esc(source.origin)}</span>`;
             return `<article class="card">
-        <div class="source-tags"><span class="source-tag">${esc(source.kind)}</span><span class="source-tag ${source.origin === "Cần kiểm tra" ? "check" : ""}">${esc(source.origin)}</span></div>
+        <div class="source-tags"><span class="source-tag">${esc(source.kind)}</span>${originTag}</div>
         <h3>${esc(source.name)}</h3><p>${esc(source.note)}</p>
         <div class="card-footer"><a class="button secondary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a></div>
       </article>`;
