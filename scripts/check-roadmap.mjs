@@ -19,7 +19,7 @@ for (const file of [
 
 const knowledge = window.AI_KNOWLEDGE;
 const { tracks, modules, resources, projects, paths } = window.ROADMAP;
-const { groups, guides } = window.AI_GUIDES;
+const { groups, guides, research } = window.AI_GUIDES;
 const { foundations, branches, stages, flows } = window.AI_MAPS;
 const trends = window.AI_TRENDS;
 // Chỉ các icon SVG có trong assets/scripts/icons.js mới hiển thị được.
@@ -103,6 +103,21 @@ for (const guide of guides) {
   for (const step of guide.steps) {
     step.modules.forEach((id) => needModule(id, `Hướng dẫn ${guide.id}`));
     step.reading.forEach((reading) => needSource(reading.id, `Hướng dẫn ${guide.id}`));
+  }
+}
+for (const [id, sections] of Object.entries(research)) {
+  needTrack(id, `Nghiên cứu chuyên sâu ${id}`);
+  if (!sections.length) errors.push(`Nghiên cứu chuyên sâu ${id} thiếu chủ đề`);
+  for (const { title, paragraphs, table, refs } of sections) {
+    if (!title.trim() || !paragraphs.length || paragraphs.some((paragraph) => !paragraph.trim())) {
+      errors.push(`Nghiên cứu chuyên sâu ${id} có nội dung rỗng`);
+    }
+    if (!refs.length) errors.push(`Chủ đề ${title} thiếu tài liệu gốc`);
+    refs.forEach((ref) => needSource(ref, `Nghiên cứu chuyên sâu ${id} › ${title}`));
+    if (table && (!table.caption.trim() || !table.headings.length || !table.rows.length ||
+        table.rows.some((row) => row.length !== table.headings.length))) {
+      errors.push(`Chủ đề ${title} có bảng không hợp lệ`);
+    }
   }
 }
 for (const flow of flows) {

@@ -20,7 +20,7 @@ window.ROADMAP = (() => {
     ["research", "Nghiên cứu AI", "Đọc paper, tái lập, viết bài và thiết kế benchmark", "microscope", "mint"],
     ["data", "Data Engineering cho AI", "SQL, Parquet, pipeline, dữ liệu luồng và gán nhãn", "database", "blue"],
     ["sys", "AI Systems & Edge", "Profiling, kernel GPU, quantization, serving và TinyML", "chip", "indigo"],
-    ["audio", "Speech & Audio AI", "Tín hiệu, ASR, TTS, voice agent và âm nhạc", "wave", "violet"],
+    ["audio", "Speech & Audio AI", "Chép lời, tách người nói, tổng hợp giọng, voice agent và xử lý âm thanh", "wave", "violet"],
     ["graph", "Graph ML & Knowledge Graph", "Mạng, GNN, đồ thị tri thức và GraphRAG", "graph", "mint"],
     ["safety", "AI Evaluation & Safety", "Đánh giá, công bằng, alignment, diễn giải và pháp lý", "scale", "indigo"],
     ["sec", "Bảo mật AI", "Prompt injection, adversarial ML, tấn công dữ liệu và red teaming", "shield", "indigo"],
@@ -179,6 +179,9 @@ practiceforecast|applied|Notebook|scikit-learn — Lagged features for time seri
 practiceforecastmetric|applied|Sách|Forecasting: Principles and Practice — Forecast accuracy|https://otexts.com/fpp3/accuracy.html|Chọn thước đo phù hợp dữ liệu có giá trị nhỏ hoặc có nhiều chuỗi. Đo lỗi trên phần dữ liệu giữ riêng.
 practicewhisper|audio|Repo|Whisper — mã transcribe.py|https://github.com/openai/whisper/blob/main/whisper/transcribe.py|Xem luồng chia đoạn, decode và xử lý timestamp. So đầu ra giữa hai cách cắt trước khi thêm diarization.
 practicelibrispeech|audio|Dataset|OpenSLR — LibriSpeech|https://www.openslr.org/12|Corpus đọc thành tiếng có transcript. Chọn tập con cho ASR. Dùng dữ liệu có nhãn người nói chồng lấn riêng để đo diarization.
+fleursvi|audio|Dataset|Google — FLEURS tiếng Việt|https://huggingface.co/datasets/google/fleurs|Dùng cấu hình vi_vn và split có sẵn để đánh giá lời đọc tiếng Việt. Giấy phép CC BY 4.0.
+amimeetings|audio|Dataset|AMI Meeting Corpus|https://huggingface.co/datasets/edinburghcstr/ami|Dùng bản ghi cùng một cuộc họp và các mốc begin_time, end_time, speaker_id tương ứng. Đối chiếu nhãn trước khi chấm đoạn chồng giọng.
+musan|audio|Dataset|OpenSLR — MUSAN|https://www.openslr.org/17/|Có nhạc, giọng nói và nhiễu. Chọn tệp từ nhóm noise để tạo bài thử trộn nhiễu ở SNR cố định.
 practicestrict|cv|Hướng dẫn|Pydantic — Strict Mode|https://pydantic.dev/docs/validation/latest/concepts/strict_mode/|Kiểm tra những trường số và định dạng bắt buộc. Khai báo rõ khi nào cho phép giá trị null và test trường hợp coercion.
 practicegptcode|llm|Repo|LLMs from Scratch — gpt_train.py|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_train.py|Xem mã train dạng script sau khi thử notebook. Thu nhỏ cấu hình để thử checkpoint và data loader trên tài nguyên hiện có.
 practicerecleak|applied|Paper|A Critical Study on Data Leakage in Recommender System Offline Evaluation|https://arxiv.org/abs/2010.11060|Đọc vai trò của mốc thời gian toàn cục và chỉ dùng tương tác có sẵn tại thời điểm gợi ý.
@@ -230,9 +233,18 @@ onnxquant|sys|Hướng dẫn|ONNX Runtime — Model quantization|https://onnxrun
 executorch|sys|Hướng dẫn|PyTorch — ExecuTorch|https://docs.pytorch.org/executorch/stable/index.html|Export model, chọn backend và chạy ví dụ trên thiết bị mục tiêu.
 mlperf|sys|Benchmark|MLCommons — MLPerf Inference|https://docs.mlcommons.org/inference/|Hiểu cách định nghĩa workload, kịch bản inference và mục tiêu độ trễ.
 wav2vec|audio|Paper|wav2vec 2.0|https://arxiv.org/abs/2006.11477|Biểu diễn tự giám sát và fine-tuning ASR.
+whisperpaper|audio|Paper|Whisper — Robust Speech Recognition via Large-Scale Weak Supervision|https://arxiv.org/abs/2212.04356|Đọc kiến trúc encoder–decoder đa ngôn ngữ, token điều khiển tác vụ và timestamp.
+conformer|audio|Paper|Conformer|https://arxiv.org/abs/2005.08100|Đọc cách kết hợp convolution và attention trong encoder nhận dạng giọng nói.
+rnnt|audio|Paper|Sequence Transduction with Recurrent Neural Networks|https://arxiv.org/abs/1211.3711|Đọc mục tiêu RNN-T và cách mô hình hóa phân bố trên các chuỗi đầu ra có độ dài thay đổi.
+whisperfinetune|audio|Hướng dẫn|Hugging Face — Fine-Tune Whisper for Multilingual ASR|https://huggingface.co/blog/fine-tune-whisper|Tham khảo preprocessing, padding, collator và đánh giá cho mô hình encoder–decoder.
+specaugment|audio|Paper|SpecAugment|https://arxiv.org/abs/1904.08779|Đọc time masking và frequency masking trên đặc trưng âm thanh. Giữ tập test gốc khi thử augmentation.
 jiwer|audio|Công cụ|JiWER|https://github.com/jitsi/jiwer|Tính WER/CER, thống kê thay thế, chèn và bỏ.
 pyaudio|audio|Repo|pyannote.audio|https://github.com/pyannote/pyannote-audio|Diarization và vùng giọng nói chồng lấn. Kiểm tra quyền truy cập model.
+pyannoteeval|audio|Hướng dẫn|pyannote.metrics — Diarization|https://pyannote.github.io/pyannote-metrics/reference.html#diarization|Định nghĩa DER, các thành phần lỗi, vùng chấm điểm, collar và cách chấm đoạn chồng giọng.
 speecht5|audio|Hướng dẫn|Hugging Face — SpeechT5|https://huggingface.co/docs/transformers/model_doc/speecht5|Đọc quy trình sinh mel và vocoder. Dùng giọng mẫu được cấp phép.
+vits|audio|Paper|VITS — End-to-End Text-to-Speech|https://arxiv.org/abs/2106.06103|Đọc mô hình TTS đầu cuối, cơ chế căn chỉnh và mô hình hóa độ dài phát âm.
+mmsttsvi|audio|Model card|Meta — MMS-TTS tiếng Việt|https://huggingface.co/facebook/mms-tts-vie|Checkpoint tiếng Việt kiến trúc VITS để làm đối chứng. Model card ghi giấy phép CC BY-NC 4.0.
+ttsmos|audio|Tiêu chuẩn|ITU-T P.800.2 — Mean Opinion Score|https://www.itu.int/itu-t/recommendations/rec.aspx?id=12973|Xem thông tin cần công bố cùng MOS, gồm quy trình chấm và điều kiện thử.
 cs224w|graph|Khóa học|Stanford CS224W — Machine Learning with Graphs|https://web.stanford.edu/class/cs224w/|Học graph features, embedding, message passing và tham chiếu bài giảng.
 sage|graph|Paper|GraphSAGE|https://snap.stanford.edu/graphsage/|Inductive node embeddings và neighbor sampling.
 ogb|graph|Dataset|Open Graph Benchmark|https://ogb.stanford.edu/|Đọc split, evaluator và metric cho node hoặc link prediction.
@@ -522,10 +534,38 @@ litertmicro|sys|Hướng dẫn|LiteRT for Microcontrollers|https://developers.go
 edgeimpulse|sys|Hướng dẫn|Edge Impulse Documentation|https://docs.edgeimpulse.com/|Thu dữ liệu cảm biến, huấn luyện và triển khai mô hình lên thiết bị nhúng.
 pipecat|audio|Công cụ|Pipecat|https://github.com/pipecat-ai/pipecat|Khung voice agent thời gian thực: STT, LLM, TTS và turn-taking.
 livekitagents|audio|Công cụ|LiveKit Agents|https://github.com/livekit/agents|Agent giọng nói qua WebRTC với phát hiện lượt nói.
+voicepipeline|audio|Hướng dẫn|Pipecat — Pipeline & Frame Processing|https://docs.pipecat.ai/pipecat/learn/pipeline|Theo dõi audio frame, transcript, tín hiệu điều khiển và thứ tự các tầng của pipeline.
+voiceturns|audio|Hướng dẫn|LiveKit — Turn Detection & Interruptions|https://docs.livekit.io/agents/logic/turns/|Đọc cách xử lý khoảng dừng, tín hiệu kết thúc lượt nói, ngắt lời và ngắt nhầm.
+voicetraces|audio|Hướng dẫn|LiveKit — Session Traces and Metrics|https://docs.livekit.io/reference/agents/session-traces/|Đối chiếu thời gian chốt lượt, STT, token đầu tiên, byte audio đầu tiên và lúc bắt đầu phát câu trả lời.
+sherpaonnx|audio|Repo|sherpa-onnx|https://github.com/k2-fsa/sherpa-onnx|Xem ví dụ ASR offline và streaming, trạng thái luồng và endpointing trên CPU.
+moshi|audio|Paper|Moshi — Speech-Text Foundation Model for Real-Time Dialogue|https://arxiv.org/abs/2410.00037|Ví dụ mô hình hội thoại speech-to-speech dùng audio token và xử lý hai luồng nói đồng thời.
 esc50|audio|Dataset|ESC-50|https://github.com/karolpiczak/ESC-50|50 lớp âm thanh môi trường, chia sẵn 5 fold.
 panns|audio|Paper|PANNs: Large-Scale Pretrained Audio Neural Networks|https://arxiv.org/abs/1912.10211|Mô hình pretrained trên AudioSet cho audio tagging.
 librosa|audio|Công cụ|librosa|https://librosa.org/doc/latest/index.html|Phân tích âm nhạc: beat, tempo, chroma và onset.
 fmp|audio|Notebook|FMP Notebooks — Fundamentals of Music Processing|https://www.audiolabs-erlangen.de/resources/MIR/FMP/C0/C0.html|Notebook đi kèm sách của Meinard Müller về xử lý tín hiệu âm nhạc.
+dns|audio|Repo|Microsoft — Deep Noise Suppression Challenge|https://github.com/microsoft/DNS-Challenge|Tham khảo cách mô phỏng bản ghi nhiễu, đánh giá khử nhiễu và chuẩn bị tập nghe thử.
+sisdr|audio|Paper|SDR – Half-Baked or Well Done?|https://arxiv.org/abs/1811.02508|Đọc định nghĩa SI-SDR và cách dùng tín hiệu sạch tham chiếu để chấm kết quả tách nguồn.
+clap|audio|Repo|LAION — CLAP|https://github.com/LAION-AI/CLAP|Mã thực hành embedding âm thanh và văn bản để tìm kiếm theo mô tả hoặc phân loại zero-shot.
+encodec|audio|Paper|EnCodec — High Fidelity Neural Audio Compression|https://arxiv.org/abs/2210.13438|Đọc cách codec học biểu diễn rời rạc của waveform và khôi phục âm thanh từ token.
+audiocraft|audio|Repo|Meta — AudioCraft|https://github.com/facebookresearch/audiocraft|Thử AudioGen cho âm thanh môi trường hoặc MusicGen cho nhạc. Mã MIT và trọng số CC BY-NC 4.0 có điều kiện sử dụng riêng.
+fleurspaper|audio|Paper|Google — FLEURS|https://arxiv.org/abs/2205.12446|Bộ lời đọc song song cho 102 ngôn ngữ dùng để đánh giá ASR, nhận diện ngôn ngữ, dịch và truy hồi.
+commonvoiceasr|audio|Dataset|Mozilla — Common Voice Scripted và Spontaneous|https://community.mozilladatacollective.com/commonvoice-27/|Đối chiếu lời đọc và lời nói tự phát theo câu hỏi mở. Ghi đúng bản phát hành và locale.
+voxpopuli|audio|Paper|VoxPopuli|https://arxiv.org/abs/2101.00390|Dữ liệu phát biểu tại Nghị viện châu Âu, có 16 ngôn ngữ được chép lời trong tài liệu gốc.
+superbmultilingual|audio|Paper|ML-SUPERB|https://arxiv.org/abs/2305.10615|So biểu diễn speech dưới recipe huấn luyện head cho ASR hoặc nhận diện ngôn ngữ.
+mlcslm|audio|Paper|MLC-SLM Challenge 2026|https://arxiv.org/abs/2609.27514|Ví dụ benchmark hội thoại nhiều ngôn ngữ, chấm cả diarization và lời chép theo người nói.
+unicodegrapheme|audio|Tiêu chuẩn|Unicode UAX #29 — Text Segmentation|https://unicode.org/reports/tr29/|Định nghĩa cụm ký tự mở rộng và trình bày khi cần điều chỉnh quy tắc phân đoạn theo ngôn ngữ.
+werbootstrap|audio|Paper|Statistical Testing on ASR Performance via Blockwise Bootstrap|https://www.isca-archive.org/interspeech_2020/liu20c_interspeech.html|Dùng bootstrap theo khối để tính đến sự phụ thuộc giữa các đoạn chung nguồn.
+ctcpaper|audio|Paper|Connectionist Temporal Classification|https://www.cs.toronto.edu/~graves/icml_2006.pdf|Đọc giả định và cách tính xác suất chuỗi với blank và các đường căn chỉnh.
+meeteval|audio|Paper|MeetEval|https://arxiv.org/abs/2307.11394|Công cụ đánh giá lời chép cuộc họp bằng cpWER và tcpWER cùng các thước đo liên quan.
+whisperstream|audio|Paper|Turning Whisper into Real-Time Transcription System|https://aclanthology.org/2023.ijcnlp-demo.3/|Ví dụ tái suy luận cửa sổ và xác nhận tiền tố bằng LocalAgreement.
+duplexbench|audio|Paper|Full-Duplex-Bench v1.5|https://arxiv.org/abs/2507.23159|Mô tả bốn tình huống chồng lời với hành vi hội thoại mong đợi.
+voicebench|audio|Paper|VoiceBench|https://aclanthology.org/2026.tacl-1.18/|Đánh giá voice assistant theo nội dung yêu cầu, người nói và điều kiện ghi âm.
+f5tts|audio|Paper|F5-TTS|https://aclanthology.org/2025.acl-long.313/|Đọc cách áp dụng flow matching cho tổng hợp giọng theo văn bản.
+mintbench|audio|Paper|MINT-Bench|https://arxiv.org/abs/2604.17958|Ví dụ chấm TTS đa ngôn ngữ theo độ đúng nội dung, tuân thủ hướng dẫn và chất lượng cảm nhận.
+p808|audio|Tiêu chuẩn|ITU-T P.808 — Subjective Evaluation of Speech Quality|https://www.itu.int/rec/T-REC-P.808|Quy trình đánh giá chất lượng tiếng nói với người nghe từ xa.
+dcaseaudio|audio|Benchmark|DCASE — Sound Event Detection|https://dcase.community/challenge2024/task-sound-event-detection-with-heterogeneous-training-dataset-and-potentially-missing-labels|Xem khác biệt giao thức chấm nhãn mạnh, yếu và nhãn mềm theo tập dữ liệu.
+mirbeat|audio|Hướng dẫn|mir_eval — Beat Tracking Metrics|https://mir-eval.readthedocs.io/stable/api/beat.html|Định nghĩa F-measure với cửa sổ dung sai ghép beat được khai báo.
+fadaudio|audio|Paper|Adapting Fréchet Audio Distance for Generative Music Evaluation|https://arxiv.org/abs/2311.01616|Đối chiếu ảnh hưởng của số mẫu, tập tham chiếu và embedding tới FAD.
 rotate|graph|Paper|RotatE: Knowledge Graph Embedding by Relational Rotation|https://arxiv.org/abs/1902.10197|Biểu diễn quan hệ như phép quay trong không gian phức.
 pykeen|graph|Công cụ|PyKEEN|https://pykeen.readthedocs.io/|Huấn luyện và đánh giá mô hình embedding đồ thị tri thức.
 watermarkllm|safety|Paper|A Watermark for Large Language Models|https://arxiv.org/abs/2301.10226|Watermark văn bản bằng danh sách token xanh và kiểm định thống kê.
@@ -909,14 +949,18 @@ SY09|TensorRT và suy luận trên Jetson|Nâng cao|SY03 CV07|Xây engine từ O
   lessons(
     "audio",
     `
-AU01|Tín hiệu số và đặc trưng âm thanh|Trung cấp|PY03 MA01|Sampling, aliasing, resampling, STFT, mel, normalization|Torchaudio, NumPy|So sánh spectrogram của clip có nhiễu và nhiều sample rate.|Kiểm tra độ dài, sample rate, dynamic range và thay đổi khi resample.|audiofeat audio
-AU02|Tự động nhận dạng giọng nói|Trung cấp|AU01 DL02|ASR, CTC, seq2seq, feature extractor, WER, CER|Whisper, Hugging Face, JiWER|Chép lời từ dữ liệu có giấy phép hoặc giọng tự thu. So sánh baseline và phiên bản model nhỏ.|Báo WER/CER theo nhiễu, tốc độ nói hoặc phương ngữ, kèm thuật toán chuẩn hóa.|audio whisper wav2vec jiwer
-AU03|Phân đoạn giọng và diarization|Nâng cao|AU02|VAD, speaker embedding, clustering, overlap, diarization error rate|pyannote.audio, Torchaudio|Gắn vùng nói và nhãn người phát biểu trên bản ghi công khai có phép dùng.|Báo DER hoặc metric theo phân đoạn, phân tích lỗi chồng giọng và ngắt quãng.|pyaudio audiofeat
-AU04|Text-to-speech và đánh giá âm thanh tổng hợp|Nâng cao|AU01 DL02|Text normalization, phoneme, mel, vocoder, intelligibility|SpeechT5, Torchaudio|Tạo đoạn đọc với checkpoint và giọng mẫu được phép dùng. Thử câu chứa số, dấu và từ viết tắt.|Ghi mức dễ hiểu, lỗi đọc và latency, dùng rubric đánh giá cố định.|speecht5 audio
-AU05|Pipeline âm thanh dài và streaming|Nâng cao|AU02 OP02|Windowing, overlap, timestamp stitching, real-time factor, batching|Whisper, JiWER, FastAPI|Cắt một tệp dài thành đoạn có overlap rồi ghép transcript và timestamp.|Đo WER/CER, drift timestamp, thời gian thực thi và giới hạn kích thước.|whisper jiwer
-AU06|Voice agent thời gian thực|Nâng cao|AU05 AG01|Luồng STT–LLM–TTS, phát hiện lượt nói, xử lý ngắt lời, ngân sách độ trễ, WebRTC, xử lý lỗi nhận dạng|Pipecat, LiveKit Agents|Dựng voice agent trả lời câu hỏi về tài liệu mẫu và đo độ trễ từng tầng.|Báo độ trễ từ lúc người dùng dừng nói tới lúc nghe trả lời theo p50 và p95, tỷ lệ ngắt lời được xử lý đúng.|pipecat livekitagents whisper
-AU07|Phân loại âm thanh và phát hiện sự kiện âm|Trung cấp|AU01 DL04|Audio tagging, mel spectrogram, CNN cho âm thanh, PANNs, SpecAugment, mAP, chia theo nguồn ghi|PyTorch, Torchaudio|Phân loại âm thanh môi trường trên ESC-50 theo đúng 5 fold chia sẵn, so CNN nhỏ với mô hình pretrained.|Báo độ chính xác trung bình qua các fold, ma trận nhầm lẫn và lỗi giữa các lớp âm thanh gần nhau.|esc50 panns audio
-AU08|Âm nhạc và truy hồi thông tin âm nhạc|Nâng cao|AU01|Onset, beat và tempo, chroma, nhận dạng hợp âm, gắn thẻ âm nhạc, biểu diễn ký hiệu MIDI|librosa, FMP Notebooks|Phát hiện beat và tempo trên các đoạn nhạc có giấy phép, so với chú thích chuẩn.|Báo F-measure của beat tracking, lỗi theo thể loại và giới hạn khi nhịp thay đổi.|librosa fmp
+AU01|Tín hiệu số và đặc trưng âm thanh|Trung cấp|PY03 MA01|PCM, sample rate, bit depth, clipping, Nyquist, resampling có lọc, STFT, log-mel, MFCC|Torchaudio, NumPy|Tạo sóng sin 10 kHz ở 48 kHz rồi hạ xuống 16 kHz bằng lấy cách mẫu và resampling có lọc. Vẽ thêm log-mel của một clip lời nói với hai độ dài cửa sổ.|Giải thích đỉnh alias ở 6 kHz, kiểm tra thời lượng sau resample và đọc đánh đổi giữa độ phân giải thời gian và tần số.|audiofeat audio
+AU02|Tự động nhận dạng giọng nói|Trung cấp|AU01 DL02|wav2vec 2.0 và CTC, Whisper encoder–decoder, Conformer encoder, greedy và beam search, WER và CER|Whisper, Hugging Face, JiWER|Chạy một checkpoint đa ngôn ngữ trên ít nhất hai locale FLEURS. Chấm bản gốc và bản chuẩn hóa Unicode, dấu câu, số và tách từ theo quy tắc đã khai báo. Thêm clip im lặng để kiểm tra chữ sinh thừa.|Báo WER/CER theo locale, quy ước đơn vị và số mẫu. Tách lỗi tên riêng, số và chuyển ngôn ngữ khi có nhãn. Tổng hợp macro và micro riêng cho từng metric.|whisperpaper wav2vec conformer jiwer fleurspaper
+AU03|Phân đoạn giọng và diarization|Nâng cao|AU02|VAD, speaker embedding, clustering, hoán vị nhãn người nói, đoạn chồng giọng, RTTM và DER|pyannote.audio, pyannote.metrics|Gắn nhãn ai nói lúc nào trên một đoạn họp có mốc tham chiếu. Ghép transcript theo giao thời gian và đánh dấu vùng có nhiều người nói để nghe lại.|Báo DER và ba thành phần bỏ sót, báo nhầm, nhầm người. Ghi vùng được chấm, dung sai quanh biên và cách xử lý overlap.|pyaudio pyannoteeval amimeetings
+AU04|Text-to-speech và đánh giá âm thanh tổng hợp|Nâng cao|AU01 DL02|Chuẩn hóa văn bản, phoneme, thời lượng, nhịp điệu, mô hình acoustic, vocoder và TTS đầu cuối|SpeechT5, VITS, MMS-TTS|Dùng checkpoint tiếng Việt có quyền sử dụng. So cùng một bộ câu có ngày, số tiền, chữ viết tắt và tên riêng với hai cách chuẩn hóa đầu vào.|Chấm nghe mù theo độ tự nhiên và độ dễ hiểu. Báo số người chấm, lỗi phát âm theo nhóm, thời gian tới audio đầu tiên và real-time factor.|speecht5 vits mmsttsvi ttsmos
+AU05|Pipeline âm thanh dài và streaming|Nâng cao|AU02 OP02|Cắt đoạn và overlap, mốc thời gian toàn cục, RNN-T, trạng thái luồng, transcript tạm và cuối, endpointing, real-time factor|Whisper, sherpa-onnx, JiWER|So cách chép mặc định của Whisper với cửa sổ có overlap trên cùng tệp dài. Sau đó phát lại âm thanh theo thời gian thực để xem một recognizer streaming cập nhật transcript.|Báo lỗi lặp hoặc mất chữ ở biên, sai số mốc so với nhãn và RTF khi xử lý tệp. Với stream, đo thời gian tới kết quả tạm đầu tiên, độ trễ chốt và số lần sửa kết quả tạm.|practicewhisper rnnt sherpaonnx jiwer
+AU06|Voice agent thời gian thực|Nâng cao|AU05 AG01|Pipeline STT–LLM–TTS, speech-to-speech, WebRTC, phát hiện lượt, barge-in, hủy phát và timeout|Pipecat, LiveKit Agents|Dựng agent trả lời trên kho FAQ nhỏ. Chạy cùng kịch bản với hai cách chốt lượt. Thử khoảng dừng giữa câu, tiếng đệm, người dùng ngắt lời và lỗi dịch vụ giả lập.|Báo p50/p95 từ lúc người dùng dừng nói tới audio đầu tiên phát ở client, thời gian dừng phát khi bị ngắt, tỷ lệ ngắt nhầm và tỷ lệ tác vụ thành công.|voicepipeline voiceturns voicetraces moshi
+AU07|Phân loại âm thanh và phát hiện sự kiện âm|Trung cấp|AU01 DL04|Phân loại một nhãn, audio tagging đa nhãn, sound event detection theo thời gian, log-mel, PANNs, SpecAugment|PyTorch, Torchaudio|So CNN nhỏ trên log-mel với đầu phân lớp dùng embedding PANNs bằng 5 fold có sẵn của ESC-50. Quan sát điểm khác nhau giữa nhãn cả clip và nhãn onset/offset.|Báo accuracy và macro-F1 theo fold cho ESC-50. Với tập đa nhãn, dùng mAP. Với tập có mốc sự kiện, chấm event F1 và ghi dung sai.|esc50 panns specaugment
+AU08|Âm nhạc và truy hồi thông tin âm nhạc|Nâng cao|AU01|Onset, beat, tempo, chroma, hợp âm, gắn thẻ và MIDI|librosa, FMP Notebooks|Chạy beat tracking trên vài bài có chú thích nhịp. So mốc dự đoán với nhãn và nghe lại các bài có nhịp biến đổi.|Báo F-measure với dung sai đã ghi, sai số tempo và các ca nhầm nửa hoặc gấp đôi nhịp.|librosa fmp
+AU09|Dữ liệu lời nói và benchmark đa ngôn ngữ|Trung cấp|AU01 ML06|Manifest, quyền sử dụng, split theo người nói hoặc phiên, kiểm soát rò rỉ, thiết bị và miền lời nói|Hugging Face Datasets, Python, JiWER|Giữ split công bố ở từng locale. Thêm một tập hội thoại theo đích sử dụng, có quyền dùng và có nhãn thiết bị, nhiễu, người nói hoặc chuyển ngôn ngữ khi có.|Kiểm tra tệp trùng, giữ bản gốc và bản chuẩn hóa, ghi số clip, tổng giây, độ phủ locale và các nhóm thiếu nhãn hoặc quá ít mẫu.|fleurspaper commonvoiceasr mlcslm musan jiwer
+AU10|Fine-tuning ASR cho miền dữ liệu hẹp|Nâng cao|AU02 AU09|Audio/transcript alignment, collator và padding, augmentation, chọn checkpoint theo dev, phân tích chênh lệch theo miền|Hugging Face Transformers, PyTorch, JiWER|Chạy zero-shot rồi fine-tune cùng checkpoint trên phần train. Chọn checkpoint trên dev. So thêm một lần chạy có augmentation nếu đủ tài nguyên.|Giữ nguyên decoding và normalization. Báo WER/CER trên test trong miền và một bộ ngoài miền, thời gian huấn luyện và lỗi mới sau fine-tuning.|whisperfinetune wav2vec specaugment fleursvi
+AU11|Khử nhiễu và tách nguồn âm|Nâng cao|AU01 DL04|SNR, nhiễu và tiếng vang, speech enhancement, source separation, masking phổ, SI-SDR|Torchaudio, NumPy, DNS Challenge|Trộn lời nói sạch với nhiễu ở 0, 10 và 20 dB. So tín hiệu trộn với một baseline khử nhiễu bằng mặt nạ phổ. Với tách nguồn, dùng hai nguồn sạch đã biết.|Nghe cặp trước/sau, báo SI-SDR hoặc SI-SDRi khi có tín hiệu sạch tham chiếu. Nếu dùng cho chép lời, đo WER/CER của cùng ASR trước và sau xử lý.|dns musan sisdr
+AU12|Embedding và sinh âm thanh theo mô tả|Nâng cao|AU01 DL05|Audio–text embedding, truy hồi và zero-shot, neural audio codec, token rời rạc, điều kiện hóa bằng văn bản hoặc giai điệu|CLAP, EnCodec, AudioCraft|Tạo bộ truy vấn âm thanh có nhãn liên quan và so CLAP với một baseline trên cùng kho. Thử sinh âm thanh môi trường hoặc nhạc từ bộ prompt cố định.|Đo Recall@K cho truy hồi, ghi model và seed cho phần sinh. Chấm nghe độ khớp mô tả và lỗi méo, lặp hoặc đứt đoạn.|clap encodec audiocraft
 `,
   );
   lessons(
@@ -1144,11 +1188,11 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Chép lời và tách người nói",
       "audio",
       "AU03 AU05",
-      "Bản ghi công khai có giấy phép, nhãn speaker và transcript.",
-      "Pipeline xử lý audio dài, transcript có timestamp và báo cáo theo nhóm âm thanh.",
-      "WER/CER, DER, real-time factor và lỗi vùng chồng giọng.",
-      "whisper pyaudio jiwer",
-      "practicewhisper practicelibrispeech",
+      "Dùng tập con của ít nhất hai locale FLEURS có lời chép chuẩn và một đoạn hội thoại có nhãn người nói, mốc thời gian và vùng chồng giọng, chẳng hạn AMI.",
+      "Pipeline xuất transcript JSON có mốc thời gian, phụ đề SRT và nhãn người nói. Lưu kèm manifest, cấu hình ASR và bảng lỗi có mốc để nghe lại.",
+      "WER/CER theo locale và điều kiện ghi, DER kèm cấu hình chấm, sai số mốc và tỉ số thời gian xử lý trên thời lượng audio (RTF). Mở rộng sang cpWER hoặc tcpWER nếu đủ nhãn.",
+      "whisperpaper pyaudio pyannoteeval jiwer meeteval",
+      "practicewhisper fleurspaper amimeetings musan",
     ],
     [
       "P17",
@@ -1373,6 +1417,17 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
       "Đo độ đúng câu trả lời và dẫn chứng, số lần gọi, token và p95 latency. Kiểm thử timeout giả lập, dừng khi hết ngân sách và phục hồi từ checkpoint.",
       "openharness anlongharness ancontext anagenteval inspecteval",
     ],
+    [
+      "P38",
+      "Voice agent tiếng Việt cho kho FAQ",
+      "audio",
+      "AU04 AU06",
+      "Soạn FAQ có đáp án cố định và bộ câu nói thử cho các trường hợp bình thường, thiếu dữ kiện, có nhiễu, dừng giữa câu và ngắt lời. Dùng giọng tự thu hoặc được đồng thuận.",
+      "Demo STT–LLM–TTS kèm script phát lại bộ thử, log mốc thời gian, cấu hình chốt lượt và ví dụ xử lý ngắt lời.",
+      "Tỷ lệ trả lời đúng, tỷ lệ chốt sớm và ngắt nhầm, p50/p95 từ lúc người dùng dừng nói tới lúc audio phát ở client và thời gian dừng phát khi bị ngắt.",
+      "voiceturns voicetraces mmsttsvi",
+      "voicepipeline livekitagents",
+    ],
   ].map(([id, name, track, prereq, data, deliver, evals, refs, examples = ""]) => ({
     id,
     name,
@@ -1421,6 +1476,15 @@ DM06|Văn bản hành chính và pháp lý tiếng Việt|Nâng cao|RA04 LM07|C�
         "Đi từ ảnh tĩnh đến detection, video và hình học 3D. Sau đó đo latency trên thiết bị mục tiêu.",
       goals: ["CV03", "CV04", "CV06", "CV07"],
       project: "P03",
+    },
+    {
+      id: "speech",
+      name: "Speech & Audio AI Engineer",
+      icon: "wave",
+      about:
+        "Học tín hiệu và dữ liệu lời nói, rồi xây hệ thống ASR có mốc thời gian và nhãn người nói. Học tiếp tổng hợp giọng và xử lý lượt nói để làm voice agent tiếng Việt.",
+      goals: ["AU01", "AU09", "AU02", "AU03", "AU05", "AU04", "AU06"],
+      project: "P16",
     },
     {
       id: "robotics",

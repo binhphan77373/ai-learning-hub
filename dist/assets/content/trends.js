@@ -83,12 +83,13 @@ window.AI_TRENDS = [
     summary: "Xử lý ảnh, bố cục và âm thanh cùng văn bản, rồi đánh giá theo loại đầu vào và lỗi thực tế.",
     study: [
       ["Hiểu tài liệu bằng VLM", "So pipeline OCR và trích xuất trường với mô hình nhìn trực tiếp trang tài liệu. Chấm cả giá trị trường và vị trí bằng chứng, đặc biệt với bảng, ảnh mờ và trường bị thiếu."],
-      ["Âm thanh theo luồng", "Tách đánh giá nhận dạng giọng nói, xác định người nói và phát hiện lượt nói. Với tương tác trực tiếp, đo thời gian từ lúc người dùng dừng nói tới lúc hệ thống bắt đầu đáp."],
+      ["Âm thanh theo luồng", "ASR streaming có kết quả tạm và cuối. Diarization gán người nói theo thời gian, còn turn detection quyết định khi nào hệ thống nên đáp. Đo độ trễ từ lúc người dùng dừng nói tới lúc client bắt đầu phát câu trả lời."],
+      ["Voice agent và speech-to-speech", "Pipeline STT–LLM–TTS cho phép đổi và đo từng tầng qua transcript. Mô hình speech-to-speech nhận và sinh audio trực tiếp. Dùng cùng bộ hỏi đáp, khoảng dừng và ngắt lời để chấm đúng tác vụ, chốt sớm, ngắt nhầm và độ trễ."],
     ],
-    practice: "Chọn P29 để kiểm tra trường JSON và bằng chứng trên hóa đơn giả lập, hoặc P16 để đo WER và lỗi tách người nói trên đoạn âm thanh được phép sử dụng.",
-    modules: ["GE03", "CV17", "AU05", "AU06"],
-    projects: ["P29", "P16"],
-    refs: ["mmtemplates", "ocrbench2", "pipecat"],
+    practice: "Chọn P29 để kiểm tra trường JSON trên hóa đơn, P16 để đo WER và DER, hoặc P38 để đo lượt nói và ngắt lời trên voice agent tiếng Việt.",
+    modules: ["GE03", "CV17", "AU03", "AU05", "AU06"],
+    projects: ["P29", "P16", "P38"],
+    refs: ["mmtemplates", "ocrbench2", "voicetraces", "moshi"],
   },
   {
     id: "local",

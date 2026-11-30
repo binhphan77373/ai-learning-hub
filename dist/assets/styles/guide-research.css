@@ -1,0 +1,69 @@
+.guide-research {
+  margin-top: 2rem;
+  scroll-margin-top: 6rem;
+}
+
+.guide-research h2 {
+  font-size: 1.26rem;
+  margin-bottom: 0.75rem;
+}
+
+.research-topic {
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.research-topic summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.8rem 1rem;
+}
+
+.research-body {
+  padding: 0 1rem 0.95rem;
+  line-height: 1.6;
+}
+
+.research-body p + p {
+  margin-top: 0.65rem;
+}
+
+.research-table {
+  overflow-x: auto;
+  margin: 0.9rem 0;
+}
+
+.research-table table {
+  min-width: 32rem;
+  width: 100%;
+}
+
+.research-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.research-table th,
+.research-table td {
+  padding: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.9rem;
+}
+
+.research-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin-top: 0.8rem;
+  font-size: 0.875rem;
+}
+
+.research-sources a {
+  text-decoration: underline;
+}

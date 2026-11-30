@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 const source = new URL("../dist/", import.meta.url);
 const index = new URL("index.html", source);
 const window = {};
-for (const name of ["roadmap", "diagrams", "knowledge", "trends"]) {
+for (const name of ["roadmap", "guides", "diagrams", "knowledge", "trends"]) {
   const file = new URL(`assets/content/${name}.js`, source);
   runInNewContext(readFileSync(file, "utf8"), { window }, { filename: file.pathname });
 }
@@ -20,6 +20,7 @@ const routes = new Set([
   ...modules.flatMap(({ id }) => [`so-do/tien-quyet/${id}`, `so-do/tien-quyet/${id}/chuoi`]),
   ...window.AI_MAPS.flows.map(({ id }) => `so-do/quy-trinh/${id}`),
   ...projects.map(({ id }) => `du-an/${id}`),
+  ...Object.keys(window.AI_GUIDES.research).map((id) => `chuyen-nganh/${id}/nghien-cuu`),
   ...tracks.flatMap(({ id }) => {
     const page = `chuyen-nganh/${id}`;
     const topics = window.AI_KNOWLEDGE[id] ?? [];

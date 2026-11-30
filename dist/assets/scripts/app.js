@@ -2,7 +2,7 @@
 
 (() => {
   const { tracks, modules, resources, projects, paths } = window.ROADMAP;
-  const { groups, guides } = window.AI_GUIDES;
+  const { groups, guides, research } = window.AI_GUIDES;
   const mapData = window.AI_MAPS;
   const projectPlans = window.AI_PROJECT_PLANS;
   const trends = window.AI_TRENDS ?? [];
@@ -564,6 +564,7 @@
               )
               .join("")}
             </ol>
+            ${research[id] ? renderGuideResearch(id) : ""}
             ${knowledgeSection(id)}
           </section>
           <aside class="guide-aside">
@@ -579,12 +580,40 @@
                   `<li><a href="chuyen-nganh/${related}/">${esc(trackById.get(related).name)}</a></li>`,
               )
               .join("")}</ul></section>
+            ${research[id] ? `<a class="button secondary" href="chuyen-nganh/${id}/nghien-cuu/">Nghiên cứu chuyên sâu</a>` : ""}
             <a class="button secondary" href="chuyen-nganh/${id}/kien-thuc/">${icon("list")} Bản đồ kiến thức</a>
             <a class="button secondary" href="so-do/tien-quyet/${guide.steps[0].modules[0]}/">${icon("network")} Sơ đồ tiên quyết</a>
             <button class="button secondary" type="button" data-guide-table="${id}">${icon("all")} Tra bảng học phần</button>
           </aside>
         </div>
       </article>`;
+  }
+
+  function renderGuideResearch(id) {
+    return `<section class="guide-research" id="${id}-nghien-cuu" tabindex="-1" aria-labelledby="${id}-research-title">
+      <h2 id="${id}-research-title">Nghiên cứu chuyên sâu</h2>
+      ${research[id]
+        .map(({ title, paragraphs, table, refs }, index) => `
+        <details class="research-topic"${index === 0 ? " open" : ""}>
+          <summary>${esc(title)}</summary>
+          <div class="research-body">
+            ${paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+            ${table ? `<div class="research-table" role="region" aria-label="${esc(table.caption)}" tabindex="0">
+              <table>
+                <caption>${esc(table.caption)}</caption>
+                <thead><tr>${table.headings.map((heading) => `<th scope="col">${esc(heading)}</th>`).join("")}</tr></thead>
+                <tbody>${table.rows.map(([label, ...cells]) => `
+                  <tr><th scope="row">${esc(label)}</th>${cells.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>
+                `).join("")}</tbody>
+              </table>
+            </div>` : ""}
+            <ul class="research-sources" aria-label="Tài liệu gốc">
+              ${refs.map((ref) => `<li>${sourceAnchor(sourceById.get(ref))}</li>`).join("")}
+            </ul>
+          </div>
+        </details>`)
+        .join("")}
+    </section>`;
   }
 
   // Bản đồ kiến thức: chủ đề → các mục cần nắm, kèm học phần liên quan.
@@ -1461,6 +1490,7 @@
     if (!target) return;
     document.querySelectorAll(".is-target").forEach((element) => element.classList.remove("is-target"));
     target.classList.add("is-target");
+    if (target.matches(".guide-research")) target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "start", behavior: "instant" });
   }
 

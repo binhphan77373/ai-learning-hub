@@ -122,12 +122,18 @@ Serving theo workload|SY04|Đo TTFT, output tokens/s và goodput ở workload ng
 Kernel GPU và giải mã nhanh|SY06 SY07|Kiểm tra kết quả số học trước khi đo tốc độ kernel. Với giải mã, bật từng tối ưu một và đo trên cùng workload.|triton@Làm tutorial vector add, softmax và matmul;gpumode@Chọn bài giảng về CUDA và profiling;specdec@Đọc thuật toán và bảo đảm giữ phân phối đầu ra
 TinyML|SY08|Bắt đầu từ ngân sách RAM và flash của thiết bị rồi chọn kiến trúc và mức lượng tử hóa.|litertmicro@Đọc phần tổng quan và ví dụ keyword spotting;edgeimpulse@Làm luồng thu dữ liệu, huấn luyện và triển khai
 TensorRT và Jetson|SY09|So kết quả TensorRT với PyTorch hoặc ONNX Runtime trước khi đo tốc độ. Dùng dữ liệu calibration đại diện khi chuyển sang INT8.|tensorrt@Đọc phần xây engine, precision và trtexec;jetson@Làm hướng dẫn cài đặt và chạy mô hình đầu tiên
-@audio|Speech & Audio AI, từ waveform đến transcript|Cần Python, mảng số và PyTorch cơ bản. Bắt đầu với clip được cấp phép hoặc giọng tự thu. Giữ bản transcript chuẩn để đo sai số.|Demo chép lời, phân đoạn người nói hoặc tổng hợp giọng mẫu trên dữ liệu có quyền sử dụng, kèm kết quả theo nhóm điều kiện.|Ghi cách chuẩn hóa chữ trước khi tính WER/CER. Kiểm tra clip nhiễu, giọng chồng lấn, timestamp và tốc độ xử lý.|dl gen llm|P16
-Sampling và đặc trưng|AU01|Thử resampling rồi vẽ waveform, spectrogram và mel bands. Quan sát ảnh hưởng cửa sổ và sample rate.|audiofeat@Chạy phần spectrogram, mel và resampling;audio@Đọc các bài về dữ liệu âm thanh và preprocessing.
-ASR và diarization|AU02 AU03|So sánh transcript với ground truth và xem loại từ bị thay hoặc bỏ. Tách sai số nhận dạng và sai số gắn speaker.|whisper@Chọn model nhỏ và kiểm tra giấy phép dữ liệu;jiwer@Xem cách thống nhất normalization và tính WER/CER;pyaudio@Đọc diarization và quy trình xử lý overlap.
-TTS và xử lý tệp dài|AU04 AU05|Đánh giá độ dễ hiểu trên câu có số và từ viết tắt, rồi ghép transcript theo timestamp và kiểm tra sai lệch qua thời gian.|speecht5@Đọc text normalization, mel và vocoder;wav2vec@Xem pretraining tín hiệu và mục tiêu fine-tuning ASR.
-Phân loại âm thanh và âm nhạc|AU07 AU08|Dùng đúng các fold chia sẵn của bộ dữ liệu. Với âm nhạc, đo theo chú thích chuẩn và tách lỗi theo thể loại.|esc50@Đọc cách chia 5 fold;panns@Đọc cách dùng mô hình pretrained;fmp@Làm notebook về beat tracking và chroma
-Voice agent|AU06|Đo độ trễ từng tầng STT, LLM và TTS, rồi tối ưu tầng chậm nhất trước.|pipecat@Chạy ví dụ voice agent cơ bản;livekitagents@Đọc phần phát hiện lượt nói
+@audio|Speech & Audio AI, từ tín hiệu đến voice agent|Cần Python, NumPy và PyTorch cơ bản. Bắt đầu với tín hiệu số, dữ liệu lời nói và một baseline chép lời trên nhiều ngôn ngữ. Sau đó chọn nhánh hội thoại, xử lý âm thanh môi trường hoặc âm nhạc.|Hoàn thành P16 để xuất lời chép có mốc thời gian và nhãn người nói. Với hướng hội thoại, P38 bổ sung lượt nói trực tiếp và xử lý ngắt lời.|Khóa tập kiểm tra và quy tắc chuẩn hóa trước khi so mô hình. Ghi riêng lỗi lời chép, lỗi người nói, sai số mốc và độ trễ theo điều kiện sử dụng.|dl gen llm agents|P16
+Tín hiệu và đặc trưng|AU01|Kiểm tra duration, số kênh, đỉnh biên độ và sample rate mà model yêu cầu. Vẽ waveform, STFT và log-mel của cùng clip. Đổi độ dài cửa sổ nhưng giữ nguyên audio để xem phụ âm ngắn và thành phần tần số thay đổi thế nào.|audiofeat@Chạy phần spectrogram, mel và resampling;audio@Đọc biểu diễn âm thanh và cách nạp dữ liệu.
+Dữ liệu lời nói đa ngôn ngữ|AU09|Giữ split công bố ở từng locale. Với tập hội thoại tự thu, chia theo người nói hoặc phiên trước khi trộn nhiễu. Ghi nguồn, quyền sử dụng, locale, clip ID, thiết bị và transcript gốc trong manifest.|fleurspaper@Đối chiếu các ngôn ngữ và split cho lời đọc;commonvoiceasr@So lời đọc với lời đáp ứng biến;mlcslm@Xem giao thức chấm hội thoại có nhãn người nói.
+ASR và chấm lời chép|AU02|So cách CTC gộp nhãn lặp và blank với cách Whisper sinh token có điều kiện. Khóa cách giải mã, chuẩn hóa và đơn vị tách chữ theo locale. Báo WER/CER từng ngôn ngữ, rồi tổng hợp macro và micro theo cùng loại metric.|whisperpaper@Đọc token ngôn ngữ, tác vụ và timestamp;unicodegrapheme@Chọn quy ước ký tự nhất quán qua các hệ chữ;jiwer@Xem cách cộng lỗi thay, bỏ và chèn, rồi kiểm tra đầu ra trên im lặng.
+Nhận diện lượt của từng người nói|AU03|Dùng VAD để tìm vùng có giọng, rồi thử diarization để gán nhãn người nói ẩn danh. Chấm DER trên đoạn có nhãn tham chiếu, kể cả đoạn hai người nói đồng thời. Nghe lại nơi transcript và nhãn người nói lệch nhau.|pyaudio@Xem pipeline diarization và cách lấy mốc người nói;pyannoteeval@Cố định vùng chấm, collar và chế độ overlap trước khi so kết quả.
+ASR cho tệp dài và luồng trực tiếp|AU05|Đưa timestamp cục bộ về trục thời gian toàn tệp và hợp nhất đầu ra tại vùng overlap. Phát lại audio ở tốc độ thật để đo transcript tạm, số lần sửa và thời điểm chốt. Với xử lý tệp, kiểm tra số liệu RTF riêng.|practicewhisper@Đọc cách Whisper xử lý audio dài và timestamp;sherpaonnx@Thử ví dụ recognizer streaming có trạng thái;rnnt@Đọc mục tiêu RNN-T khi học kiến trúc streaming.
+Tổng hợp giọng nói tiếng Việt|AU04|Tạo cùng bộ câu thử có số tiền, ngày tháng, từ viết tắt và tên riêng. Chạy một giọng được phép dùng và so trước/sau chuẩn hóa văn bản. Nếu dùng giọng mẫu của một người, ghi phạm vi đồng thuận cho giọng đó.|mmsttsvi@Dùng checkpoint tiếng Việt theo giấy phép trong model card;speecht5@Đọc đường đi từ text đến mel và vocoder;ttsmos@Ghi tiêu chí, số người chấm và điều kiện nghe thử.
+Voice agent và xử lý ngắt lời|AU06|Dựng luồng STT–LLM–TTS với FAQ cố định. Gắn mốc từ lúc người dùng dừng nói tới lúc client phát audio, rồi thử ngắt cả tác vụ đang sinh lẫn audio đã ở trong hàng đợi. Phân biệt tiếng đệm và ngắt lời có chủ đích.|voicepipeline@Theo dõi frame audio và sự kiện điều khiển;voiceturns@So cách chốt lượt bằng im lặng và bộ phát hiện lượt nói;voicetraces@Đối chiếu độ trễ theo tầng và độ trễ đầu cuối.
+Fine-tuning ASR theo miền|AU10|Khi baseline có lỗi lặp lại trong một miền, giữ nguyên checkpoint ban đầu làm đối chứng. Chọn bản fine-tune theo dev rồi chạy trên cùng test trong miền và ngoài miền. So thêm một lần chỉ đổi augmentation khi có đủ tài nguyên.|whisperfinetune@Đọc cách chuẩn bị collator và train;specaugment@Tách tác động của che thời gian và tần số khỏi thay đổi dữ liệu.
+Khử nhiễu và tách nguồn|AU11|Trộn lời sạch với nhiễu ở các SNR đã chốt. Nghe ví dụ bị mất phụ âm sau khử nhiễu và chạy lại cùng ASR để xem WER/CER thay đổi. Nếu có nguồn sạch đối chiếu, tính thêm SI-SDRi.|dns@Xem cách chuẩn bị bài thử khử nhiễu;sisdr@Đọc cách chấm tín hiệu tách nguồn theo tín hiệu sạch.
+Âm thanh môi trường và âm nhạc|AU07 AU08|Giữ nguyên 5 fold của ESC-50 cho phân loại âm thanh. Với phát hiện sự kiện, chọn bộ có nhãn thời gian. Với nhạc, đối chiếu mốc beat, tempo và chroma trên bài có chú thích chuẩn.|esc50@Đọc cách chia fold để giữ tệp cùng nguồn trong một tập;panns@Thử embedding pretrained;fmp@Làm notebook beat tracking và chroma.
+Truy hồi và sinh âm thanh|AU12|Dùng CLAP để tìm clip theo mô tả và chấm trên các cặp truy vấn–clip có nhãn. Dùng một bộ prompt cố định để nghe đối chiếu audio sinh theo độ khớp nội dung, tiếng méo và đoạn lặp.|clap@Thử embedding chung cho âm thanh và văn bản;encodec@Đọc cách lượng tử hóa audio thành token;audiocraft@Chọn AudioGen hoặc MusicGen theo đầu ra và kiểm tra giấy phép trọng số.
 @graph|Graph ML và Knowledge Graph, từ cạnh đến bằng chứng|Cần dữ liệu dạng bảng, thuật toán đồ thị và PyTorch nếu học GNN. Chọn nhánh dự đoán trên đồ thị hoặc truy vấn tri thức theo bài toán.|Một thử nghiệm node/link prediction hoặc hệ truy vấn tri thức có quan hệ và bộ câu hỏi gán nhãn.|Kiểm tra cạnh, thời điểm và ngữ cảnh được phép nhìn thấy khi train. Với GraphRAG, giữ baseline dense, báo hiệu quả trên truy vấn nhiều bước và chi phí index.|classic rag applied|P17
 Biểu diễn và message passing|GR01 GR02|Tạo đồ thị nhỏ, trích degree/centrality và chạy baseline. So sánh MLP với GCN hoặc GraphSAGE.|cs224w@Đọc graph features, embedding và GNN theo thứ tự;sage@Đọc neighbor sampling và inductive learning.
 Link prediction và chia tập|GR03|Chọn metric ranking và tập cạnh âm. So sánh random split với temporal split để phát hiện cấu trúc lộ từ tương lai.|ogb@Dùng splitter/evaluator chuẩn của benchmark node hoặc link prediction;pyg@Xem cách dùng data loader và tái lập cấu hình.
@@ -189,5 +195,108 @@ Văn bản pháp lý tiếng Việt|DM06|Lập chỉ mục theo điều, khoản
       });
     }
   }
-  return { groups, guides };
+  const research = {
+    audio: [
+      {
+        title: "Chọn benchmark đa ngôn ngữ theo loại lời nói",
+        paragraphs: [
+          "Dùng một giao thức chung cho mọi ngôn ngữ và ghi mã locale, hệ chữ, miền lời nói, số clip, số giờ và độ phủ người nói ở từng tập. Giữ split công bố để tái lập điểm. Với dữ liệu tự thu, chia theo người nói, phiên hoặc cuộc họp trước khi tạo cửa sổ, trộn nhiễu hay tăng cường dữ liệu.",
+          "Xây hai lớp test. Lớp đối chiếu dùng cùng bộ câu hoặc cùng nhóm ý nghĩa ở nhiều ngôn ngữ. Lớp theo ứng dụng có hội thoại tự nhiên, thiết bị và mức nhiễu thực tế, kèm chuyển ngôn ngữ nếu cần. Với locale chưa có bộ công khai, thu tập nhỏ theo cùng đặc tả và báo riêng số mẫu. Trong so sánh trực tiếp, công bố tập locale chung và độ phủ riêng của từng hệ thống. Khi dữ liệu huấn luyện của checkpoint thiếu thông tin, ghi tình trạng trùng lặp là chưa xác định.",
+        ],
+        table: {
+          caption: "Các bộ đối chiếu đa ngôn ngữ",
+          headings: ["Bộ dữ liệu", "Dùng để đo", "Phạm vi cần ghi"],
+          rows: [
+            ["FLEURS", "Chép lời đọc song song ở 102 ngôn ngữ", "Giữ cấu hình locale và split của từng tập. Bổ sung hội thoại tự nhiên khi đó là đích triển khai."],
+            ["Common Voice", "Lời đọc cộng đồng và lời đáp tự phát theo câu hỏi mở", "Ghi nhánh Scripted hoặc Spontaneous, bản phát hành, split và độ phủ locale."],
+            ["VoxPopuli", "Phát biểu tại Nghị viện châu Âu", "Paper báo 16 ngôn ngữ có transcript. Tách điểm khỏi lời đọc và hội thoại tự nhiên."],
+            ["ML-SUPERB", "ASR và nhận diện ngôn ngữ để so biểu diễn speech", "Recipe có encoder đóng băng và head huấn luyện. Dùng như phép thử riêng với ASR zero-shot đầu cuối."],
+            ["MLC-SLM 2026", "Hội thoại hai người có đổi lượt và chồng lời", "Ghi locale, giọng vùng và điều kiện ghi trước khi suy rộng kết quả."],
+          ],
+        },
+        refs: ["fleurspaper", "commonvoiceasr", "voxpopuli", "superbmultilingual", "mlcslm"],
+      },
+      {
+        title: "Chấm ASR qua các hệ chữ",
+        paragraphs: [
+          "Lưu tham chiếu và dự đoán nguyên văn. Công bố một điểm theo bản gốc và một điểm theo quy tắc cố định cho Unicode, khoảng trắng, dấu câu, chữ hoa, dấu phụ và số. Áp dụng cùng phép biến đổi cho cả hai phía. Dùng WER khi cách tách từ có nghĩa và có thể tái lập. Với tiếng Thái, Nhật hoặc Hoa, ghi tên và phiên bản bộ tách từ nếu báo WER. Dùng CER theo cùng một quy ước về đơn vị ký tự, chẳng hạn cụm ký tự mở rộng Unicode sau NFC, và ghi cách xử lý khoảng trắng.",
+          "WER và CER dùng tổng số thay, bỏ và chèn chia cho tổng đơn vị tham chiếu. Mẫu minh họa có 100 token ở ngôn ngữ A với 10 lỗi và 20 token ở B với 10 lỗi. Micro-WER là 20/120 ≈ 16,7%, còn macro-WER là (10% + 50%)/2 = 30%. Luôn báo điểm từng ngôn ngữ và mẫu số. Gộp điểm trong cùng loại metric và quy ước đơn vị, giữ WER và CER ở các cột riêng. Báo số token sinh thừa trên clip im lặng như một chỉ số riêng.",
+          "Để đo khả năng sử dụng, gắn nhãn tên riêng, số, ngày, đơn vị và đoạn chuyển ngôn ngữ khi có. Chấm tỷ lệ giá trị đúng theo từng loại sau chuyển dạng phù hợp locale. So sánh mô hình trên cùng clip và lấy mẫu bootstrap theo cụm người nói hoặc phiên nếu có đủ cụm độc lập. Báo chênh lệch tuyệt đối và khoảng tin cậy thay vì chỉ đưa hai điểm tổng.",
+        ],
+        refs: ["unicodegrapheme", "jiwer", "werbootstrap"],
+      },
+      {
+        title: "Kiến trúc ASR và thiết kế đối chứng",
+        paragraphs: [
+          "Tách encoder tạo biểu diễn khỏi mục tiêu huấn luyện và cách giải mã. Conformer kết hợp tích chập với attention, còn khả năng chạy theo luồng phụ thuộc vào causal mask, cửa sổ nhìn trước và cách giữ trạng thái. Khi so giải mã, khóa checkpoint, phiên bản runtime, precision, device, tập test và chính sách nhận diện ngôn ngữ. Khi so kiến trúc, ghi ngôn ngữ đã hỗ trợ và điều kiện huấn luyện nếu tài liệu công bố.",
+          "Thử hai chế độ ngôn ngữ trên cùng tập: cung cấp locale đã biết và nhận diện tự động khi hệ thống hỗ trợ. Với chế độ tự động, chấm nhận diện locale và chép lời riêng. Khi đổi beam, hotword, VAD hoặc lượng tử hóa, thay từng yếu tố và lưu cả lỗi mới xuất hiện, ví dụ bỏ từ hiếm hoặc chèn tên trong danh sách hotword.",
+        ],
+        table: {
+          caption: "Những yếu tố cần so khi chọn kiến trúc",
+          headings: ["Họ mô hình", "Cơ chế đầu ra", "Đối chứng phù hợp"],
+          rows: [
+            ["CTC", "Căn chỉnh theo thời gian với ký hiệu blank. Chuỗi a, a, blank, a được giải mã thành aa.", "So greedy với beam trên cùng checkpoint. Giữ cùng từ điển và luật chuẩn hóa."],
+            ["RNN-T", "Kết hợp biểu diễn frame với lịch sử token thông qua prediction network và joint network.", "Với encoder streamable, đo độ trễ phát token, kết quả cuối và bộ nhớ mỗi stream ở cùng tải."],
+            ["Encoder–decoder như Whisper", "Sinh token theo lịch sử văn bản và biểu diễn âm thanh.", "So chép tệp và cách phát lại theo cửa sổ. Đếm lặp, bỏ chữ ở biên và chữ sinh trong khoảng im lặng."],
+          ],
+        },
+        refs: ["ctcpaper", "rnnt", "conformer", "whisperpaper"],
+      },
+      {
+        title: "Tệp dài, chồng giọng và lời chép theo người",
+        paragraphs: [
+          "Dùng nhãn khoảng thời gian và người nói để chấm diarization. Ghi vùng được chấm, dung sai quanh biên và chế độ tính chồng giọng. DER dùng thời lượng người nói bị bỏ sót, báo nhầm và gán nhầm, chia cho tổng thời lượng lời nói tham chiếu theo người. Khi hai người nói cùng lúc, thời lượng tham chiếu của cả hai được tính nếu giao thức có chấm overlap.",
+          "Dùng cpWER khi cần chấm lời gắn theo người có nhãn ẩn danh. Ghép lời theo thứ tự của từng người, rồi tìm hoán vị người nói cho tổng lỗi nhỏ nhất. Khi ứng dụng cần cả mốc thời gian, tcpWER bổ sung ràng buộc thời gian cho ghép từ. Ghi nguồn mốc, dung sai và phương pháp suy mốc từng từ nếu chỉ có nhãn cấp đoạn. Giữ các thông số này riêng với DER.",
+          "Tách ba phép thử trên cùng cuộc họp để khoanh lỗi. Chấm ASR trên đoạn tham chiếu. Chấm diarization trên toàn vùng có nhãn. Sau cùng chấm đầu ra pipeline đã ghép người nói. Với phụ đề, báo sai số mốc đầu và cuối của các đoạn đã ghép được cùng tỷ lệ đoạn không ghép được, rồi kiểm tra đoạn chồng giọng và các biên cửa sổ.",
+        ],
+        refs: ["amimeetings", "pyannoteeval", "meeteval", "practicewhisper"],
+      },
+      {
+        title: "Streaming ASR và hội thoại thời gian thực",
+        paragraphs: [
+          "Phát lại audio theo thời gian thực và giữ chung mẫu test, mức tải, thiết bị, băng thông và cấu hình codec. So ASR streaming giữ trạng thái với cách chạy lại cửa sổ rồi xác nhận phần tiền tố ổn định. Đo thời gian tới kết quả tạm đầu tiên, số lần sửa trên mỗi lượt, độ trễ từ cuối lời nói tới bản cuối, tỷ lệ chốt sớm và WER/CER của bản cuối.",
+          "Với voice agent, đo đầu cuối trên cùng đồng hồ phía client, từ cuối lời nói tham chiếu tới khung audio đầu tiên thực sự được phát. Đo riêng chờ chốt lượt, STT, LLM hoặc model hợp nhất, TTS và phát ở client khi có trace. Báo p50, p95, số lượt hợp lệ, timeout và lượt không có audio. Với các khâu chạy chồng nhau, dùng mốc đầu cuối đo trực tiếp.",
+          "Dùng kịch bản có ngắt lời có chủ đích, tiếng đệm, lời hướng sang người khác và tiếng nói nền. Chấm tỷ lệ dừng đúng trên số lượt thật sự ngắt lời và tỷ lệ dừng nhầm trên số lượt cần tiếp tục. Đo thời gian từ lúc chen lời tới lúc client ngừng phát trên lượt dừng đúng, kèm tỷ lệ dừng trong hạn trên tất cả lượt cần dừng. Giữ cùng mục đích hội thoại khi bản địa hóa kịch bản, báo riêng theo locale và điều kiện mạng.",
+        ],
+        refs: ["whisperstream", "voicetraces", "duplexbench", "voicebench", "moshi"],
+      },
+      {
+        title: "TTS đa ngôn ngữ và quy trình nghe thử",
+        paragraphs: [
+          "Dùng cùng nhóm câu thử cho mọi locale như tên riêng, ngày, số tiền, chữ viết tắt, chuyển ngôn ngữ và câu có yêu cầu ngữ điệu. Viết cách đọc chấp nhận được theo từng locale rồi giữ nguyên giữa các mô hình. So mô hình acoustic cộng vocoder, VITS hoặc flow matching trên các ngôn ngữ mà checkpoint công bố hỗ trợ. Ghi giấy phép trọng số và nguồn giọng mẫu.",
+          "Nghe mù, xáo thứ tự phát và dùng người nghe thành thạo ngôn ngữ đang chấm. Chấm tự nhiên bằng MOS theo thang công bố, chấm dễ hiểu bằng bản chép của người nghe hoặc giá trị họ nghe được, và chấm độ giống giọng riêng nếu tác vụ yêu cầu. Ghi số clip, số người chấm, số lượt chấm mỗi cấu hình và khoảng tin cậy. Báo điểm từng nhóm nghe khi hội đồng giữa các locale chưa được hiệu chuẩn.",
+          "Đo riêng thời gian từ khi gửi yêu cầu tới audio đầu tiên và RTF tính bằng thời gian sinh chia cho thời lượng đầu ra. Ghi rõ mốc là byte đầu hay audio thực sự phát. Chạy cùng audio format, cấu hình máy và chế độ warm-up khi đo hai mô hình.",
+        ],
+        refs: ["vits", "f5tts", "mmsttsvi", "mintbench", "ttsmos", "p808"],
+      },
+      {
+        title: "Đánh giá âm thanh ngoài lời nói",
+        paragraphs: [
+          "Giữ ví dụ cùng nguồn ghi trong một split. Khi nhãn môi trường viết bằng nhiều ngôn ngữ, dùng cùng ID khái niệm cho các bản dịch và báo truy hồi theo ngôn ngữ câu truy vấn. Báo riêng tập sự kiện hiếm, tiếng nền và nguồn ghi chưa thấy khi có đủ mẫu.",
+          "Với khử nhiễu và tách nguồn, dùng tín hiệu sạch đối chiếu để tính SI-SDRi và áp dụng cùng phép căn chỉnh, hoán vị nguồn nếu cần. Với lời nói đã khử nhiễu, đo lại cả độ dễ nghe lẫn WER/CER để phát hiện mất phụ âm hoặc sai số dù nhiễu nền đã giảm.",
+        ],
+        table: {
+          caption: "Chọn phép đo theo dạng nhãn và đầu ra",
+          headings: ["Tác vụ", "Chỉ số", "Điều kiện so sánh"],
+          rows: [
+            ["Phân loại hoặc tagging", "Macro-F1 hoặc mAP", "Cố định tập lớp và chia theo nguồn. Ghi ngưỡng khi báo F1."],
+            ["Sự kiện theo thời gian", "Event F1 hoặc PSDS", "Dùng nhãn onset/offset. Ghi dung sai hoặc kịch bản chấm PSDS."],
+            ["Truy hồi và sinh audio", "Recall@K, FAD và nghe đối chiếu", "Cố định ứng viên cho retrieval. Giữ cùng embedding, tập tham chiếu và số mẫu khi tính FAD. Chấm độ bám mô tả riêng."],
+            ["Beat tracking", "Beat F1 và lỗi tempo", "Công bố cửa sổ dung sai. Tách ca dự đoán nhịp bằng nửa hoặc gấp đôi nhịp chuẩn."],
+          ],
+        },
+        refs: ["dcaseaudio", "clap", "fadaudio", "mirbeat", "sisdr"],
+      },
+      {
+        title: "Bài thực nghiệm tái lập với một ma trận chung",
+        paragraphs: [
+          "Chốt ít nhất ba locale có điều kiện tách từ khác nhau, chẳng hạn en_us, vi_vn và ja_jp trong FLEURS. Ghim phiên bản corpus và checkpoint đa ngôn ngữ, dùng dev để chọn cấu hình rồi khóa test. Lấy một nhóm clip sạch và tạo bản nhiễu ghép cặp bằng cùng nguồn nhiễu và SNR. Lưu script, seed và manifest để tạo lại từng tệp.",
+          "Chạy baseline ở cấu hình mặc định và một thay đổi có giả thuyết rõ, chẳng hạn VAD giúp giảm chữ chèn trên im lặng nhưng có thể cắt lời ở đầu câu. Với mỗi điều kiện, lưu dự đoán thô, mốc, lỗi thay/bỏ/chèn, số token tham chiếu, thời gian chạy và số thất bại. Báo CER theo cùng đơn vị ký tự cho cả ba locale, WER theo quy tắc tách từ đã khai báo và kết quả cặp sạch/nhiễu.",
+          "Bảng kết quả có một dòng cho mỗi locale và điều kiện. Kèm macro/micro trong cùng thước đo, khoảng tin cậy theo cụm khi có đủ mẫu, RTF theo cấu hình chạy và ít nhất vài ca thay đổi làm kết quả xấu đi. Ghi phần chưa đo được, chẳng hạn hội thoại tự nhiên hoặc một hệ chữ chưa có dữ liệu.",
+        ],
+        refs: ["fleurspaper", "musan", "jiwer", "werbootstrap"],
+      },
+    ],
+  };
+  return { groups, guides, research };
 })();

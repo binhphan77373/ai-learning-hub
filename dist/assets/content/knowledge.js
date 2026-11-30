@@ -175,13 +175,18 @@ Serving LLM|SY04 SY07|KV cache; PagedAttention; Continuous batching; Speculative
 Edge và nhúng|SY05 SY08 SY09|TensorRT; ExecuTorch; LiteRT; Jetson; TinyML trên vi điều khiển
 Benchmark|SY04|MLPerf; Độ trễ p95 và p99; Throughput; Năng lượng
 @audio
-Tín hiệu số|AU01|Lấy mẫu và aliasing; Biến đổi Fourier; STFT; Mel spectrogram; MFCC
-Nhận dạng giọng nói|AU02|CTC; Mô hình seq2seq; Whisper; WER và CER; Chuẩn hóa văn bản
-Người nói|AU03|Phát hiện giọng nói (VAD); Speaker embedding; Diarization; Xác minh người nói
-Tổng hợp giọng nói|AU04|Chuẩn hóa văn bản và phoneme; Acoustic model; Vocoder; Voice cloning và đồng thuận
-Âm thanh tổng quát|AU07|Gắn thẻ âm thanh; Phát hiện sự kiện âm; PANNs; Tăng cường dữ liệu SpecAugment
-Âm nhạc|AU08|Beat tracking và tempo; Chroma và hợp âm; Sinh nhạc
-Ứng dụng thời gian thực|AU05 AU06|ASR streaming; Voice agent; Ngân sách độ trễ
+Tín hiệu số|AU01|PCM, bit depth, số kênh và biên độ; Nyquist, aliasing và lọc trước khi hạ sample rate; STFT, window và hop size; Log-mel, MFCC và thông số tiền xử lý theo checkpoint; Clipping, khoảng im lặng và kiểm tra thời lượng
+Nhận dạng giọng nói|AU02 AU10|CTC với blank và gộp nhãn lặp; Whisper encoder–decoder và token điều khiển ngôn ngữ; Conformer kết hợp convolution và attention trong encoder; Giải mã greedy và beam search; wav2vec 2.0 cho biểu diễn tự giám sát; Fine-tuning theo miền và đánh giá ngoài miền
+Người nói|AU03|Voice Activity Detection tìm vùng có lời nói; Diarization gán nhãn ai nói lúc nào; Speaker embedding, clustering và nhãn người nói ẩn danh; Xác minh người nói so giọng với danh tính đã khai báo; Nhãn RTTM, chồng giọng và ghép lời theo thời gian; DER gồm bỏ sót, báo nhầm và nhầm người
+Tổng hợp giọng nói|AU04|Chuẩn hóa số, đơn vị, ngày và chữ viết tắt; Grapheme, phoneme, thời lượng và ngữ điệu; Acoustic model sinh mel và vocoder sinh waveform; TTS đầu cuối như VITS; Độ dễ hiểu, độ tự nhiên và MOS có quy trình nghe; Đồng thuận khi tái tạo giọng và điều khoản checkpoint
+Âm thanh tổng quát|AU07|Phân loại một nhãn cho cả clip; Audio tagging đa nhãn và mAP; Sound event detection với onset, offset và event F1; Log-mel, CNN và embedding PANNs; Chia theo nguồn ghi và SpecAugment trên tập train
+Âm nhạc|AU08 AU12|Onset, beat tracking và tempo; Chroma, hợp âm và gắn thẻ nhạc; Sai số nửa hoặc gấp đôi tempo; MIDI và biểu diễn tín hiệu audio; Sinh nhạc theo văn bản hoặc giai điệu
+Ứng dụng thời gian thực|AU05 AU06|ASR streaming có trạng thái và kết quả tạm hoặc cuối; RNN-T và xử lý endpointing; VAD phát hiện giọng, turn detector quyết định đã hết lượt; Pipeline STT–LLM–TTS và mô hình speech-to-speech; WebRTC, hàng đợi phát, tiếng đệm và barge-in; Độ trễ từ lúc người dùng dừng nói tới lúc client phát tiếng
+Dữ liệu lời nói|AU09 AU10|Manifest với nguồn, giấy phép, locale, clip ID và phiên ghi; Tách train, dev và test theo người nói hoặc phiên khi tự chia; FLEURS cho lời đọc song song và tập bổ sung cho hội thoại; Theo dõi thiết bị, nhiễu, vùng giọng và chuyển mã ngôn ngữ khi có nhãn; Chỉ chọn ngưỡng và checkpoint trên dev
+Đánh giá chép lời đa ngôn ngữ|AU02 AU09|WER = (số thay + số bỏ + số chèn) / số token tham chiếu; CER theo quy ước ký tự đã ghi; Unicode NFC, dấu phụ, số và dấu câu; Tách từ theo locale hoặc ghi rõ đơn vị token cách trắng; Điểm theo ngôn ngữ, macro theo ngôn ngữ và micro theo số đơn vị tham chiếu; Đếm riêng chữ sinh thừa trên clip im lặng
+Tệp dài, căn chỉnh và phụ đề|AU03 AU05|Cửa sổ chồng lấn và khử lặp ở biên; Đổi timestamp cục bộ sang trục toàn tệp; Đối chiếu mốc với nhãn trên phần được chú thích; Xuất JSON theo đoạn và SRT cho phụ đề; RTF = thời gian xử lý / thời lượng audio
+Khử nhiễu và tách nguồn|AU11|SNR, tiếng vang và điều kiện micro; Mặt nạ phổ để giảm nhiễu; Speech enhancement và source separation; SI-SDR và SI-SDRi khi có nguồn sạch; Nghe đối chiếu và đo tác động tới ASR
+Embedding, codec và sinh âm thanh|AU12|CLAP và truy hồi audio bằng văn bản; Phân loại zero-shot theo mô tả; Neural audio codec và biểu diễn rời rạc; AudioGen và MusicGen; Recall@K cho truy hồi và chấm nghe độ bám prompt cho sinh âm thanh
 @graph
 Lý thuyết đồ thị|GR01 MA08|Biểu diễn đồ thị; Độ đo trung tâm; Phát hiện cộng đồng; Random walk
 Embedding đồ thị|GR01 GR06|DeepWalk và node2vec; TransE và RotatE

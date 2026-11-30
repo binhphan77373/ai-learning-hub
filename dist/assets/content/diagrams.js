@@ -132,6 +132,21 @@ window.AI_MAPS = {
       ],
     },
     {
+      id: "audio",
+      title: "Chép lời và tách người nói",
+      track: "audio",
+      project: "P16",
+      about:
+        "Dùng bộ lời đọc nhiều ngôn ngữ để chấm chép lời và đoạn hội thoại có nhãn thời gian để chấm người nói. Đối chiếu đầu ra ở biên cửa sổ trên cùng đoạn dài.",
+      steps: [
+        ["Chốt dữ liệu và nhãn", "AU09", "Giữ split và quyền sử dụng. Ghi nguồn, mốc, người nói và transcript gốc trong manifest khi có nhãn."],
+        ["Kiểm tra tín hiệu", "AU01", "Xem kênh, sample rate, clipping và thời lượng, rồi chuyển đầu vào theo yêu cầu của checkpoint."],
+        ["Chạy baseline ASR", "AU02", "Chép clip nhiều locale với một checkpoint đa ngôn ngữ. Chấm WER/CER và đọc lỗi tên riêng, số và chuyển ngôn ngữ."],
+        ["Chép tệp dài và ghép mốc", "AU05", "So cách mặc định với cửa sổ chồng lấn. Đối chiếu chữ lặp ở biên và sai số timestamp trên đoạn có nhãn."],
+        ["Gắn nhãn người nói và xuất phụ đề", "AU03", "Đo DER trên phần có nhãn và overlap. Ghép lời theo mốc, đánh dấu đoạn chồng giọng và xuất JSON cùng SRT."],
+      ],
+    },
+    {
       id: "agents",
       title: "Agent có công cụ và kiểm duyệt",
       track: "agents",
