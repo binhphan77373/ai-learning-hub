@@ -44,15 +44,10 @@ const previewPath = "chuyen-nganh/audio/en";
 const previewTarget = "en/chuyen-nganh/audio/";
 const catalogMarker = "<!-- English catalog -->";
 
-function pageHtml(template, route, english = false) {
-  // Không có thẻ base thì mọi trang con sẽ tải sai tài nguyên, nên dừng hẳn thay vì build ra trang hỏng.
+function prepareTemplate(template, english) {
   if (!template.includes(baseTag)) throw new Error(`dist/index.html thiếu ${baseTag}`);
-  const base = route ? "../".repeat(route.split("/").length) : "./";
-  const destination = `${english ? "../" : "en/"}${route ? `${route}/` : ""}`;
-  const page = template.replace(baseTag, `<base href="${base}" />`)
-    .replace('href="en/" id="language-switch"', `href="${destination}" id="language-switch"`);
-  if (!english) return page.replace(catalogMarker, "");
-  return window.AI_LOCALE.translateMarkup(page, window.AI_UI_EN)
+  if (!english) return template.replace(catalogMarker, "");
+  return window.AI_LOCALE.translateMarkup(template, window.AI_UI_EN)
     .replace('<html lang="vi">', '<html lang="en">')
     .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
       'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
@@ -60,9 +55,16 @@ function pageHtml(template, route, english = false) {
       '<span class="brand-accent">AI</span> Roadmap')
     .replace(catalogMarker, [
       '<script defer src="assets/content/ui-en.js"></script>',
-      '<script defer src="assets/content/content-en.js?v=20261130-4"></script>',
+      '<script defer src="assets/content/content-en.js?v=20261201-5"></script>',
     ].join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
+}
+
+function pageHtml(template, route, english) {
+  const base = route ? "../".repeat(route.split("/").length) : "./";
+  const destination = `${english ? "../" : "en/"}${route ? `${route}/` : ""}`;
+  return template.replace(baseTag, `<base href="${base}" />`)
+    .replace('href="en/" id="language-switch"', `href="${destination}" id="language-switch"`);
 }
 
 if (process.argv[2] === "build") {
@@ -72,10 +74,11 @@ if (process.argv[2] === "build") {
   const template = readFileSync(index, "utf8");
   for (const english of [false, true]) {
     const root = english ? new URL("en/", output) : output;
+    const localizedTemplate = prepareTemplate(template, english);
     for (const route of routes) {
       const directory = route ? new URL(`${route}/`, root) : root;
       mkdirSync(directory, { recursive: true });
-      writeFileSync(new URL("index.html", directory), pageHtml(template, route, english));
+      writeFileSync(new URL("index.html", directory), pageHtml(localizedTemplate, route, english));
     }
   }
   const preview = new URL(`${previewPath}/`, output);
@@ -109,7 +112,8 @@ if (process.argv[2] === "build") {
         return;
       }
       response.setHeader("Content-Type", types[".html"]);
-      response.end(pageHtml(await readFile(index, "utf8"), route, english));
+      const template = prepareTemplate(await readFile(index, "utf8"), english);
+      response.end(pageHtml(template, route, english));
       return;
     }
     if (/^\/assets\/(?:[\w.-]+\/)*[\w.-]+$/.test(url.pathname)) {

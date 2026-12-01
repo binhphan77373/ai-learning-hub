@@ -65,7 +65,9 @@
   };
   const levels = { "Nền tảng": "foundation", "Trung cấp": "intermediate", "Nâng cao": "advanced" };
   const iconPaths = window.AI_ICONS;
-  const state ={ view: null, viewId: "", track: "", path: "", query: "", stage: "", shown: [] };
+  const state = { view: null, viewId: "", track: "", path: "", query: "", stage: "", shown: [] };
+  let roadmapReady = false;
+  let tableReady = false;
 
   const esc = (value) =>
     String(value).replace(
@@ -98,11 +100,17 @@
     return normalized(text).replace(/[^a-z0-9]+/g, " ");
   }
 
-  function matches(query, index) {
-    return searchable(query)
-      .trim()
-      .split(/\s+/)
-      .every((term) => index.includes(term));
+  function searchTerms(query) {
+    return query ? query.split(/\s+/) : [];
+  }
+
+  function matches(terms, index) {
+    return terms.every((term) => index.includes(term));
+  }
+
+  function searchIndex(items, describe) {
+    let index;
+    return () => index ??= new Map(items.map((item) => [item.id, searchable(describe(item))]));
   }
 
   // Thứ hạng kết quả: trùng mã, tên bắt đầu bằng từ khóa, khớp đầu một từ trong tên,
@@ -116,31 +124,17 @@
     return 4;
   }
 
-  const moduleIndex = new Map(
-    modules.map((module) => [
-      module.id,
-      searchable(
-        [
-          module.id,
-          module.name,
-          trackById.get(module.track).name,
-          module.skills,
-          module.tools,
-          module.practice,
-          ...module.refs.map((id) => sourceById.get(id).name),
-        ].join(" "),
-      ),
-    ]),
-  );
-  const resourceIndex = new Map(
-    resources.map((source) => [
-      source.id,
-      searchable(
-        [source.name, source.note, t(source.kind), source.url, trackById.get(source.track).name].join(
-          " ",
-        ),
-      ),
-    ]),
+  const moduleIndex = searchIndex(modules, (module) => [
+    module.id,
+    module.name,
+    trackById.get(module.track).name,
+    module.skills,
+    module.tools,
+    module.practice,
+    ...module.refs.map((id) => sourceById.get(id).name),
+  ].join(" "));
+  const resourceIndex = searchIndex(resources,
+    (source) => [source.name, source.note, t(source.kind), source.url, trackById.get(source.track).name].join(" "),
   );
 
   function withPrerequisites(ids) {
@@ -178,13 +172,19 @@
   }
 
   function renderRows(resetScroll = false) {
+    if (!tableReady) {
+      renderTracks();
+      tableReady = true;
+    }
     const path = pathById.get(state.path);
     const available = path ? pathModules(path) : modules;
+    const terms = searchTerms(searchable(state.query).trim());
+    const index = terms.length ? moduleIndex() : null;
     state.shown = available.filter(
       (module) =>
         (!state.track || module.track === state.track) &&
         (!state.stage || module.stage === state.stage) &&
-        matches(state.query, moduleIndex.get(module.id)),
+        (!index || matches(terms, index.get(module.id))),
     );
     $("#module-rows").innerHTML = state.shown
       .map((module) => {
@@ -233,8 +233,9 @@
   function showTable(options) {
     resetFilters();
     Object.assign(state, options);
+    const needsRefresh = tableReady;
     navigate("bang-hoc/");
-    renderRows(true);
+    if (needsRefresh) renderRows(true);
     $("#table-title").focus();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -407,9 +408,11 @@
     const key = searchable(query).trim();
     box.hidden = !key;
     if (!key) return;
+    const terms = searchTerms(key);
+    const index = moduleIndex();
     const results = modules
-      .filter((module) => matches(key, moduleIndex.get(module.id)))
-      .map((module) => ({ module, priority: relevance(key, module, moduleIndex.get(module.id)) }))
+      .filter((module) => matches(terms, index.get(module.id)))
+      .map((module) => ({ module, priority: relevance(key, module, index.get(module.id)) }))
       .sort((left, right) => left.priority - right.priority);
     $("#map-search-count").textContent =
       results.length > 8
@@ -679,20 +682,22 @@
     const trackFilter = $("#project-track").value;
     const contents = $("#project-contents").value;
     const query = searchable($("#project-search").value).trim();
+    const terms = searchTerms(query);
+    const index = terms.length ? projectIndex() : null;
     const shown = projects.filter((project) => {
       const meetsContents =
         !contents || (contents === "plans" ? projectPlans[project.id] : project.examples.length);
       return (
         (!trackFilter || project.track === trackFilter) &&
         meetsContents &&
-        matches(query, projectIndex.get(project.id))
+        (!index || matches(terms, index.get(project.id)))
       );
     });
-    if (query) {
+    if (index) {
       shown.sort(
         (left, right) =>
-          relevance(query, left, projectIndex.get(left.id)) -
-          relevance(query, right, projectIndex.get(right.id)),
+          relevance(query, left, index.get(left.id)) -
+          relevance(query, right, index.get(right.id)),
       );
     }
     $("#project-result-count").textContent = t`${shown.length} dự án`;
@@ -717,7 +722,8 @@
   }
 
   function renderResources() {
-    const query = $("#resource-search").value;
+    const terms = searchTerms(searchable($("#resource-search").value).trim());
+    const index = terms.length ? resourceIndex() : null;
     const track = $("#resource-track").value;
     const kind = $("#resource-kind").value;
     const origin = $("#resource-origin").value;
@@ -729,7 +735,7 @@
         (!track || track === source.track || guideIds?.has(source.id)) &&
         (!kind || kind === source.kind) &&
         (!origin || origin === source.origin) &&
-        matches(query, resourceIndex.get(source.id)),
+        (!index || matches(terms, index.get(source.id))),
     );
     $("#resource-count").textContent = t`${shown.length} tài liệu`;
     $("#resource-cards").innerHTML = shown.length
@@ -1246,8 +1252,9 @@
       planner.goal = goalId;
       savePlan();
     }
+    const needsRefresh = roadmapReady;
     navigate("ke-hoach/");
-    renderPlan();
+    if (needsRefresh) renderPlan();
     $("#planner-title").focus({ preventScroll: true });
   }
 
@@ -1284,25 +1291,16 @@
   // Tìm kiếm toàn trang: chuyên ngành, học phần, dự án và tài liệu.
   const searchDialog = $("#search-dialog");
   const searchInput = $("#global-search");
-  const trackIndex = new Map(
-    tracks.map((track) => [track.id, searchable(`${track.id} ${track.name} ${track.description}`)]),
-  );
-  const projectIndex = new Map(
-    projects.map((project) => [
-      project.id,
-      searchable(
-        [
-          project.id,
-          project.name,
-          trackById.get(project.track).name,
-          project.data,
-          project.deliver,
-          ...Object.values(projectPlans[project.id] ?? {}),
-          ...project.examples.map((id) => sourceById.get(id).name),
-        ].join(" "),
-      ),
-    ]),
-  );
+  const trackIndex = searchIndex(tracks, (track) => `${track.id} ${track.name} ${track.description}`);
+  const projectIndex = searchIndex(projects, (project) => [
+    project.id,
+    project.name,
+    trackById.get(project.track).name,
+    project.data,
+    project.deliver,
+    ...Object.values(projectPlans[project.id] ?? {}),
+    ...project.examples.map((id) => sourceById.get(id).name),
+  ].join(" "));
   const topicList = Object.entries(knowledge).flatMap(([track, topics]) =>
     topics.map((topic, index) => ({
       id: `${track}-kien-thuc-${index + 1}`,
@@ -1312,15 +1310,10 @@
       items: topic.items,
     })),
   );
-  const topicIndex = new Map(
-    topicList.map((topic) => [
-      topic.id,
-      searchable(`${topic.name} ${topic.items.join(" ")} ${trackById.get(topic.track).name}`),
-    ]),
+  const topicIndex = searchIndex(topicList,
+    (topic) => `${topic.name} ${topic.items.join(" ")} ${trackById.get(topic.track).name}`,
   );
-  const trendIndex = new Map(
-    trends.map((trend) => [trend.id, searchable([trend.name, trend.summary, ...trend.study.flat()].join(" "))]),
-  );
+  const trendIndex = searchIndex(trends, (trend) => [trend.name, trend.summary, ...trend.study.flat()].join(" "));
   const searchTypes = [
     { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },
     { kind: "module", title: t("Học phần"), items: modules, index: moduleIndex, limit: 8 },
@@ -1343,13 +1336,14 @@
 
   function searchGroups() {
     if (!searchKey) return [{ ...searchTypes[0], total: tracks.length }];
-    const terms = searchKey.split(/\s+/);
+    const terms = searchTerms(searchKey);
     return searchTypes
       .filter(({ kind }) => !searchKind || kind === searchKind)
       .map(({ kind, title, items, index, limit }) => {
+        const byId = index();
         const ranked = items
-          .filter((item) => terms.every((term) => index.get(item.id).includes(term)))
-          .map((item) => ({ item, score: relevance(searchKey, item, index.get(item.id)) }))
+          .filter((item) => matches(terms, byId.get(item.id)))
+          .map((item) => ({ item, score: relevance(searchKey, item, byId.get(item.id)) }))
           .sort((left, right) => left.score - right.score);
         return {
           kind,
@@ -1489,6 +1483,13 @@
     } else {
       document.title = t("Lộ trình AI");
     }
+    if (view === "roadmap" && !roadmapReady) {
+      renderGuideIndex();
+      renderRouteOverview();
+      initPlanner();
+      roadmapReady = true;
+    }
+    if (view === "table" && !tableReady) renderRows();
     if (view === "paths") renderPaths();
     if (view === "projects") renderProjects();
     if (view === "resources") renderResources();
@@ -1577,11 +1578,6 @@
     renderView(view || "roadmap");
   }
 
-  renderGuideIndex();
-  renderRouteOverview();
-  initPlanner();
-  renderTracks();
-  renderRows();
   initIcons();
   configureDropdown(
     $("#project-track"),

@@ -13,6 +13,10 @@ Dùng công cụ AI|IN03|Viết prompt rõ mục tiêu và định dạng; Cung 
 Đạo đức và tác động xã hội|IN04|Thiên lệch và công bằng; Quyền riêng tư và giám sát; Minh bạch và khả năng giải thích; Trách nhiệm giải trình; Tác động tới việc làm; Thông tin sai lệch và deepfake; Tiêu thụ năng lượng; Nguyên tắc của OECD và UNESCO
 Nghề nghiệp trong AI|IN05|Data analyst và data scientist; ML engineer và MLOps engineer; AI engineer (ứng dụng LLM); Research scientist và research engineer; Computer vision và robotics perception engineer; Data engineer; AI product manager; Portfolio, GitHub và phỏng vấn
 Đọc báo cáo đánh giá mô hình|IN06|Mục đích và phạm vi sử dụng; Mẫu số của từng tỷ lệ lỗi; Chênh lệch chất lượng theo nhóm; Các trường hợp cần người xem lại
+Ước lượng giá trị và chi phí sai của một tác vụ AI|IN07|Đối chứng thủ công và quy tắc; Chi phí sai theo mức ảnh hưởng; Ngưỡng quyết định thử nghiệm
+Giải thích khả năng và giới hạn của AI cho người dùng|IN08|Hướng dẫn cần nói rõ hệ thống lấy thông tin từ đâu và dữ liệu được cập nhật khi nào; Một ví dụ ngoài phạm vi giúp người đọc nhận ra lúc cần tự tra nguồn; Tình huống kiểm tra nên khác câu đã dùng để hướng dẫn; Đánh giá riêng khả năng dự đoán hành vi và chọn cách xử lý
+Viết quy tắc gán nhãn cho trường hợp mơ hồ|IN09|Nhãn cần phản ánh quyết định mà hệ thống sẽ hỗ trợ; Ví dụ ở ranh giới giúp người gán nhãn áp dụng quy tắc nhất quán; Nhãn cần xem lại hữu ích khi thông tin chưa đủ; Bất đồng nên đi kèm lý do để xác định quy tắc cần sửa
+Đọc chỉ số phân loại khi sự kiện hiếm|IN10|Tỷ lệ nền cho biết sự kiện xuất hiện bao nhiêu trong toàn bộ dữ liệu; Precision tính trên các trường hợp hệ thống đã cảnh báo; Recall tính trên các trường hợp thật sự dương tính; Khi sự kiện hiếm, cảnh báo giả có thể chiếm phần lớn số cảnh báo
 @base
 Python cốt lõi|PY01|Kiểu dữ liệu và cấu trúc điều khiển; List, dict, set, tuple; Hàm, *args, **kwargs và closure; Decorator và context manager; Lớp, kế thừa và dataclass; Iterator và generator; Xử lý ngoại lệ; Type hint; Đọc ghi file, JSON và CSV
 Python cho hệ thống AI|PY05 PY08|Module và package; asyncio; Threading, multiprocessing và GIL; Quản lý bộ nhớ; Profiling với cProfile; Logging; Cấu hình bằng file và biến môi trường; pyproject.toml và đóng gói
@@ -23,6 +27,10 @@ Cấu trúc dữ liệu và thuật toán|PY06|Mảng, hash map, stack, queue, h
 Kỹ thuật phần mềm|PY05|Kiểm thử với pytest, fixture và mock; CI với GitHub Actions; Thiết kế module và tách lớp; Xử lý lỗi và retry; Code review; Tài liệu README và docstring; Semantic versioning
 Web, API và mạng|PY08|HTTP, REST và mã trạng thái; JSON và schema; Xác thực bằng API key, OAuth và JWT; WebSocket và Server-Sent Events; Rate limit và backoff; FastAPI; Gọi dịch vụ AI qua API
 Đóng gói và cài thử chương trình Python|PY09|Khai báo phụ thuộc và entry point; Wheel và bản phân phối mã nguồn; Kiểm thử ngoài thư mục dự án
+Kiểm thử theo thuộc tính với Hypothesis|PY10|Bất biến và chiến lược sinh dữ liệu; Phản ví dụ tối giản; Kết hợp kiểm thử thuộc tính và ví dụ cố định
+Xử lý tệp CSV lớn theo lô với pandas|PY11|Chọn cột khi đọc giúp giảm bộ nhớ cho dữ liệu nạp; Trung bình toàn nhóm cần tổng và số giá trị hợp lệ qua các lô; Trạng thái tổng hợp vẫn tăng khi số nhóm tăng; Đo bộ nhớ đỉnh riêng cho từng cấu hình để tránh ảnh hưởng từ lần chạy trước
+Tái lập nhiều luồng ngẫu nhiên với NumPy|PY12|Generator có trạng thái thay đổi sau mỗi lần rút; SeedSequence có thể sinh các luồng con độc lập với xác suất cao; Ánh xạ seed theo tác vụ giữ kết quả ổn định khi lịch chạy worker thay đổi; Muốn tái lập cần lưu cấu hình và môi trường có liên quan cùng seed
+Kiểm tra dữ liệu JSONL bằng JSON Schema|PY13|JSONL cho phép đọc từng bản ghi mà không tải cả tệp; JSON hợp lệ về cú pháp vẫn có thể sai hợp đồng dữ liệu; Trường bắt buộc và null là hai điều kiện cần khai báo rõ; Số dòng và đường dẫn lỗi giúp sửa dữ liệu tại nguồn
 @math
 Đại số tuyến tính|MA01|Vector, ma trận và phép nhân; Không gian vector, cơ sở và hạng; Định thức và ma trận nghịch đảo; Trị riêng và vector riêng; Phân rã SVD; Phép chiếu và least squares; Chuẩn vector và ma trận; Ma trận đối xứng xác định dương; Tensor
 Giải tích|MA03|Giới hạn và đạo hàm; Đạo hàm riêng và gradient; Chain rule; Jacobian và Hessian; Khai triển Taylor; Giải tích ma trận; Tích phân cơ bản
@@ -33,6 +41,10 @@ Lý thuyết thông tin|MA04|Entropy; Cross-entropy; KL divergence; Mutual infor
 Tính toán số|MA05|Số dấu phẩy động và sai số làm tròn; Số điều kiện của bài toán; Log-sum-exp và softmax ổn định; Phân rã LU, QR và Cholesky; Kiểm tra gradient bằng sai phân
 Toán rời rạc và lý thuyết học|MA07 MA08|Logic và chứng minh; Quy nạp; Tổ hợp; Lý thuyết đồ thị; ERM và PAC learning; VC dimension; Bias–variance; Giới hạn tổng quát hóa
 Ma trận thưa và giải hệ tuyến tính lặp|MA10|Lưu trữ ma trận CSR; Conjugate gradient cho hệ đối xứng xác định dương; Phần dư tương đối và kiểm tra hội tụ
+SVD ngẫu nhiên và xấp xỉ hạng thấp|MA11|Phép chiếu sang không gian con ngẫu nhiên; Phổ kỳ dị và sai số xấp xỉ; Đánh đổi giữa số lượt nhân ma trận và độ chính xác
+Vi phân tự động với tích Jacobian–vector|MA12|JVP truyền một hướng nhiễu từ đầu vào sang đầu ra; VJP truyền trọng số của đầu ra về không gian đầu vào; Có thể tính từng tích mà không dựng cả Jacobian; Bước sai phân quá nhỏ có thể làm sai số làm tròn lấn át
+Ước lượng xác suất hiếm bằng lấy mẫu theo tầm quan trọng|MA13|Lấy mẫu trực tiếp có thể không gặp sự kiện hiếm trong ngân sách nhỏ; Trọng số là mật độ đích chia cho mật độ đề xuất tại điểm đã lấy; Đề xuất phải bao phủ nơi hàm tích phân có đóng góp; Chất lượng đề xuất ảnh hưởng đến phương sai của ước lượng
+Ước lượng hiệp phương sai ổn định khi số chiều lớn|MA14|Hiệp phương sai mẫu sau khi trừ trung bình có hạng tối đa bằng số mẫu trừ một; Shrinkage kéo ước lượng về một ma trận đích có cấu trúc đơn giản; Ledoit–Wolf ước lượng cường độ shrinkage từ dữ liệu; Số điều kiện và log-likelihood giữ riêng trả lời hai câu hỏi khác nhau
 @classic
 Tìm kiếm|AI01|Biểu diễn không gian trạng thái; BFS, DFS và uniform-cost search; A* và heuristic chấp nhận được; Tìm kiếm cục bộ: hill climbing, simulated annealing, beam search; Tìm kiếm đối kháng: minimax và alpha-beta
 Ràng buộc và tổ hợp|AI02 AI05|Bài toán thỏa mãn ràng buộc (CSP); Backtracking và forward checking; Arc consistency; Constraint programming với CP-SAT; SAT và SMT solver; Lập lịch
@@ -43,6 +55,10 @@ Trò chơi và đa tác tử|AI08 RL06|Trò chơi dạng chuẩn và dạng mở
 Tối ưu không cần gradient|AI07|Thuật toán di truyền; Tiến hóa vi phân; CMA-ES; Tối ưu bầy đàn (PSO); Tối ưu đa mục tiêu và Pareto front; NSGA-II
 Neuro-symbolic|AI10|Kết hợp mạng nơ-ron với logic; Lập trình logic xác suất; Ràng buộc ký hiệu trong học sâu; Suy luận có thể giải thích
 Giải ràng buộc SAT và SMT|AI11|Khả thỏa mệnh đề; SMT với số nguyên; Kiểm tra nghiệm bằng liệt kê; Nhóm ràng buộc gây vô nghiệm
+Tìm đường gia tăng với Lifelong Planning A*|AI12|Chi phí cạnh thay đổi theo lượt; Trạng thái nhất quán và hàng đợi ưu tiên; Đo phần việc được tái sử dụng
+Lập kế hoạch khi chỉ quan sát được một phần trạng thái|AI13|Niềm tin là phân phối trên các trạng thái ẩn; Quan sát mới có thể thay đổi hành động tối ưu dù trạng thái vật lý giữ nguyên; Giá trị của thông tin phụ thuộc vào phần thưởng kỳ vọng sau khi ra quyết định và chi phí đo; Cây quyết định nhỏ cho phép đối chiếu chính sách bằng liệt kê
+Xếp lịch sản xuất với CP-SAT và ràng buộc dùng chung máy|AI14|Các công đoạn cùng đơn phải tuân theo thứ tự định trước; Hai công đoạn không dùng được cùng máy tại cùng thời điểm; Makespan là thời điểm hoàn thành đơn cuối cùng; Trạng thái khả thi và trạng thái tối ưu cho hai mức bảo đảm khác nhau
+Lập đường đi tránh xung đột cho nhiều robot trên lưới|AI15|Đường ngắn nhất riêng lẻ có thể xung đột khi chạy cùng lúc; Trùng ô và đổi chỗ trên một cạnh là hai loại xung đột khác nhau; CBS tách nhánh bằng ràng buộc để giải từng xung đột; Tối ưu tổng thời gian tới đích có thể cho lịch khác tối ưu thời điểm hoàn thành cuối
 @ml
 Học có giám sát|ML02 ML03 ML07|Hồi quy tuyến tính và logistic; Ridge, Lasso và Elastic Net; kNN; Naive Bayes; SVM và kernel; Cây quyết định; Random Forest; Gradient boosting: XGBoost, LightGBM, CatBoost; Stacking và ensemble
 Học không giám sát|ML05 ML15|K-means; DBSCAN và HDBSCAN; Gaussian mixture và thuật toán EM; Clustering phân cấp; PCA; t-SNE và UMAP; Phát hiện bất thường: isolation forest, one-class SVM
@@ -56,6 +72,10 @@ Dữ liệu thay đổi theo thời gian|ML14|Online learning; Concept drift và
 Baselines cho dữ liệu có thời điểm|ML02 ML04 ML08|Chốt thời điểm dự đoán trước khi chọn đặc trưng; Tính nhóm thống kê từ train rồi áp dụng lên test; Kiểm tra đơn vị và biến đổi nhãn; So báo cáo lỗi theo nhóm bên cạnh sai số tổng
 Học với lớp hiếm và chọn ngưỡng|ML17|Tỷ lệ lớp và precision; Class weight và resampling trong fold; Average precision và ngưỡng quyết định
 Xử lý dữ liệu thiếu trong pipeline ML|ML18|Cơ chế dữ liệu thiếu; Điền giá trị và thêm chỉ báo thiếu; Đánh giá khi tỷ lệ thiếu thay đổi
+Hồi quy phân vị và khoảng dự báo|ML19|Phân vị có điều kiện và pinball loss; Độ phủ theo nhóm; Độ rộng khoảng và phân vị giao nhau
+Kiểm tra ràng buộc đơn điệu với mô hình cây|ML20|Đơn điệu là tính chất của dự đoán khi chỉ thay đổi một đặc trưng; Dấu ràng buộc cần bám vào giả định miền áp dụng; Cặp dự đoán bằng nhau thỏa ràng buộc không giảm; MAE tổng hợp có thể che sai số ở vùng ít mẫu
+Huấn luyện stacking bằng dự đoán ngoài fold|ML21|Mỗi dự đoán ngoài fold đến từ mô hình chưa nhìn thấy dòng tương ứng; Tiền xử lý dùng thống kê dữ liệu cần học riêng trong từng fold; Tầng hai học cách kết hợp dự đoán của các mô hình cơ sở; Trung bình xác suất là baseline để kiểm tra giá trị bổ sung của stacking
+Chọn ngưỡng cho mô hình phân loại đa nhãn|ML22|Một bản ghi có thể mang nhiều nhãn cùng lúc; Micro-F1 gộp các số đếm trước khi tính; Macro-F1 cho từng nhãn trọng số bằng nhau; Exact match chỉ tính đúng khi cả tập nhãn được dự đoán đúng
 @dl
 Mạng nơ-ron cơ bản|DL01|Perceptron và MLP; Hàm kích hoạt: ReLU, GELU, sigmoid; Hàm mất mát; Backpropagation và autodiff; Định lý xấp xỉ phổ quát
 Huấn luyện|DL02 DL03|Optimizer: SGD, momentum, Adam, AdamW; Lịch learning rate và warmup; Khởi tạo trọng số; BatchNorm, LayerNorm, RMSNorm; Dropout và weight decay; Data augmentation; Gradient clipping; Mixed precision
@@ -68,6 +88,10 @@ Lý thuyết và tính chất|DL12|Inductive bias; Tính bất biến và đẳn
 Framework|DL02|PyTorch; JAX; TensorFlow và Keras; Hugging Face Transformers; PyTorch Lightning
 Khôi phục huấn luyện từ checkpoint|DL14|Checkpoint trạng thái huấn luyện; RNG và thứ tự batch; Kiểm thử nối tiếp ở ranh giới epoch
 Chẩn đoán lỗi huấn luyện mạng nơ-ron|DL15|Đối chiếu dữ liệu đầu vào và nhãn; Theo dõi gradient và loss; Tái chạy sau khi sửa lỗi
+BatchNorm và tính nhất quán khi suy luận|DL16|Thống kê batch và thống kê tích lũy; Chế độ train và eval; Đối chiếu đầu ra khi đổi thành phần batch
+Kiểm thử gradient của toán tử PyTorch tự viết|DL17|Backward phải trả gradient có shape tương thích với đầu vào; Broadcasting ở lượt tiến có thể đòi hỏi cộng gradient theo chiều được mở rộng; Sai phân kiểm tra gradient cục bộ và nhạy với độ chính xác của kiểu dữ liệu; Điểm không khả vi cần ca kiểm tra riêng theo quy ước của toán tử
+Đánh giá mô hình bằng trung bình trượt trọng số EMA|DL18|EMA ưu tiên trọng số mới hơn theo hệ số decay; Cùng decay với nhịp cập nhật khác sẽ tạo cửa sổ làm mượt khác; Trọng số EMA có thể phản ứng chậm khi quá trình huấn luyện đổi nhanh; Đánh giá cần dùng cùng split và chế độ suy luận cho các bản trọng số
+Kiểm tra gradient accumulation khi số token mỗi lô khác nhau|DL19|Một bước cập nhật có thể gộp gradient của nhiều microbatch; Khi số token hợp lệ khác nhau, trung bình của các trung bình có thể đổi trọng số từng token; Mẫu số cần lấy từ cả nhóm tích lũy hiện tại; Cập nhật optimizer và scheduler cần theo đúng nhịp bước đã chọn
 @cv
 Xử lý ảnh|CV01|Không gian màu; Lọc và làm mờ; Phát hiện biên Canny; Morphology; Histogram và cân bằng; Biến đổi hình học; Đặc trưng cục bộ SIFT và ORB; So khớp đặc trưng
 Phân loại và đặc trưng|CV02 CV12|CNN, ResNet và EfficientNet; Vision Transformer; Transfer learning; Augmentation; Đặc trưng tự giám sát DINOv2; CLIP và zero-shot
@@ -80,6 +104,10 @@ Tài liệu và OCR|CV09|Phát hiện vùng chữ; Nhận dạng ký tự (OCR);
 Dữ liệu, đánh giá và triển khai|CV07 CV08|Quy tắc gán nhãn; Định dạng COCO; Đánh giá theo lát cắt; Xuất ONNX; TensorRT; Lượng tử hóa; Triển khai trên edge
 Bằng chứng và chuẩn hóa trong OCR|CV09 CV17|Gắn mỗi trường với vùng ảnh hoặc đoạn chữ; Phân biệt trường thiếu và trường chưa chắc; Chuẩn hóa đơn vị tiền theo dữ liệu gán nhãn; Đo tỷ lệ điền nhầm trường trống và chất lượng theo bố cục chưa thấy
 Ước lượng tư thế người từ ảnh 2D|CV18|Khớp và cờ khả kiến; OKS và keypoint AP; Lỗi phát hiện người và lỗi định vị khớp
+Đánh giá theo dõi đa đối tượng bằng HOTA và IDF1|CV19|Tách lỗi phát hiện khỏi lỗi gán ID; Cấu hình chấm HOTA và IDF1; Phân tích đoạn che khuất
+Phân đoạn vật thể qua che khuất trong video với SAM 2|CV20|Bộ nhớ video dùng thông tin các khung đã xử lý để truyền mặt nạ; Vật thể xuất hiện lại có thể bị nhầm với vật khác; Một khung được sửa trực tiếp cần được ghi riêng khi đo chất lượng lan truyền; Ghi số prompt để diễn giải cải thiện đổi lấy công sức hiệu chỉnh
+Căn chỉnh ảnh mặt phẳng với homography và RANSAC|CV21|Homography mô tả ánh xạ phối cảnh giữa hai ảnh của một mặt phẳng; Ước lượng cần ít nhất bốn cặp điểm có cấu hình không suy biến; RANSAC tìm tập khớp phù hợp với một mô hình trong dữ liệu có ngoại lai; Các vật thể ngoài mặt phẳng tham chiếu có thể bị lệch sau khi warp
+Phát hiện vật thể nhỏ bằng cách chia ảnh thành vùng chồng lấn|CV22|Chia tile có thể giữ vật thể nhỏ ở độ phân giải tốt hơn; Overlap giúp quan sát vật thể nằm sát biên; Hộp cần đổi về cùng hệ tọa độ trước khi gộp; Tăng số tile có thể tăng chi phí xử lý ngay cả khi chất lượng cao hơn
 @robot
 Toán, động học và điều khiển|RB01 RB02|SE(2), SE(3) và quaternion; Forward và inverse kinematics; Jacobian; Động lực học; Điều khiển PID; LQR và MPC; Sinh và nội suy quỹ đạo
 Middleware ROS 2|RB03 RB09 RB16|Node, topic, service và action; DDS và QoS; tf2 và URDF; Launch và parameter; Executor và callback group; Lifecycle node; Composition và zero-copy; ros2_control; rosbag2; Bản phân phối Humble và Jazzy (LTS), Foxy đã hết hỗ trợ
@@ -94,6 +122,10 @@ Bộ não robot|RB07 RB17|LLM lập kế hoạch nhiệm vụ; VLM nhận dạng
 Mô phỏng|RB03 RB12 RB15|Gazebo; Isaac Sim; MuJoCo; Domain randomization; Digital twin
 Kiểm tra nhất quán bộ lọc định vị|RB08 RB14|Giữ seed và ground truth chung cho EKF và dead reckoning; So lỗi trong đoạn mất phép đo; Kiểm tra giả định nhiễu trước khi chỉnh tham số; Kiểm tra độ nhạy khi có độ trễ hoặc sai frame
 Điều phối điều hướng bằng behavior tree|RB18|Sequence và fallback; Trạng thái ROS 2 action; Giới hạn phục hồi và hủy mục tiêu
+Phát lại dữ liệu ROS 2 cho kiểm thử hồi quy|RB19|Ghi và phát lại tập topic cố định; Đồng hồ mô phỏng và timestamp; Kiểm tra QoS và số lượng thông điệp
+Tra cứu phép biến đổi ROS 2 theo thời điểm cảm biến|RB20|Timestamp của phép đo gắn với hệ tọa độ tại lúc lấy mẫu; Phép biến đổi mới nhất có thể gây sai lệch khi frame đang di chuyển; tf2 cần lịch sử phù hợp để truy vấn một thời điểm trong quá khứ; Tách lỗi thiếu lịch sử khỏi lỗi chọn nhầm frame hoặc nguồn thời gian
+Điều chỉnh khoảng nhìn trước của bộ bám đường Pure Pursuit|RB21|Bộ bám chọn một điểm nằm phía trước trên đường tham chiếu; Vị trí tương đối của điểm nhìn trước quyết định độ cong yêu cầu; Khoảng nhìn lớn có thể làm robot cắt cua và khoảng quá ngắn có thể sinh dao động; Sai số ngang cần đo cùng giới hạn tốc độ và lệnh quay
+Kiểm tra độ nhất quán của bộ lọc Kalman bằng NIS|RB22|Innovation là chênh lệch giữa phép đo và dự đoán phép đo; NIS chuẩn hóa độ lớn sai khác theo hiệp phương sai dự đoán; Mốc chi bình phương dựa vào giả định tuyến tính Gaussian và cấu hình nhất quán; NIS có thể tính từ luồng đo còn RMSE cần trạng thái tham chiếu
 @llm
 NLP nền tảng|LM01 LM10|Tokenization: BPE, WordPiece, SentencePiece; Mô hình n-gram; Word embedding: word2vec, GloVe; Gán nhãn chuỗi và NER; Phân tích cú pháp; Xử lý tiếng Việt: tách từ, dấu và Unicode
 Kiến trúc Transformer|LM02 LM09|Self-attention và multi-head attention; Positional encoding và RoPE; Encoder, decoder và encoder–decoder; GQA và MQA; KV cache; Mixture of experts; Ngữ cảnh dài
@@ -106,6 +138,10 @@ Suy luận và triển khai|LM06 LM14|Decoding: greedy, beam search, sampling, t
 Tích hợp API mô hình|LM16|OpenAI Responses, Claude Messages và Gemini API; Ollama và vLLM cục bộ; API key qua biến môi trường; Model ID, đầu vào và lịch sử hội thoại; Streaming qua SSE hoặc NDJSON; Timeout và retry có giới hạn; Lượng token, chi phí và độ trễ
 Chat template và lịch sử hội thoại|LM17|Token điều khiển và vai trò; Đếm token sau khi áp template; Cắt theo lượt và tách lịch sử theo phiên
 Gọi LLM với ảnh và văn bản|LM18|Truyền ảnh trong request; Kiểm tra kiểu tệp và kích thước; Độ đúng và độ trễ theo chất lượng ảnh
+Giải mã theo ngữ pháp và kiểm tra ngữ nghĩa|LM19|Ràng buộc token bằng grammar; Phần JSON Schema backend hỗ trợ; Đánh giá cấu trúc và giá trị độc lập
+Chọn ví dụ few-shot theo độ liên quan và ngân sách token|LM20|Ví dụ few-shot mô tả cả tác vụ và định dạng đầu ra; Độ tương tự từ vựng có thể bỏ sót sự khác biệt về loại trường; Sắp lại cùng các ví dụ giúp đo ảnh hưởng của thứ tự; Tách nguồn văn bản giúp ngăn các biến thể gần trùng lọt qua split
+Kiểm thử tokenizer trên văn bản đa ngôn ngữ|LM21|Mức phân mảnh phụ thuộc ngữ liệu, kích thước từ vựng và thuật toán; Unicode có thể biểu diễn cùng ký tự nhìn thấy theo nhiều cách; Tokenizer có thể thay đổi chuỗi theo quy tắc chuẩn hóa đã cấu hình; Chênh lệch độ dài token giữa hai tập cũng có thể do miền văn bản
+Chọn tầng mô hình theo chất lượng và ngân sách suy luận|LM22|Cascade thử tầng rẻ trước và chuyển tầng theo tín hiệu đã định; Đầu ra qua kiểm tra định dạng vẫn có thể sai nội dung; Lượt chuyển tầng tích lũy chi phí và độ trễ của hai lần gọi; Báo hiệu quả theo nhóm để thấy đầu vào nào thường bị chuyển tầng
 @rag
 Truy hồi|RA01 RA02 RA06|BM25 và TF-IDF; Dense retrieval; Hybrid search và RRF; Reranking bằng cross-encoder; Viết lại và mở rộng truy vấn
 Embedding|RA08|Sentence embedding; Huấn luyện contrastive; Hard negative; Late interaction (ColBERT); Đánh giá bằng MTEB
@@ -117,6 +153,10 @@ Vận hành|RA05|Pipeline nạp dữ liệu; Phân quyền truy cập theo ngư�
 Đánh giá theo từng tầng truy hồi|RA02 RA04 RA06 RA07|Recall ứng viên đặt giới hạn cho reranker; Cố định candidate set khi đo hiệu ứng reranking; Ánh xạ chunk và đoạn cha về cùng ID bằng chứng; Đo chi phí nạp lại chỉ mục tách khỏi độ trễ truy vấn
 Benchmark chỉ mục vector có lọc|RA10|Exact top-k làm tham chiếu; HNSW và độ chọn lọc của bộ lọc; Đo recall, p95 và kích thước chỉ mục
 Truy hồi tài liệu Việt–Anh|RA11|Truy vấn và tài liệu khác ngôn ngữ; Benchmark theo dấu và tên riêng; Rủi ro đổi nghĩa khi dịch truy vấn
+Truy hồi theo thời điểm và phiên bản tài liệu|RA12|Khoảng hiệu lực và thời điểm công bố; Bộ lọc as-of trước xếp hạng; Nhãn bằng chứng theo từng phiên bản
+Chọn đoạn bằng chứng đa dạng trong giới hạn ngữ cảnh RAG|RA13|MMR cân bằng điểm liên quan với mức giống đoạn đã chọn; Nhiều đoạn đúng về cùng chi tiết vẫn có thể thiếu bằng chứng cho phần còn lại; Cần dùng cùng tokenizer và giới hạn để so kết quả; Đổi trọng số đa dạng có thể làm mất đoạn quan trọng trên truy vấn một ý
+Đo mức đầy đủ và độ đúng của trích dẫn theo mệnh đề|RA14|Mệnh đề có thật vẫn cần nguồn phù hợp trong câu trả lời có dẫn chứng; Một mệnh đề có thể cần nhiều đoạn để đủ bằng chứng; Trích dẫn gần chủ đề chưa chắc hỗ trợ thông tin cụ thể; Đếm cặp mệnh đề và nguồn giúp tách trích dẫn thừa khỏi thiếu trích dẫn
+Chọn số đoạn đưa vào reranker theo độ khó truy vấn|RA15|Reranker chỉ sắp xếp lại các đoạn đã được đưa vào pool; Độ chênh điểm có thể là tín hiệu độ khó và cần kiểm tra trên dữ liệu giữ riêng; Độ sâu lớn tăng số cặp truy vấn–đoạn cần chấm; Đo chất lượng cùng latency giúp chọn cấu hình theo ngân sách
 @agents
 Nền tảng agent|AG01|Tool calling; ReAct; Vòng lặp agent; Workflow và agent tự chủ; Routing và orchestrator; Kiểm tra tham số trước khi gọi hàm; Ghép kết quả tool với call_id
 Giao thức và tích hợp|AG02|Model Context Protocol: tools, resources, prompts; Giao thức giữa các agent (A2A); OpenAPI; Xác thực và phân quyền
@@ -128,6 +168,10 @@ An toàn và vận hành|AG06 AG07 SE02|Quyền tối thiểu; Phê duyệt thao
 Agent harness và context engineering|AG10 AG11|Vòng lặp điều phối model và tool; Ngân sách thực thi và điều kiện dừng; Checkpoint có nguồn và phiên bản; Truy hồi khi cần và compaction; Kiểm tra dữ kiện sau khi nén
 Tích hợp và tái sử dụng|AG12|MCP cho công cụ và tài nguyên; Agent Skills cho hướng dẫn theo tác vụ; Agent Card và bàn giao qua A2A; So sánh cùng tác vụ có và không có skill
 Luồng tiến độ và hủy tác vụ agent|AG13|Trạng thái tiến độ và kết thúc; SSE và phát lại theo ID; Dừng tác vụ bất đồng bộ khi hủy
+Kiểm thử tương thích khi thay schema công cụ của agent|AG14|Schema đầu vào và kết quả; Ma trận client cũ và mới; Ca hồi quy khi thay enum hoặc trường bắt buộc
+Ngăn thao tác ghi trùng khi agent thử lại|AG15|Timeout có thể xảy ra sau khi thao tác đã được ghi; Thử lại cần mang khóa của thao tác ban đầu; Cùng khóa với nội dung khác là xung đột; Lưu khóa và dữ liệu nghiệp vụ chung giao dịch giúp tránh trạng thái chỉ ghi được một phần
+Ràng buộc phê duyệt vào đúng phiên bản thao tác của agent|AG16|Người duyệt cần xem các trường ảnh hưởng đến hành động; Phê duyệt có phạm vi dữ liệu và thời hạn; Sửa thao tác tạo phiên bản mới cần quyết định mới; Khi tiếp tục một điểm dừng, workflow có thể chạy lại một phần nút nên cần kiểm tra trạng thái ghi
+Kiểm thử bộ nhớ agent khi thông tin thay đổi qua nhiều phiên|AG17|Dữ kiện mới có thể thay thế dữ kiện cũ cho câu hỏi hiện tại; Bản ghi cũ vẫn có thể trả lời đúng câu hỏi về một thời điểm trước; Khi chưa có dữ kiện, câu trả lời cần thể hiện thiếu thông tin; Trace bản ghi giúp tìm lỗi ở truy hồi hay ở bước tổng hợp
 @gen
 Mô hình sinh cơ bản|GE01|Autoencoder và VAE; GAN; Mô hình tự hồi quy; Likelihood và đánh giá
 Diffusion|GE02|DDPM và DDIM; Score matching; Classifier-free guidance; Latent diffusion; Scheduler và số bước lấy mẫu
@@ -138,6 +182,10 @@ Flow và mô hình năng lượng|GE06|Normalizing flow; Flow matching; Rectifie
 Đánh giá và an toàn|GE05 SA06|FID và CLIP score; Đánh giá bằng người; Watermark; Bản quyền và đồng thuận dữ liệu
 RAG trên tài liệu có bảng và biểu đồ|GE09|Truy hồi từ ảnh toàn trang; Chú thích trang bằng chứng; Recall@k theo văn bản, bảng và biểu đồ
 Chỉnh sửa ảnh bằng mặt nạ|GE10|Ảnh, mặt nạ và prompt; Mức thay đổi ngoài vùng cần sửa; Đánh giá đường biên và vùng chỉnh sửa
+So sánh scheduler và ngân sách lấy mẫu diffusion|GE11|Checkpoint và scheduler tương thích; Số bước so với số lần gọi denoiser; Chấm mù theo cặp và báo độ trễ
+Đánh giá ảnh sinh bằng FID và KID trên tập nhỏ|GE12|FID so trung bình và hiệp phương sai của các đặc trưng ảnh; Ước lượng FID có thể thay đổi theo kích thước mẫu; KID ước lượng MMD bình phương trên đặc trưng và có thể âm ở mẫu hữu hạn; Resize và cách trích đặc trưng cần giữ cố định giữa các cấu hình
+Đo độ bám mô tả và đa dạng khi đổi guidance scale|GE13|Classifier-free guidance kết hợp dự đoán có và không có điều kiện; Guidance scale điều chỉnh độ mạnh của tín hiệu điều kiện; Bám thuộc tính và đa dạng là hai đại lượng cần đo riêng; Cùng latent ban đầu giúp so ảnh hưởng của guidance trên từng cặp ảnh
+Kiểm tra khi VAE ít sử dụng biến ẩn|GE14|VAE cân bằng tái tạo với mức lệch của posterior so với prior; Trọng số KL lớn có thể giảm thông tin encoder mang vào latent; KL theo chiều chỉ là một tín hiệu cần đọc cùng phép đổi latent; Chất lượng tái tạo và chất lượng mẫu sinh từ prior là hai phép đo riêng
 @rl
 Nền tảng|RL01|MDP; Return và value function; Phương trình Bellman; Dynamic programming; Monte Carlo; Temporal difference
 Phương pháp dựa trên giá trị|RL02|Q-learning; DQN; Double DQN và Dueling DQN; Replay buffer; Target network
@@ -148,6 +196,10 @@ Offline RL và imitation|RL04|Behavior cloning; DAgger; Offline RL: CQL, IQL; In
 Đa tác tử|RL07|Markov game; Huấn luyện tập trung, thực thi phân tán; Tự chơi
 RL cho LLM|LM05 SA07|RLHF; Reward model; PPO và GRPO; Reward hacking
 Offline RL trên dữ liệu tương tác cố định|RL09|Policy thu dữ liệu và độ phủ hành động; Behavior cloning và IQL; Đánh giá trên các seed mô phỏng giữ riêng
+Kết thúc episode, cắt do giới hạn thời gian và TD target|RL10|Kết thúc thật và cắt từ bên ngoài; Bootstrap ở bước cuối; Dùng trạng thái trước khi reset cho TD target
+So sánh thuật toán RL qua nhiều seed bằng IQM và bootstrap|RL11|IQM lấy trung bình phần giữa của phân phối điểm đã sắp thứ tự; Bootstrap trong từng tác vụ giữ cấu trúc của bộ benchmark; Nhiều episode từ một lần train dùng chung tham số đã học; Performance profile biểu diễn tỷ lệ điểm đạt các ngưỡng khác nhau
+Kiểm thử reward shaping dựa trên thế năng|RL12|Định lý bảo toàn chính sách yêu cầu dạng thế năng và giả định về chiết khấu hoặc trạng thái kết thúc; Thưởng trung gian tùy ý có thể đổi policy tối ưu; Tốc độ học có thể đổi dù tập hành động tối ưu giữ nguyên; Reward gốc là mốc chung để chấm các cấu hình
+Giảm lỗi tích lũy khi học bắt chước bằng DAgger|RL13|Sai một hành động có thể đưa học viên vào trạng thái hiếm gặp trong dữ liệu chuyên gia; DAgger hỏi chuyên gia tại trạng thái do học viên ghé; Độ chính xác từng bước và tỷ lệ hoàn thành có thể thay đổi khác nhau; Chi phí hỏi nhãn là một phần của phép so
 @applied
 Chuỗi thời gian|AP01 AP08|Xu hướng và mùa vụ; ARIMA và ETS; Mô hình học máy với đặc trưng trễ; N-BEATS và TFT; Mô hình nền tảng chuỗi thời gian; Backtesting rolling-origin; Dự báo xác suất
 Hệ gợi ý|AP02 AP07|Collaborative filtering; Matrix factorization; Mô hình two-tower; Xếp hạng; Cold start; LLM trong hệ gợi ý
@@ -158,6 +210,10 @@ Tối ưu ra quyết định|AP10 AI05|Quy hoạch tuyến tính và nguyên; Pr
 Học trên đồ thị|AP03|GNN trong ứng dụng; Dự đoán liên kết; Phát hiện gian lận trên đồ thị
 Đánh giá hệ gợi ý theo thời gian|AP02 AP07 AP11|Chọn mốc split toàn cục; Xác định item khả dụng trước thời điểm dự đoán; Giữ candidate set nhất quán giữa reranker; Đo tỷ lệ người dùng và item mới; Báo coverage ngoài Recall và nDCG
 Dự báo phân cấp và đối soát|AP12|Cấu trúc phân cấp và ma trận cộng gộp; Đối soát bottom-up và MinT; Backtest và sai số theo cấp
+Learning to rank trên tập ứng viên cố định|AP13|Nhóm theo qid khi huấn luyện; Đối chứng pointwise và mục tiêu xếp hạng; Chấm trên cùng danh sách ứng viên
+Đánh giá chính sách gợi ý bằng log có xác suất chọn|AP14|Log chỉ quan sát phần thưởng của hành động đã chọn; Trọng số IPS là tỷ số xác suất của chính sách đích và chính sách ghi log tại hành động đã chọn; SNIPS chuẩn hóa theo tổng trọng số; Trọng số tập trung có thể làm giảm kích thước mẫu hiệu dụng
+Ước lượng tác động trên chuỗi thời gian bằng đối chứng tổng hợp|AP15|Đối chứng tổng hợp xấp xỉ chuỗi chưa can thiệp bằng tổ hợp các donor; Sai số khớp trước cao làm chênh lệch về sau khó diễn giải; Donor bị ảnh hưởng bởi can thiệp có thể làm sai đối chứng; Kiểm tra placebo và bỏ donor giúp khảo sát độ nhạy
+Dự báo chuỗi nhu cầu gián đoạn bằng Croston và SBA|AP16|Croston làm mượt độ lớn nhu cầu khác 0 và khoảng cách giữa các lần có nhu cầu riêng; SBA hiệu chỉnh thiên lệch trong ước lượng tốc độ nhu cầu của Croston; Tuần có nhu cầu bằng 0 vẫn thuộc bài toán dự báo; Đối chiếu tổng theo kỳ giúp nhìn lỗi mà MAE theo tuần có thể bỏ qua
 @ops
 Tái lập và theo dõi|OP01|Version code, dữ liệu và mô hình; Experiment tracking với MLflow; Model registry; DVC
 Phục vụ mô hình|OP02 OP04|REST và gRPC; Suy luận batch và online; Container; Triton Inference Server và vLLM; Autoscaling
@@ -170,6 +226,10 @@ Trách nhiệm và bền vững|OP05 OP11|Model card; Quản trị rủi ro; Nă
 Demo và phản hồi|OP09|Gradio và Streamlit; Thu phản hồi người dùng
 Triển khai inference trên Kubernetes|OP12|Service và Deployment; Readiness khi nạp model; Đo gián đoạn khi rollout và rollback
 Theo dõi một yêu cầu inference qua nhiều dịch vụ|OP13|Trace context qua ranh giới HTTP; Đo độ trễ theo chặng; Nhãn metric có số giá trị hữu hạn
+Triển khai canary với cổng kiểm tra và rollback|OP14|Đo riêng bản ổn định và canary; Ngưỡng kèm điều kiện đủ mẫu; Xác minh phiên bản phục vụ sau rollback
+Theo dõi chất lượng mô hình khi nhãn đến muộn|OP15|Chỉ số drift có thể có trước khi nhãn xuất hiện; Chất lượng cần đối chiếu dự đoán với nhãn trên cùng mẫu; Gom theo ngày dự đoán giúp so các nhóm có chung thời gian chờ; Độ phủ theo nhóm giúp phát hiện lỗi do chỉ chấm các ca có nhãn sớm
+So sánh bản suy luận mới bằng shadow traffic|OP16|Shadow traffic gửi bản sao tới bản ứng viên nhưng phản hồi người dùng đến từ bản ổn định; Đo sai khác cần ghép cùng request giữa hai phiên bản; Ca không có phản hồi shadow cần báo trong độ phủ; Tải nhân đôi và tác dụng phụ cần được cô lập trong phép thử
+Đo goodput của dịch vụ suy luận dưới tải tăng dần|OP17|Nhịp đến mô tả yêu cầu được đưa vào hệ thống theo thời gian; Goodput đếm kết quả đạt điều kiện trên mỗi giây; p95 của phản hồi thành công cần đọc cùng timeout và lượt bị bỏ; Hàng đợi dài có thể giữ throughput nhưng làm nhiều kết quả trễ hạn
 @research
 Đọc và tìm paper|RE01|Cấu trúc một paper; Đọc ba lượt; Tìm paper qua arXiv và Semantic Scholar; Ghi chú và tổng hợp
 Thiết kế thí nghiệm|RE01 RE03|Giả thuyết; Baseline mạnh; Ablation; Nhiều seed và độ bất định; Kiểm định thống kê
@@ -179,6 +239,10 @@ Benchmark và dữ liệu|RE05|Thiết kế benchmark; Nhiễm bẩn dữ liệu
 Cộng đồng mở|RE06|Mã nguồn mở; Hugging Face Hub; Giấy phép
 Ngân sách suy luận trong benchmark|RE05 RE07|So cùng model và tập test; Chọn trước giới hạn token và lượt gọi; Chấm bằng công thức cố định khi có đáp án; Đo chất lượng theo nhóm độ khó và chi phí thêm
 Tổng quan tài liệu có thể tái lập|RE08|Truy vấn và ngày tìm; Tiêu chí sàng lọc và khử trùng; Bảng bằng chứng và điều kiện so sánh
+Ghi trước giả thuyết và quy tắc chọn kết quả|RE09|Chỉ số chính và quy tắc ra quyết định; Lưu kế hoạch trước khi xem test; Ghi sai lệch và phân tích khám phá
+Kiểm toán benchmark bằng phát hiện mẫu gần trùng|RE10|Hash phát hiện bản trùng theo quy tắc chuẩn hóa đã chọn; Mức giống n-gram giúp tìm bản chỉnh sửa nhẹ; Mẫu biểu dùng chung có thể gây báo trùng nhầm; Chênh lệch điểm giữa hai nhóm còn phụ thuộc độ khó và thành phần của mẫu
+Thiết kế ablation 2×2 để tách hiệu ứng tương tác|RE11|Thiết kế 2×2 cần đủ bốn tổ hợp của hai yếu tố; Hiệu ứng của một thành phần có thể khác tùy trạng thái thành phần kia; So hai chênh lệch cùng chiều giúp đọc tương tác; Dùng nhiều seed giúp thấy mức ổn định của hiệu ứng quan sát được
+Chọn cấu hình từ biên Pareto của chất lượng và độ trễ|RE12|Một điểm bị lấn át nếu có cấu hình khác ít nhất ngang ở mọi metric và hơn ở một metric; Biên Pareto phụ thuộc workload và tập cấu hình khảo sát; Ngưỡng nghiệp vụ quyết định điểm nào khả thi; Kết quả gần nhau cần đọc cùng biến thiên phép đo
 @data
 Lưu trữ|DE01|Data lake, data warehouse và lakehouse; Parquet và Arrow; Iceberg và Delta Lake; Phân vùng dữ liệu
 Biến đổi dữ liệu|DE02|ETL và ELT; dbt; Nạp tăng dần; Idempotency; Mô hình dữ liệu hình sao
@@ -190,6 +254,10 @@ Gán nhãn|DE07|Label Studio; Độ đồng thuận giữa người gán; Confid
 Thu thập và quản trị|DE08|Crawling có trách nhiệm; Giấy phép dữ liệu; Thông tin cá nhân (PII); Datasheet
 Đồng bộ dữ liệu bằng change data capture|DE09|Snapshot và dòng thay đổi từ WAL; Offset, thứ tự và khóa; Phát lại và đối chiếu với full rebuild
 Phiên bản bảng bằng snapshot Iceberg|DE10|Đọc metadata và snapshot ID; Time travel cho báo cáo; Kiểm tra tương thích khi thêm cột
+Kiểm thử tiến hóa schema của sự kiện với Avro|DE11|Quy tắc phân giải writer và reader schema; Giá trị mặc định khi reader thiếu trường từ writer; Ma trận tương thích trước khi đổi producer
+Ghi lineage của pipeline theo lần chạy với OpenLineage|DE12|Job đại diện cho định nghĩa tác vụ, còn Run đại diện cho một lần thực thi; Dùng cùng định danh Dataset ở nơi ghi và nơi đọc giúp nối phụ thuộc; Sự kiện thất bại kết thúc một lần chạy và lần thử mới nhận run ID riêng; Lineage cấp bảng cho biết luồng phụ thuộc giữa các dataset
+Kiểm thử cửa sổ event time với watermark và dữ liệu đến muộn|DE13|Cửa sổ event time dựa vào thời điểm xảy ra ở nguồn; Watermark ước lượng mức hoàn tất theo event time; Trigger quyết định khi nào có đầu ra và allowed lateness quyết định còn nhận sự kiện muộn bao lâu; Chế độ tích lũy yêu cầu đích đọc hiểu giá trị mới thay cho giá trị cũ
+Tối ưu bố trí row group Parquet cho truy vấn có bộ lọc|DE14|Bộ đọc có thể bỏ qua row group khi min–max loại được điều kiện; Xếp dữ liệu theo cột lọc có thể thu hẹp miền giá trị mỗi nhóm; Row group ảnh hưởng song song hóa, nén và độ chi tiết khi bỏ qua; Tốc độ đọc lại còn phụ thuộc cache của hệ điều hành
 @sys
 Phần cứng AI|SY01|CPU, GPU, TPU và NPU; Phân cấp bộ nhớ và băng thông; Mô hình roofline; Kết nối NVLink và PCIe
 Profiling|SY01|PyTorch Profiler; Nsight Systems; Nút thắt I/O và tiền xử lý
@@ -200,6 +268,10 @@ Serving LLM|SY04 SY07|KV cache; PagedAttention; Continuous batching; Speculative
 Edge và nhúng|SY05 SY08 SY09|TensorRT; ExecuTorch; LiteRT; Jetson; TinyML trên vi điều khiển
 Benchmark|SY04|MLPerf; Độ trễ p95 và p99; Throughput; Năng lượng
 Đọc mô hình roofline cho kernel|SY10|Arithmetic intensity theo cấp bộ nhớ; Trần băng thông và tính toán; Dùng số đo để kiểm tra tối ưu kernel
+Gộp lô động cho suy luận không trạng thái|SY11|Hàng đợi và cửa sổ gom lô; Tải đều và tải dồn; Đánh đổi throughput và p95 đầu cuối
+Xuất mô hình PyTorch với miền kích thước đầu vào động|SY12|Các chiều dùng chung ký hiệu có thể bị ràng buộc bằng nhau; Một artifact có thể chấp nhận nhiều kích thước trong miền đã khai báo; Chạy thành công với shape ví dụ mới xác nhận một trường hợp; So đầu ra với eager giúp phát hiện sai lệch trên shape ít gặp
+Điều chỉnh số luồng suy luận ONNX Runtime trên CPU|SY13|Intra-op threads chia việc trong một toán tử; Nhiều phiên có thể tạo nhiều nhóm luồng riêng; Thêm luồng có thể tăng tranh chấp khi vượt tài nguyên CPU; Cấu hình tốt cho latency một request có thể khác cấu hình tốt cho throughput
+Đo chi phí sao chép dữ liệu với ONNX Runtime I/O Binding|SY14|Cách cấp đầu vào và đầu ra quyết định thời điểm sao chép qua thiết bị; I/O Binding cho phép chỉ định vị trí đầu vào và đầu ra; Chạy bất đồng bộ cần đồng bộ để phép đo bao trùm công việc thật; Lợi ích phụ thuộc nơi dữ liệu được tạo và sử dụng
 @audio
 Tín hiệu số|AU01|PCM, bit depth, số kênh và biên độ; Nyquist, aliasing và lọc trước khi hạ sample rate; STFT, window và hop size; Log-mel, MFCC và thông số tiền xử lý theo checkpoint; Clipping, khoảng im lặng và kiểm tra thời lượng
 Nhận dạng giọng nói|AU02 AU10|CTC với blank và gộp nhãn lặp; Whisper encoder–decoder và token điều khiển ngôn ngữ; Conformer kết hợp convolution và attention trong encoder; Giải mã greedy và beam search; wav2vec 2.0 cho biểu diễn tự giám sát; Fine-tuning theo miền và đánh giá ngoài miền
@@ -215,6 +287,10 @@ Khử nhiễu và tách nguồn|AU11|SNR, tiếng vang và điều kiện micro;
 Embedding, codec và sinh âm thanh|AU12|CLAP và truy hồi audio bằng văn bản; Phân loại zero-shot theo mô tả; Neural audio codec và biểu diễn rời rạc; AudioGen và MusicGen; Recall@K cho truy hồi và chấm nghe độ bám prompt cho sinh âm thanh
 Dịch lời nói và tạo phụ đề song ngữ|AU13|Dịch lời nói trực tiếp và qua ASR; Lỗi chép lời và lỗi nghĩa bản dịch; Căn chỉnh thời gian cho phụ đề song ngữ
 Gọi API chép lời và tổng hợp giọng nói|AU14|Upload tệp cho speech-to-text; Tạo âm thanh với giọng có sẵn; Kiểm thử chất lượng, định dạng và lỗi đầu vào
+Căn chỉnh từ với âm thanh bằng forced alignment|AU15|Forced alignment với lời chép có sẵn; Từ điển và model theo ngôn ngữ; Sai số ranh giới và độ phủ khi căn chỉnh
+Chuẩn hóa âm lượng và đo ảnh hưởng lên ASR đa ngôn ngữ|AU16|LUFS tích hợp phản ánh âm lượng trên một đoạn và dBTP đo đỉnh ước lượng giữa các mẫu; Méo do clipping vẫn còn sau khi giảm gain; Tệp chuẩn hóa cần được đo lại để kiểm tra mục tiêu và trần đỉnh; Các bản biến đổi của một clip dùng chung transcript để so cặp ở từng ngôn ngữ
+Đo lỗi ASR chép chữ trong đoạn không có lời|AU17|Đoạn im lặng hoặc có nhạc vẫn có thể sinh chữ từ ASR; VAD giảm phần audio cần giải mã nhưng có thể cắt mất lời nhỏ; Mốc của đoạn cắt cần quy về timeline gốc trước khi chấm; Tỷ lệ đoạn sinh chữ và WER/CER giúp phát hiện hai kiểu lỗi khác nhau
+Tăng nhận dạng tên riêng bằng danh sách từ gợi ý|AU18|Contextual biasing thay đổi ưu tiên lúc giải mã; Danh sách gợi ý cần đến từ bối cảnh có thật tại lúc sử dụng; Từ gần âm giúp đo lỗi chép tên không được nói; WER hoặc CER tổng hợp có thể che lỗi ở tên riêng
 @graph
 Lý thuyết đồ thị|GR01 MA08|Biểu diễn đồ thị; Độ đo trung tâm; Phát hiện cộng đồng; Random walk
 Embedding đồ thị|GR01 GR06|DeepWalk và node2vec; TransE và RotatE
@@ -223,6 +299,10 @@ Tác vụ trên đồ thị|GR02 GR03|Phân loại nút; Dự đoán liên kết
 Đồ thị tri thức|GR04|RDF; SPARQL; Ontology; Entity resolution
 GraphRAG|GR05|Trích xuất thực thể và quan hệ; Truy hồi subgraph; Tóm tắt cộng đồng
 Phân loại toàn đồ thị và pooling|GR07|Nhãn toàn đồ thị; Batching và sum hoặc mean pooling; Kiểm tra bất biến khi đổi thứ tự nút
+Phát hiện cộng đồng và đo độ ổn định|GR08|Mục tiêu modularity và resolution; Kiểm tra liên thông trong cộng đồng; Độ ổn định phân hoạch qua seed
+Đánh giá GraphSAGE trên nút mới ngoài đồ thị huấn luyện|GR09|GraphSAGE dùng hàm tổng hợp dùng chung cho các nút; Nút mới có thể dùng đặc trưng và cạnh đã có tại lúc suy luận; Tách nhãn riêng vẫn có thể rò rỉ nếu sampler thấy đồ thị tương lai; Baseline MLP giúp đo phần giá trị thêm từ lân cận
+Học biểu diễn trên đồ thị có nhiều loại nút và cạnh|GR10|Đồ thị dị thể biểu diễn riêng kiểu nút và quan hệ; Hai loại cạnh giữa cùng cặp nút có thể mang tín hiệu khác nhau; Gộp cạnh tạo baseline cho lợi ích của việc giữ ngữ nghĩa quan hệ; Snapshot dự đoán chỉ chứa cạnh và đặc trưng đã biết lúc đó
+Kiểm tra tính hợp lệ của đồ thị RDF bằng SHACL|GR11|SHACL mô tả ràng buộc dùng khi xác thực đồ thị RDF; Target xác định các nút được kiểm tra; Cardinality đếm giá trị của thuộc tính trên mỗi nút; Báo cáo có thể trỏ về nút và thuộc tính gây vi phạm
 @safety
 Đánh giá|SA01 SA04|Thiết kế eval theo bối cảnh; Benchmark; LLM-as-judge; Red teaming
 Công bằng|SA02|Metric theo nhóm; Đánh đổi giữa các định nghĩa công bằng; Giảm thiên lệch
@@ -233,6 +313,10 @@ Nguồn gốc nội dung|SA06|Watermark; C2PA; Phát hiện deepfake
 Quản trị và pháp lý|SA05 SA09|NIST AI RMF; EU AI Act; ISO/IEC 42001; Quy trình phát hành
 Eval harness cho agent|SA10|Tác vụ và fixture có phiên bản; Chấm trạng thái cuối và chẩn đoán theo trace; Nhiều lần chạy trên cùng cấu hình; So hồi quy trên tập giữ riêng
 Đánh giá tác vụ có người và AI phối hợp|SA11|Baseline làm thủ công; Cân bằng thứ tự điều kiện; Độ đúng, thời gian và tỷ lệ chấp nhận gợi ý sai
+Đánh giá cơ chế từ chối và chuyển người kiểm tra|SA12|Tỷ lệ tự xử lý và lỗi có điều kiện; Chi phí và tải xem lại; Kiểm tra coverage theo nhóm
+Kiểm tra thiên lệch vị trí khi LLM chấm cặp câu trả lời|SA13|Đảo thứ tự giúp phát hiện lựa chọn thay đổi khi nội dung giữ nguyên; So theo ID câu trả lời vì nhãn A và B đổi chỗ; Người chấm độc lập cung cấp mốc để đọc tỷ lệ nhất quán; Hai lượt nhất quán vẫn có thể cùng lệch khỏi rubric
+Kiểm thử tính bất biến khi diễn đạt lại yêu cầu|SA14|Một thay đổi hình thức có thể giữ nguyên quyết định mong đợi; Phủ định hoặc đổi điều kiện thường đòi hỏi thay đổi kết quả; Hai câu trả lời có thể nhất quán dù cùng sai; Chia theo kiểu biến đổi giúp xác định hành vi nào cần sửa
+Đo bất định giữa các nhóm khi mỗi người có nhiều bản ghi|SA15|Các bản ghi từ cùng một người có thể chia sẻ nguồn lỗi; Bootstrap theo cụm lấy lại toàn bộ bản ghi của đơn vị lấy mẫu; Số dòng lớn có thể che việc một nhóm có rất ít người; Báo khoảng của chênh lệch trực tiếp giúp đọc mức bất định của so sánh
 @sec
 Mô hình mối đe dọa|SE01|Tài sản cần bảo vệ; Bề mặt tấn công; MITRE ATLAS; OWASP Top 10 cho ứng dụng LLM
 Tấn công ứng dụng LLM|SE02|Prompt injection trực tiếp và gián tiếp; Jailbreak; Rò rỉ dữ liệu; Xử lý đầu ra thiếu an toàn
@@ -241,6 +325,10 @@ Dữ liệu và quyền riêng tư của mô hình|SE04|Data poisoning; Backdoor
 Red teaming|SE05|Lập kế hoạch red team; Công cụ garak và PyRIT; Công bố có trách nhiệm
 Chuỗi cung ứng|SE06|Rủi ro của pickle và safetensors; Ký và kiểm tra artifact; SBOM; Sandbox khi thực thi
 Diễn tập ứng phó sự cố hệ thống AI|SE07|Mốc phát hiện, cô lập và phục hồi; Kiểm tra thu hồi quyền; Tổng kết sự cố và theo dõi hành động
+Xác minh chữ ký artifact mô hình trước khi triển khai|SE08|Xác minh blob bằng khóa công khai tin cậy; Điều kiện chặn trước khi nạp; Kiểm thử artifact thiếu chữ ký hoặc đã thay đổi
+Giảm dữ liệu nhạy cảm trong log và trace của ứng dụng AI|SE09|Thông tin nhạy cảm có thể nằm trong thuộc tính, log body và nội dung ngoại lệ; Loại nội dung tại điểm ghi giúp hạn chế nơi dữ liệu phát tán; Danh sách cho phép cần bao quát cả metadata của luồng lỗi; Kiểm thử dữ liệu đã xuất giúp phát hiện đường ghi ngoài cấu hình dự kiến
+Rà soát phụ thuộc Python và kiểm chứng bản cập nhật bảo mật|SE10|Một gói bắc cầu có thể xuất hiện do phụ thuộc trực tiếp; Cảnh báo gắn với gói và phạm vi phiên bản đã biết; Quét lại giúp xác nhận bản đã sửa trong môi trường được dựng; Bài kiểm tra nạp và suy luận giúp phát hiện lỗi tương thích sau cập nhật
+Kiểm thử cách ly dữ liệu giữa các workspace dùng chung cache AI|SE11|Cùng câu hỏi có thể có kết quả khác nhau giữa các workspace; Phạm vi cache cần phản ánh ranh giới quyền truy cập; Kết quả cũ phải được kiểm tra khi trạng thái quyền thay đổi; Test cần bao gồm ca cache trúng và ca quyền đã bị thu hồi
 @sci
 Mô hình thay thế và thí nghiệm|SC01|Gaussian process; Tối ưu Bayes; Thiết kế thí nghiệm
 Vật lý và PDE|SC02|PINN; Neural operator: FNO, DeepONet; Neural ODE
@@ -249,6 +337,10 @@ Sinh học|SC04|Cấu trúc protein; AlphaFold; Protein language model; Genomics
 Khí hậu và Trái Đất|SC05|Dữ liệu tái phân tích; Dự báo thời tiết bằng ML; Downscaling
 Mô hình đẳng biến|DL12|Tính đẳng biến E(3); Mô hình phân tử 3D
 Đánh giá dự báo thời tiết xác suất|SC06|Dự báo tổ hợp và climatology theo mùa; CRPS theo hạn; Độ bao phủ và độ rộng khoảng dự báo
+Kiểm tra định luật bảo toàn khi dự báo PDE nhiều bước|SC07|Nghiệm dịch tuần hoàn làm tham chiếu; Sai số theo hạn dự báo; Tích phân rời rạc và độ lệch bảo toàn
+Tái tạo trường vật lý từ ít cảm biến bằng POD|SC08|POD xấp xỉ trường bằng một số mode học từ snapshot huấn luyện; Cảm biến đo các hàng của cơ sở trên lưới; Vị trí đo ảnh hưởng đến khả năng khôi phục hệ số; Nhiễu có thể bị khuếch đại khi các mode khó phân biệt từ các điểm đo
+Kiểm chứng bộ giải số bằng nghiệm chế tạo|SC09|Nghiệm chế tạo bắt đầu từ nghiệm đã chọn rồi suy ra bài toán tương ứng; Nguồn và điều kiện biên phải khớp nghiệm dùng làm chuẩn; Bậc hội tụ quan sát được kiểm tra cách cài đặt khi lưới đủ mịn; Sai số ở một lưới đơn chỉ cho biết một điểm trong quá trình tinh chỉnh
+Dùng biến vô thứ nguyên để dự đoán chu kỳ con lắc|SC10|Căn của L chia g có thứ nguyên thời gian; Chu kỳ chia thời gian đặc trưng là đại lượng vô thứ nguyên; Trong mô hình con lắc đã chọn, chu kỳ vô thứ nguyên phụ thuộc góc ban đầu; Kiểm tra đổi đơn vị giúp phát hiện lỗi xử lý đại lượng có thứ nguyên
 @domain
 Y tế|DM01|Ảnh y khoa DICOM và NIfTI; Dữ liệu lâm sàng; Quy định thiết bị y tế; Bảo mật dữ liệu bệnh nhân
 Tài chính|DM02|Phát hiện gian lận; Rủi ro tín dụng; Giải thích quyết định; Quy định và công bằng
@@ -258,6 +350,10 @@ Sản xuất|DM05|Bảo trì dự đoán; Survival analysis; Kiểm tra lỗi b�
 Pháp lý và hành chính|DM06|RAG trên văn bản pháp luật; Trích dẫn điều khoản; Xử lý tiếng Việt
 Lĩnh vực khác||Giáo dục: knowledge tracing và cá nhân hóa; Nông nghiệp: giám sát cây trồng; Năng lượng: dự báo phụ tải; Giao thông: dự báo lưu lượng; Bán lẻ: dự báo nhu cầu
 Dự báo phụ tải điện ngày tới|DM07|Phụ tải theo giờ và đặc trưng lịch; Xử lý chuyển múi giờ và giờ mùa hè; Sai số công suất đỉnh và giờ đỉnh
+Đánh giá mô hình dự báo tuổi thọ còn lại của thiết bị|DM08|Chia tập theo ID thiết bị; Cửa sổ chỉ dùng chu kỳ đã quan sát; Chấm RUL tại chu kỳ cuối được quan sát
+Phát hiện suy giảm thảm thực vật từ ảnh vệ tinh hai thời điểm|DM09|NDVI có thể đổi do đổi mùa, điều kiện quan sát hoặc thay đổi thảm thực vật; Lệch giữa hai ảnh có thể tạo viền thay đổi giả; Điểm ảnh cần quan sát được ở cả hai thời điểm để so sánh; Báo độ phủ cùng metric để thấy phần diện tích bị loại khỏi phép đo
+Chấm cảnh báo bất thường theo sự kiện trong dây chuyền|DM10|Một sự cố kéo dài có nhiều điểm thời gian nhưng vẫn là một sự kiện; Cảnh báo đầu tiên xác định độ trễ phát hiện theo quy tắc đã định; Cảnh báo lặp làm tăng tải xử lý dù không phát hiện thêm sự cố; Cooldown có thể giảm lặp và bỏ sót sự cố khác xuất hiện sát nhau
+Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Đọc đúng ký tự vẫn có thể gán sai dòng giao dịch; Cần ghép dòng trước khi chấm trường bên trong dòng; Dùng kiểu thập phân giúp phép cộng và làm tròn theo quy tắc đã chọn; Đối chiếu tổng là phép kiểm tra bổ sung cho so sánh từng dòng
 `;
 
   const maps = {};
