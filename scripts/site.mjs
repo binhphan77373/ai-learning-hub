@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -54,10 +55,23 @@ function prepareTemplate(template, english) {
     .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
       '<span class="brand-accent">AI</span> Roadmap')
     .replace(catalogMarker, [
-      '<script defer src="assets/content/ui-en.js?v=20261201-6"></script>',
-      '<script defer src="assets/content/content-en.js?v=20261202-2"></script>',
+      '<script defer src="assets/content/ui-en.js"></script>',
+      '<script defer src="assets/content/content-en.js"></script>',
     ].join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
+}
+
+function versionAssets(template, output, versions) {
+  return template.replace(/(\s(?:src|href)=")((?:\.\.\/)?(assets\/(?:[\w.-]+\/)*[\w.-]+))"/g,
+    (_, attribute, url, path) => {
+      let version = versions.get(path);
+      if (!version) {
+        version = createHash("sha256").update(readFileSync(new URL(path, output))).digest("hex").slice(0, 16);
+        versions.set(path, version);
+      }
+      return `${attribute}${url}?v=${version}"`;
+    },
+  );
 }
 
 function pageHtml(template, route, english) {
@@ -72,9 +86,10 @@ if (process.argv[2] === "build") {
   rmSync(output, { recursive: true, force: true });
   cpSync(source, output, { recursive: true });
   const template = readFileSync(index, "utf8");
+  const versions = new Map();
   for (const english of [false, true]) {
     const root = english ? new URL("en/", output) : output;
-    const localizedTemplate = prepareTemplate(template, english);
+    const localizedTemplate = versionAssets(prepareTemplate(template, english), output, versions);
     for (const route of routes) {
       const directory = route ? new URL(`${route}/`, root) : root;
       mkdirSync(directory, { recursive: true });
