@@ -632,6 +632,7 @@
           </aside>
         </div>
       </article>`;
+    initKnowledge(id);
   }
 
   function renderGuideResearch(id) {
@@ -675,16 +676,87 @@
         <div class="roadmap-pet-dock"></div>
       </header>
       <p class="knowledge-intro">${topics.length} chủ đề với ${itemCount} mục kiến thức cần nắm. Học phần liên quan nằm dưới mỗi chủ đề.</p>
-      <ol class="knowledge-topics">${topics
+      <div class="knowledge-controls">
+        <label class="search-field">${icon("search")}
+          <input type="search" data-knowledge-search aria-label="Tìm trong bản đồ kiến thức" aria-controls="${id}-kien-thuc-list" placeholder="Tìm chủ đề, khái niệm, mã học phần…" />
+        </label>
+        <button type="button" class="button secondary" data-knowledge-toggle aria-controls="${id}-kien-thuc-list">Mở tất cả</button>
+      </div>
+      <p class="knowledge-status" role="status" data-knowledge-status></p>
+      <ol class="knowledge-topics" id="${id}-kien-thuc-list">${topics
         .map(
-          (topic, index) => `<li class="knowledge-topic" id="${id}-kien-thuc-${index + 1}">
-          <h3>${esc(topic.title)}</h3>
-          <ul class="knowledge-items">${topic.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-          ${prerequisiteLinks(topic.modules, "")}
+          (topic, index) => `<li class="knowledge-topic" id="${id}-kien-thuc-${index + 1}" data-knowledge-index="${index}">
+          <details><summary>${esc(topic.title)}</summary></details>
         </li>`,
         )
         .join("")}</ol>
     </section>`;
+  }
+
+  function fillKnowledgeTopic(id, card) {
+    const details = card.firstElementChild;
+    if (details.childElementCount > 1) return details;
+    const index = Number(card.dataset.knowledgeIndex);
+    const topic = knowledge[id][index];
+    const anchor = `kien-thuc-${index + 1}`;
+    details.insertAdjacentHTML("beforeend", html`<div class="knowledge-detail">
+      <ul class="knowledge-items">${topic.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+      ${prerequisiteLinks(topic.modules, "")}
+      <a class="knowledge-link" href="chuyen-nganh/${id}/${anchor}/">Liên kết chủ đề</a>
+    </div>`);
+    return details;
+  }
+
+  function initKnowledge(id) {
+    const section = document.getElementById(`${id}-kien-thuc`);
+    if (!section) return;
+    const cards = [...section.querySelectorAll(".knowledge-topic")];
+    const input = section.querySelector("[data-knowledge-search]");
+    const toggle = section.querySelector("[data-knowledge-toggle]");
+    const status = section.querySelector("[data-knowledge-status]");
+    let visibleCards = cards;
+    let index;
+    const allOpen = () => visibleCards.every((card) => card.firstElementChild.open);
+
+    function updateToggle() {
+      toggle.disabled = !visibleCards.length;
+      toggle.textContent = t(visibleCards.length && allOpen() ? "Thu gọn tất cả" : "Mở tất cả");
+    }
+
+    input.addEventListener("input", () => {
+      const terms = searchTerms(searchable(input.value).trim());
+      if (terms.length) {
+        index ??= knowledge[id].map(({ title, items, modules }) => searchable([
+          title, ...items, ...modules.map((code) => `${code} ${moduleById.get(code).name}`),
+        ].join(" ")));
+      }
+      visibleCards = cards.filter((card, position) => {
+        card.hidden = terms.length > 0 && !matches(terms, index[position]);
+        return !card.hidden;
+      });
+      status.textContent = "";
+      if (terms.length) {
+        status.textContent = visibleCards.length
+          ? t`Hiển thị ${visibleCards.length} trong ${cards.length} chủ đề`
+          : t("Không tìm thấy chủ đề");
+      }
+      updateToggle();
+    });
+
+    section.addEventListener("toggle", (event) => {
+      const details = event.target;
+      if (details.open) fillKnowledgeTopic(id, details.parentElement);
+      updateToggle();
+    }, true);
+
+    toggle.addEventListener("click", () => {
+      const open = !allOpen();
+      for (const card of visibleCards) {
+        const details = open ? fillKnowledgeTopic(id, card) : card.firstElementChild;
+        details.open = open;
+      }
+      updateToggle();
+    });
   }
 
   function configureDropdown(element, options) {
@@ -1561,6 +1633,16 @@
     document.querySelectorAll(".is-target").forEach((element) => element.classList.remove("is-target"));
     target.classList.add("is-target");
     if (target.matches(".guide-research")) target.focus({ preventScroll: true });
+    if (target.matches(".knowledge-topic")) {
+      if (target.hidden) {
+        const input = target.closest(".knowledge").querySelector("[data-knowledge-search]");
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+      }
+      const details = fillKnowledgeTopic(state.viewId, target);
+      details.open = true;
+      details.firstElementChild.focus({ preventScroll: true });
+    }
     target.scrollIntoView({ block: "start", behavior: "instant" });
   }
 

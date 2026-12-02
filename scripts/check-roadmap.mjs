@@ -214,18 +214,30 @@ for (const track of tracks) {
 }
 
 // 5. Bản đồ kiến thức: mỗi chuyên ngành có bản đồ, chủ đề không trùng, mục không rỗng
+const normalizedKnowledgeText = (value) => value.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+const knowledgeCoverage = new Set();
 for (const id of Object.keys(knowledge)) needTrack(id, `Bản đồ kiến thức ${id}`);
 for (const track of tracks) {
   const topics = knowledge[track.id] ?? [];
   if (topics.length < 5) errors.push(`Bản đồ kiến thức ${track.id} chỉ có ${topics.length} chủ đề`);
-  const titles = topics.map((topic) => topic.title);
-  const repeatedTitles = titles.filter((title, index) => titles.indexOf(title) !== index);
-  if (repeatedTitles.length) errors.push(`Bản đồ kiến thức ${track.id} trùng chủ đề: ${repeatedTitles.join(", ")}`);
+  const titles = new Set();
   for (const topic of topics) {
-    topic.modules.forEach((id) => needModule(id, `Bản đồ kiến thức ${track.id} › ${topic.title}`));
-    if (topic.items.length < 2 || topic.items.some((item) => !item)) {
-      errors.push(`Bản đồ kiến thức ${track.id} › ${topic.title} có mục rỗng hoặc quá ít`);
+    const where = `Bản đồ kiến thức ${track.id} › ${topic.title}`;
+    const title = normalizedKnowledgeText(topic.title);
+    if (!title) errors.push(`Bản đồ kiến thức ${track.id} có chủ đề thiếu tên`);
+    if (titles.has(title)) errors.push(`${where} trùng tên`);
+    titles.add(title);
+
+    const moduleIds = new Set(topic.modules);
+    if (moduleIds.size !== topic.modules.length) errors.push(`${where} có học phần trùng`);
+    for (const id of moduleIds) {
+      needModule(id, where);
+      if (moduleById.get(id)?.track === track.id) knowledgeCoverage.add(id);
     }
+
+    const items = topic.items.map(normalizedKnowledgeText);
+    if (items.length < 2 || items.includes("")) errors.push(`${where} có mục rỗng hoặc quá ít`);
+    if (new Set(items).size !== items.length) errors.push(`${where} có mục kiến thức trùng`);
   }
 }
 
@@ -238,6 +250,7 @@ console.log(
   `${tracks.length} chuyên ngành · ${modules.length} học phần · ${resources.length} tài liệu · ${projects.length} dự án · ${paths.length} hướng học`,
 );
 console.log(`Bản đồ kiến thức: ${topicTotal} chủ đề, ${itemTotal} mục`);
+console.log(`Độ phủ bản đồ kiến thức: ${knowledgeCoverage.size}/${modules.length} học phần có liên kết từ bản đồ chuyên ngành`);
 const researchTotal = Object.values(research).reduce((sum, sections) => sum + sections.length, 0);
 console.log(`Nghiên cứu chuyên sâu: ${researchTotal} chủ đề trên ${Object.keys(research).length} chuyên ngành`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);

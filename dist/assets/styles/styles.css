@@ -1159,7 +1159,7 @@ dialog::backdrop {
   font-size: 1.26rem;
   letter-spacing: -0.005em;
 }
-.guide-body ol {
+.guide-body > ol {
   padding-left: 24px;
   margin: 12px 0 0;
 }

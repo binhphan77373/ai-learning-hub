@@ -146,7 +146,7 @@ Hợp nhất cảm biến|RB08 RB14|Camera, LiDAR, IMU và radar; Đồng bộ t
 Nhận thức 2D|RB05 CV03 CV04 CV05|Phát hiện vật thể; Phân vùng; Theo dõi vật thể; Ước lượng pose vật thể; Nhận dạng từ vựng mở
 Nhận thức 3D|CV10 CV11 CV15 CV16|Ước lượng độ sâu; Tái dựng 3D; Xử lý point cloud với Open3D và PCL; Phát hiện vật thể 3D; Occupancy và BEV
 Định vị và bản đồ|RB04|Odometry; SLAM bằng LiDAR và camera; Occupancy grid; Định vị trên bản đồ (AMCL); Loop closure
-Lập kế hoạch và thao tác|RB04 RB06 RB10|Global và local planner; Nav2; RRT và PRM; Tối ưu quỹ đạo; MoveIt 2; Lập kế hoạch gắp và kiểm tra va chạm
+Lập kế hoạch và thao tác|RB04 RB06 RB10 RB11|Global và local planner; Nav2; RRT và PRM; Tối ưu quỹ đạo; MoveIt 2; Lập kế hoạch gắp và kiểm tra va chạm
 Triển khai edge và tăng tốc suy luận|CV07 SY09 RB15|TensorRT; ONNX Runtime; NVIDIA Isaac ROS; Jetson; Ngân sách độ trễ; Truyền dữ liệu zero-copy
 Bộ não robot|RB07 RB17|LLM lập kế hoạch nhiệm vụ; VLM nhận dạng và grounding; Vision-language-action (VLA); Imitation learning; Sim-to-real
 Mô phỏng|RB03 RB12 RB15|Gazebo; Isaac Sim; MuJoCo; Domain randomization; Digital twin
@@ -303,7 +303,7 @@ Kiểm toán benchmark bằng phát hiện mẫu gần trùng|RE10|Hash phát hi
 Thiết kế ablation 2×2 để tách hiệu ứng tương tác|RE11|Thiết kế 2×2 cần đủ bốn tổ hợp của hai yếu tố; Hiệu ứng của một thành phần có thể khác tùy trạng thái thành phần kia; So hai chênh lệch cùng chiều giúp đọc tương tác; Dùng nhiều seed giúp thấy mức ổn định của hiệu ứng quan sát được
 Chọn cấu hình từ biên Pareto của chất lượng và độ trễ|RE12|Một điểm bị lấn át nếu có cấu hình khác ít nhất ngang ở mọi metric và hơn ở một metric; Biên Pareto phụ thuộc workload và tập cấu hình khảo sát; Ngưỡng nghiệp vụ quyết định điểm nào khả thi; Kết quả gần nhau cần đọc cùng biến thiên phép đo
 Kiểm tra chất lượng tương đương sau khi tối ưu mô hình|RE13|Biên tương đương cần có lý do từ bài toán trước khi đo; TOST kiểm tra hai phía của vùng chấp nhận; Thiếu bằng chứng về khác biệt vẫn có thể đi cùng khoảng quá rộng để kết luận tương đương; Ghép cặp dùng chung mẫu nhưng các đơn vị chênh lệch vẫn cần độc lập
-Tính số giờ cần đo khi chưa quan sát thấy lỗi|RE14|Đơn vị của tốc độ phụ thuộc đơn vị thời gian quan sát; Với 0 lỗi cận trên giảm một nửa khi thời lượng tăng gấp đôi; Phát lại cùng một đoạn ghi âm qua bộ phát hiện tất định tạo ra các lần thử phụ thuộc; Khi đã có lỗi cần dùng cận cho số đếm quan sát được
+Tính số giờ cần đo khi chưa quan sát thấy lỗi|RE14|Đơn vị của tốc độ phụ thuộc đơn vị thời gian quan sát; Với mô hình Poisson tốc độ không đổi và cùng mức tin cậy, cận trên của tốc độ sau 0 lỗi giảm một nửa khi thời lượng quan sát tăng gấp đôi; Phát lại cùng một đoạn ghi âm qua bộ phát hiện tất định tạo ra các lần thử phụ thuộc; Khi đã có lỗi cần dùng cận cho số đếm quan sát được
 Bootstrap ghép cặp theo cụm thí nghiệm|RE03|Các câu hỏi dựa trên cùng một tài liệu có thể chia sẻ nguồn sai số; Lấy mẫu lại theo cụm giữ các quan sát phụ thuộc đi cùng nhau; Dùng cùng cụm ở hai mô hình trong mỗi lượt lấy mẫu lại giữ phép so ghép cặp
 Chọn cách gộp điểm theo đơn vị suy rộng|RE03 RE05|Trung bình theo câu hỏi cho tài liệu có nhiều câu hỏi thêm trọng số; Trung bình điểm từng tài liệu cho mỗi tài liệu trọng số bằng nhau; Chọn cách gộp trước khi chấm để khớp với đối tượng cần suy rộng kết quả
 Điều chỉnh kiểm định nhiều giả thuyết bằng Holm|RE03 RE09|Một họ kiểm định gồm các giả thuyết dùng chung để đưa ra kết luận xác nhận; Holm sắp xếp p-value tăng dần và xét từng giá trị với ngưỡng theo số giả thuyết còn lại; Khi một bước không vượt qua ngưỡng, các giả thuyết từ bước đó trở đi đều chưa đủ bằng chứng để bác bỏ
@@ -442,7 +442,7 @@ Thương mại điện tử|DM03|Tìm kiếm sản phẩm; Learning to rank; Cá
 Viễn thám|DM04|Ảnh vệ tinh đa phổ; Hệ tọa độ; Rò rỉ không gian
 Sản xuất|DM05|Bảo trì dự đoán; Survival analysis; Kiểm tra lỗi bằng ảnh
 Pháp lý và hành chính|DM06|RAG trên văn bản pháp luật; Trích dẫn điều khoản; Xử lý tiếng Việt
-Lĩnh vực khác||Giáo dục: knowledge tracing và cá nhân hóa; Nông nghiệp: giám sát cây trồng; Năng lượng: dự báo phụ tải; Giao thông: dự báo lưu lượng; Bán lẻ: dự báo nhu cầu
+Lĩnh vực khác|DM04 DM07 AP01|Giáo dục: knowledge tracing và cá nhân hóa; Nông nghiệp: giám sát cây trồng; Năng lượng: dự báo phụ tải; Giao thông: dự báo lưu lượng; Bán lẻ: dự báo nhu cầu
 Dự báo phụ tải điện ngày tới|DM07|Phụ tải theo giờ và đặc trưng lịch; Xử lý chuyển múi giờ và giờ mùa hè; Sai số công suất đỉnh và giờ đỉnh
 Đánh giá mô hình dự báo tuổi thọ còn lại của thiết bị|DM08|Chia tập theo ID thiết bị; Cửa sổ chỉ dùng chu kỳ đã quan sát; Chấm RUL tại chu kỳ cuối được quan sát
 Phát hiện suy giảm thảm thực vật từ ảnh vệ tinh hai thời điểm|DM09|NDVI có thể đổi do đổi mùa, điều kiện quan sát hoặc thay đổi thảm thực vật; Lệch giữa hai ảnh có thể tạo viền thay đổi giả; Điểm ảnh cần quan sát được ở cả hai thời điểm để so sánh; Báo độ phủ cùng metric để thấy phần diện tích bị loại khỏi phép đo

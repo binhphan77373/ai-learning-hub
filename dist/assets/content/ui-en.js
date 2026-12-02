@@ -1,6 +1,13 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Tìm trong bản đồ kiến thức": "Search the knowledge map",
+  "Tìm chủ đề, khái niệm, mã học phần…": "Search topics, concepts or module codes…",
+  "Mở tất cả": "Expand all",
+  "Thu gọn tất cả": "Collapse all",
+  "Không tìm thấy chủ đề": "No topics found",
+  "Hiển thị {X0} trong {X1} chủ đề": "Showing {X0} of {X1} topics",
+  "Liên kết chủ đề": "Link to topic",
   "Cho Cú La Bàn nhảy": "Make Compass Owl jump",
   "Agent và đánh giá": "Agents and evaluation",
   "Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành.": "A self-study AI roadmap with diagrams, specialization guides, and hands-on projects.",
