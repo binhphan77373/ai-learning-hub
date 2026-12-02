@@ -208,6 +208,7 @@ const grouped = groups.flatMap(([, ids]) => ids.split(" "));
 const mapped = [...foundations, ...branches.flatMap(([, ids]) => ids.split(" "))];
 for (const track of tracks) {
   if (!guideIds.has(track.id)) errors.push(`Chuyên ngành ${track.id} chưa có hướng dẫn`);
+  if (!research[track.id]?.length) errors.push(`Chuyên ngành ${track.id} chưa có nghiên cứu chuyên sâu`);
   if (!grouped.includes(track.id)) errors.push(`Chuyên ngành ${track.id} chưa thuộc nhóm hướng dẫn nào`);
   if (!mapped.includes(track.id)) errors.push(`Chuyên ngành ${track.id} chưa có trên sơ đồ nhánh`);
 }
@@ -237,6 +238,8 @@ console.log(
   `${tracks.length} chuyên ngành · ${modules.length} học phần · ${resources.length} tài liệu · ${projects.length} dự án · ${paths.length} hướng học`,
 );
 console.log(`Bản đồ kiến thức: ${topicTotal} chủ đề, ${itemTotal} mục`);
+const researchTotal = Object.values(research).reduce((sum, sections) => sum + sections.length, 0);
+console.log(`Nghiên cứu chuyên sâu: ${researchTotal} chủ đề trên ${Object.keys(research).length} chuyên ngành`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);
 console.log(`Xu thế AI: ${trends.length} bài`);
 for (const track of tracks) {

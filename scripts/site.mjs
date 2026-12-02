@@ -46,7 +46,7 @@ const catalogMarker = "<!-- English catalog -->";
 
 function prepareTemplate(template, english) {
   if (!template.includes(baseTag)) throw new Error(`dist/index.html thiếu ${baseTag}`);
-  if (!english) return template.replace(catalogMarker, "");
+  if (!english) return template.replace(`    ${catalogMarker}\n`, "");
   return window.AI_LOCALE.translateMarkup(template, window.AI_UI_EN)
     .replace('<html lang="vi">', '<html lang="en">')
     .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
@@ -55,7 +55,7 @@ function prepareTemplate(template, english) {
       '<span class="brand-accent">AI</span> Roadmap')
     .replace(catalogMarker, [
       '<script defer src="assets/content/ui-en.js"></script>',
-      '<script defer src="assets/content/content-en.js?v=20261201-5"></script>',
+      '<script defer src="assets/content/content-en.js?v=20261202-2"></script>',
     ].join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
 }
