@@ -79,7 +79,8 @@
     <main id="main" class="shell" tabindex="-1">
       <div id="roadmap-view" class="view">
         <section class="editorial-hero" aria-labelledby="hero-title">
-          <div>
+          <div class="roadmap-pet-host">
+            <div class="roadmap-pet-dock"></div>
             <h1 id="hero-title">Lộ trình tự học AI</h1>
             <p>
               Bản đồ kiến thức AI từ khái niệm, Python, toán, Machine Learning và Deep Learning đến
@@ -103,7 +104,8 @@
         </section>
 
         <section id="planner" class="planner" aria-labelledby="planner-title">
-          <div class="planner-head">
+          <div class="planner-head roadmap-pet-host">
+            <div class="roadmap-pet-dock"></div>
             <h2 id="planner-title" tabindex="-1">Lộ trình của bạn</h2>
             <p>
               Chọn mục tiêu để xem các học phần cần học, xếp theo thứ tự tiên quyết.
@@ -135,7 +137,8 @@
         aria-labelledby="maps-title"
         hidden
       >
-        <header class="map-intro">
+        <header class="map-intro roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <h1 id="maps-title">Sơ đồ lộ trình AI</h1>
           <p>Chọn chuyên ngành, lần theo chuỗi tiên quyết hoặc xem các bước triển khai dự án.</p>
         </header>
@@ -157,7 +160,8 @@
 
       <section id="table-view" class="view library-view" aria-labelledby="table-title" hidden>
         <div class="section-heading">
-          <div>
+          <div class="roadmap-pet-host">
+            <div class="roadmap-pet-dock"></div>
             <h1 id="table-title" tabindex="-1">Bảng học phần</h1>
             <p>
               Lọc theo chuyên ngành hoặc cấp độ. Xuất kết quả hiện tại để mở trong Google Sheets
@@ -222,7 +226,8 @@
       </section>
 
       <section id="paths-view" class="view library-view" aria-labelledby="paths-title" hidden>
-        <div class="page-intro">
+        <div class="page-intro roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="compass"></span> Chọn mục tiêu</div>
           <h1 id="paths-title">Hướng học theo vai trò</h1>
           <p>
@@ -234,7 +239,8 @@
       </section>
 
       <section id="projects-view" class="view library-view" aria-labelledby="projects-title" hidden>
-        <div class="page-intro">
+        <div class="page-intro roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="flask"></span> Xây hồ sơ dự án</div>
           <h1 id="projects-title">Dự án thực hành</h1>
           <p>
@@ -279,7 +285,8 @@
       ></section>
 
       <section id="trends-view" class="view trends-view" aria-labelledby="trends-title" hidden>
-        <header class="trends-intro">
+        <header class="trends-intro roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <h1 id="trends-title" tabindex="-1">Xu thế AI</h1>
           <p>Khám phá các hướng AI qua khái niệm, bài thực hành và tài liệu gốc.</p>
         </header>
@@ -295,7 +302,8 @@
         aria-labelledby="resources-title"
         hidden
       >
-        <div class="page-intro">
+        <div class="page-intro roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="book"></span> Thư viện tự học</div>
           <h1 id="resources-title">Tài liệu học AI</h1>
           <p>
@@ -376,7 +384,7 @@
     </button>
     <button type="button" class="roadmap-pet" aria-label="Cho Cú La Bàn nhảy" title="Cho Cú La Bàn nhảy" hidden>
       <span class="roadmap-pet-frame" aria-hidden="true">
-        <img src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" draggable="false" />
+        <img src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
       </span>
     </button>
     <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">

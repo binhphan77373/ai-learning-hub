@@ -3,6 +3,7 @@
 (() => {
   const pet = document.querySelector(".roadmap-pet");
   const sprite = pet.querySelector("img");
+  const floatingAnchor = pet.nextElementSibling;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   // Atlas: 8 cột, 5 hàng theo thứ tự nghỉ, chào, nhảy và 16 hướng nhìn.
   const animations = {
@@ -13,6 +14,32 @@
   let state = "idle";
   let timer;
   let pointerFrame;
+  let docks = [];
+  const visibleDocks = new Set();
+  const dockObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= 0.9) visibleDocks.add(entry.target);
+      else visibleDocks.delete(entry.target);
+    }
+    placePet(docks.find((dock) => visibleDocks.has(dock)));
+  }, { rootMargin: "-90px 0px 0px", threshold: 0.9 });
+
+  function placePet(dock) {
+    if (dock ? pet.parentElement === dock : pet.nextElementSibling === floatingAnchor) return;
+    const focused = document.activeElement === pet;
+    if (dock) dock.append(pet);
+    else floatingAnchor.before(pet);
+    if (focused) pet.focus({ preventScroll: true });
+  }
+
+  function watchDocks() {
+    dockObserver.disconnect();
+    dockObserver.takeRecords();
+    visibleDocks.clear();
+    docks = [...document.querySelectorAll(".view:not([hidden]) .roadmap-pet-dock")];
+    placePet();
+    for (const dock of docks) dockObserver.observe(dock);
+  }
 
   function showFrame(row, column) {
     sprite.style.transform = `translate(${-column * 12.5}%, ${-row * 20}%)`;
@@ -59,7 +86,9 @@
 
   function start() {
     pet.hidden = false;
+    watchDocks();
     syncMotion();
+    document.addEventListener("roadmap-view-change", watchDocks);
     document.addEventListener("visibilitychange", syncMotion);
     reducedMotion.addEventListener("change", syncMotion);
     document.addEventListener("pointermove", (event) => {

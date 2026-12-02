@@ -107,7 +107,7 @@
   border-top: 1px solid #ecf0f7;
   scroll-margin-top: 92px;
 }
-.knowledge > h2 {
+.knowledge h2 {
   font-size: 1.26rem;
 }
 .knowledge-intro {
@@ -265,6 +265,31 @@
 }
 body:has(dialog[open]) .roadmap-pet {
   visibility: hidden;
+}
+.roadmap-pet-host {
+  display: flow-root;
+}
+.roadmap-pet-dock {
+  float: inline-end;
+  width: clamp(54px, 8vw, 96px);
+  aspect-ratio: 12 / 13;
+  margin-inline-start: clamp(8px, 1.5vw, 20px);
+}
+.roadmap-pet-dock > .roadmap-pet {
+  position: static;
+  display: block;
+  width: 100%;
+}
+.roadmap-pet-subheading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.roadmap-pet-subheading .roadmap-pet-dock {
+  width: clamp(46px, 6vw, 64px);
+  flex: none;
+  margin: 0;
 }
 .roadmap-pet-frame {
   position: relative;

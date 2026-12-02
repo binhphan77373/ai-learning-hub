@@ -6,10 +6,18 @@ import { extname } from "node:path";
 
 const source = new URL("../dist/", import.meta.url);
 const index = new URL("index.html", source);
+const contentFiles = {
+  roadmap: "ROADMAP",
+  guides: "AI_GUIDES",
+  diagrams: "AI_MAPS",
+  knowledge: "AI_KNOWLEDGE",
+  "project-plans": "AI_PROJECT_PLANS",
+  trends: "AI_TRENDS",
+};
 // Import these browser data files so Node watch mode also tracks changes to routes and labels.
 const window = globalThis.window = {};
 for (const name of [
-  "content/roadmap", "content/guides", "content/diagrams", "content/knowledge", "content/trends",
+  ...Object.keys(contentFiles).map((name) => `content/${name}`),
   "content/ui-en", "scripts/locale",
 ]) {
   const file = new URL(`assets/${name}.js`, source);
@@ -45,20 +53,34 @@ const previewPath = "chuyen-nganh/audio/en";
 const previewTarget = "en/chuyen-nganh/audio/";
 const catalogMarker = "<!-- English catalog -->";
 
-function prepareTemplate(template, english) {
+function prepareTemplate(template, english, contentBundle) {
   if (!template.includes(baseTag)) throw new Error(`dist/index.html thiếu ${baseTag}`);
+  if (contentBundle) {
+    template = template.replace(/(?:^    <script defer src="assets\/content\/[\w-]+\.js"><\/script>\n)+/m,
+      `    <script defer src="${contentBundle}"></script>\n`);
+  }
   if (!english) return template.replace(`    ${catalogMarker}\n`, "");
+  const catalogs = ['<script defer src="assets/content/ui-en.js"></script>'];
+  if (!contentBundle) catalogs.push('<script defer src="assets/content/content-en.js"></script>');
   return window.AI_LOCALE.translateMarkup(template, window.AI_UI_EN)
     .replace('<html lang="vi">', '<html lang="en">')
     .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
       'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
     .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
       '<span class="brand-accent">AI</span> Roadmap')
-    .replace(catalogMarker, [
-      '<script defer src="assets/content/ui-en.js"></script>',
-      '<script defer src="assets/content/content-en.js"></script>',
-    ].join("\n    "))
+    .replace(catalogMarker, catalogs.join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
+}
+
+function bundleStyles(template, output) {
+  return template.replace(/(?:^    <link rel="stylesheet" href="assets\/styles\/[\w-]+\.css" \/>\n)+/m, (links) => {
+    const styles = Array.from(links.matchAll(/href="([^"]+)"/g), ([, path]) =>
+      readFileSync(new URL(path, source), "utf8"),
+    );
+    const path = "assets/styles/site.css";
+    writeFileSync(new URL(path, output), styles.join("\n"));
+    return `    <link rel="stylesheet" href="${path}" />\n`;
+  });
 }
 
 function versionAssets(template, output, versions) {
@@ -85,11 +107,20 @@ if (process.argv[2] === "build") {
   const output = new URL("../pages-build/", import.meta.url);
   rmSync(output, { recursive: true, force: true });
   cpSync(source, output, { recursive: true });
-  const template = readFileSync(index, "utf8");
+  const template = bundleStyles(readFileSync(index, "utf8"), output);
+  const vietnameseData = Object.keys(contentFiles).map((name) =>
+    readFileSync(new URL(`assets/content/${name}.js`, source), "utf8"),
+  ).join("\n");
+  await import(new URL("assets/content/content-en.js", source).href);
+  const { localize } = window.AI_LOCALE.create(window.AI_UI_EN, window.AI_CONTENT_EN);
+  const englishData = Object.fromEntries(Object.values(contentFiles).map((key) => [key, localize(window[key])]));
+  writeFileSync(new URL("assets/content/site-vi.js", output), vietnameseData);
+  writeFileSync(new URL("assets/content/site-en.js", output), `Object.assign(window, ${JSON.stringify(englishData)});\n`);
   const versions = new Map();
   for (const english of [false, true]) {
     const root = english ? new URL("en/", output) : output;
-    const localizedTemplate = versionAssets(prepareTemplate(template, english), output, versions);
+    const contentBundle = `assets/content/site-${english ? "en" : "vi"}.js`;
+    const localizedTemplate = versionAssets(prepareTemplate(template, english, contentBundle), output, versions);
     for (const route of routes) {
       const directory = route ? new URL(`${route}/`, root) : root;
       mkdirSync(directory, { recursive: true });

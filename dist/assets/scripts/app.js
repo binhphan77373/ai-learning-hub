@@ -584,7 +584,8 @@
     $("#guide-view").innerHTML = html`
       <p class="guide-breadcrumb"><a href="./">Lộ trình</a> / ${esc(track.name)}</p>
       <article>
-        <header class="guide-header">
+        <header class="guide-header roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
           <h1 id="guide-title" tabindex="-1">${esc(guide.title)}</h1>
           <p>${esc(guide.start)}</p>
         </header>
@@ -635,7 +636,10 @@
 
   function renderGuideResearch(id) {
     return html`<section class="guide-research" id="${id}-nghien-cuu" tabindex="-1" aria-labelledby="${id}-research-title">
-      <h2 id="${id}-research-title">Nghiên cứu chuyên sâu</h2>
+      <header class="roadmap-pet-subheading">
+        <h2 id="${id}-research-title">Nghiên cứu chuyên sâu</h2>
+        <div class="roadmap-pet-dock"></div>
+      </header>
       ${research[id]
         .map(({ title, paragraphs, table, refs }, index) => html`
         <details class="research-topic"${index === 0 ? " open" : ""}>
@@ -666,7 +670,10 @@
     if (!topics.length) return "";
     const itemCount = topics.reduce((sum, topic) => sum + topic.items.length, 0);
     return html`<section class="knowledge" id="${id}-kien-thuc" aria-labelledby="${id}-kien-thuc-title">
-      <h2 id="${id}-kien-thuc-title">Bản đồ kiến thức</h2>
+      <header class="roadmap-pet-subheading">
+        <h2 id="${id}-kien-thuc-title">Bản đồ kiến thức</h2>
+        <div class="roadmap-pet-dock"></div>
+      </header>
       <p class="knowledge-intro">${topics.length} chủ đề với ${itemCount} mục kiến thức cần nắm. Học phần liên quan nằm dưới mỗi chủ đề.</p>
       <ol class="knowledge-topics">${topics
         .map(
@@ -921,7 +928,8 @@
       : [];
     $("#project-view").innerHTML = html`<article>
       <p class="guide-breadcrumb"><a href="du-an/">Dự án</a> / ${id}</p>
-      <header class="guide-header">
+      <header class="guide-header roadmap-pet-host">
+        <div class="roadmap-pet-dock"></div>
         <span class="lesson-id">${id} · ${esc(track.name)}</span>
         <h1 id="project-page-title" tabindex="-1">${esc(project.name)}</h1>
         <p>${esc(project.data)}</p>
@@ -1039,7 +1047,8 @@
         <span aria-hidden="true">/</span>
         <a href="chuyen-nganh/${track.id}/">${esc(track.name)}</a>
       </nav>
-      <header class="trend-article-header">
+      <header class="trend-article-header roadmap-pet-host">
+        <div class="roadmap-pet-dock"></div>
         <h1 id="trend-title" tabindex="-1">${esc(trend.name)}</h1>
         <p>${esc(trend.summary)}</p>
       </header>
@@ -1542,6 +1551,7 @@
     if (view === "projects") renderProjects();
     if (view === "resources") renderResources();
     window.scrollTo({ top: 0, behavior: "instant" });
+    document.dispatchEvent(new Event("roadmap-view-change"));
   }
 
   // Cuộn tới một phần trong trang hướng dẫn (ví dụ một chủ đề của bản đồ kiến thức) và làm nổi nó.
