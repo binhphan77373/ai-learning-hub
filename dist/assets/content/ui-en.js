@@ -1,6 +1,7 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Cho Cú La Bàn nhảy": "Make Compass Owl jump",
   "Agent và đánh giá": "Agents and evaluation",
   "Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành.": "A self-study AI roadmap with diagrams, specialization guides, and hands-on projects.",
   "Bài giảng": "Lecture",

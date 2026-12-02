@@ -109,6 +109,7 @@ if (process.argv[2] === "build") {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".png": "image/png",
+    ".webp": "image/webp",
   };
   let englishTemplate;
   const server = createServer(async (request, response) => {
