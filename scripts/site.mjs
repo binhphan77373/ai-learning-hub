@@ -54,7 +54,7 @@ function prepareTemplate(template, english) {
     .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
       '<span class="brand-accent">AI</span> Roadmap')
     .replace(catalogMarker, [
-      '<script defer src="assets/content/ui-en.js"></script>',
+      '<script defer src="assets/content/ui-en.js?v=20261201-6"></script>',
       '<script defer src="assets/content/content-en.js?v=20261202-2"></script>',
     ].join("\n    "))
     .replace(/\b(src|href)="assets\//g, '$1="../assets/');
@@ -95,6 +95,7 @@ if (process.argv[2] === "build") {
     ".js": "text/javascript; charset=utf-8",
     ".png": "image/png",
   };
+  let englishTemplate;
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
     const requestPath = url.pathname.slice(1).replace(/(?:^|\/)index\.html$|\/$/g, "");
@@ -112,7 +113,11 @@ if (process.argv[2] === "build") {
         return;
       }
       response.setHeader("Content-Type", types[".html"]);
-      const template = prepareTemplate(await readFile(index, "utf8"), english);
+      const sourceHtml = await readFile(index, "utf8");
+      if (english && englishTemplate?.source !== sourceHtml) {
+        englishTemplate = { source: sourceHtml, html: prepareTemplate(sourceHtml, true) };
+      }
+      const template = english ? englishTemplate.html : prepareTemplate(sourceHtml, false);
       response.end(pageHtml(template, route, english));
       return;
     }

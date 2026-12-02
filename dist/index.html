@@ -17,7 +17,7 @@
       href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/styles/styles.css?v=nav-20261129" />
+    <link rel="stylesheet" href="assets/styles/styles.css?v=20261201-6" />
     <link rel="stylesheet" href="assets/styles/diagrams.css?v=maps-20261129" />
     <link rel="stylesheet" href="assets/styles/route-plan.css" />
     <link rel="stylesheet" href="assets/styles/ui.css?v=20261130" />
@@ -32,8 +32,8 @@
     <script defer src="assets/content/trends.js?v=20261129"></script>
     <!-- English catalog -->
     <script defer src="assets/scripts/locale.js?v=20261130"></script>
-    <script defer src="assets/scripts/diagram-graph.js"></script>
-    <script defer src="assets/scripts/app.js?v=20261201-4"></script>
+    <script defer src="assets/scripts/diagram-graph.js?v=20261201-7"></script>
+    <script defer src="assets/scripts/app.js?v=20261201-9"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung</a>
@@ -340,8 +340,12 @@
             </select></label
           >
         </div>
-        <p class="library-count" id="resource-count" aria-live="polite"></p>
+        <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"></p>
         <div id="resource-cards" class="card-grid resource-grid"></div>
+        <nav id="resource-pagination" class="library-pagination" aria-label="Phân trang tài liệu" hidden>
+          <button class="button secondary" type="button" id="resource-prev" aria-controls="resource-cards" disabled>Trang trước</button>
+          <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
+        </nav>
       </section>
     </main>
 

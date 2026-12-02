@@ -13,7 +13,7 @@
   const trends = localize(window.AI_TRENDS ?? []);
   const knowledge = localize(window.AI_KNOWLEDGE);
   const dependencyGraph = window.AI_DEPENDENCY_GRAPH;
-  let disconnectGraph;
+  let disconnectChain;
   const $ = (selector) => document.querySelector(selector);
   const siteRoot = new URL(document.baseURI);
   // Sau khi đổi đường dẫn bằng History API, liên kết và tài nguyên vẫn tính từ gốc của site.
@@ -24,8 +24,10 @@
   const otherLanguageRoot = new URL(english ? "../" : "en/", siteRoot);
   const trackById = new Map(tracks.map((track) => [track.id, track]));
   const moduleById = new Map(modules.map((module) => [module.id, module]));
+  const modulesByTrack = new Map(tracks.map((track) => [track.id, []]));
   const dependentsById = new Map(modules.map((module) => [module.id, []]));
   for (const module of modules) {
+    modulesByTrack.get(module.track).push(module);
     for (const prerequisite of module.prereq) dependentsById.get(prerequisite).push(module);
   }
   const sourceById = new Map(resources.map((source) => [source.id, source]));
@@ -158,7 +160,7 @@
       { id: "", name: t("Tất cả học phần"), icon: "all", tone: "blue", count: modules.length },
       ...tracks.map((track) => ({
         ...track,
-        count: modules.filter((module) => module.track === track.id).length,
+        count: modulesByTrack.get(track.id).length,
       })),
     ];
     $("#track-filters").innerHTML = opts
@@ -328,7 +330,7 @@
     const prerequisites = current.prereq.map((id) => moduleById.get(id));
     const dependents = dependentsById.get(current.id);
     const sequence = withPrerequisites(current.prereq);
-    const options = modules.filter((module) => module.track === track.id);
+    const options = modulesByTrack.get(track.id);
     return html`<section class="map-panel dependency-panel" aria-labelledby="dependency-title">
       <header class="map-heading"><h2 id="dependency-title">Tiên quyết học phần</h2></header>
       <div class="map-controls dependency-controls">
@@ -366,9 +368,14 @@
 
   function prerequisiteChart(sequence, current, expanded) {
     const ranks = dependencyGraph.ranks([...sequence, current]);
-    return html`<details class="prerequisite-chain" id="map-chain" ${expanded ? "open" : ""}>
+    return html`<details class="prerequisite-chain" id="map-chain" data-goal="${current.id}" ${expanded ? "open" : ""}>
       <summary><strong>Chuỗi từ nền tảng</strong><span>${sequence.length} học phần tiên quyết · ${ranks.length} tầng</span></summary>
-      <div class="graph-toolbar">
+      ${expanded ? prerequisiteGraph(ranks, current) : ""}
+    </details>`;
+  }
+
+  function prerequisiteGraph(ranks, current) {
+    return html`<div class="graph-toolbar">
         <p class="graph-caption">Các học phần cùng tầng có thể học song song. Đưa con trỏ hoặc dùng Tab để xem liên kết của từng học phần.</p>
         <div class="graph-jumps" aria-label="Di chuyển trong sơ đồ">
           <button class="button secondary" type="button" data-graph-jump="start">Về đầu chuỗi</button>
@@ -387,8 +394,35 @@
             )
             .join("")}</ol>
         </div>
-      </div>
-    </details>`;
+      </div>`;
+  }
+
+  function connectPrerequisiteChain(chain) {
+    let disconnect;
+    function sync() {
+      if (!chain.open) {
+        disconnect?.();
+        disconnect = undefined;
+        return;
+      }
+      if (disconnect) return;
+
+      let graph = chain.querySelector("[data-dependency-graph]");
+      if (!graph) {
+        const current = moduleById.get(chain.dataset.goal);
+        const ranks = dependencyGraph.ranks([...withPrerequisites(current.prereq), current]);
+        chain.insertAdjacentHTML("beforeend", prerequisiteGraph(ranks, current));
+        graph = chain.querySelector("[data-dependency-graph]");
+      }
+      disconnect = dependencyGraph.connect(graph);
+    }
+
+    chain.addEventListener("toggle", sync);
+    sync();
+    return () => {
+      chain.removeEventListener("toggle", sync);
+      disconnect?.();
+    };
   }
 
   function graphNode(module, current) {
@@ -497,13 +531,13 @@
     const active = document.activeElement;
     const focused = active?.id;
     const fromModule = active?.closest(".dependency-link, .map-search-match, .goal-module");
-    disconnectGraph?.();
+    disconnectChain?.();
     const panel = $("#map-content");
     const changedMode = panel.dataset.mode !== current;
     panel.innerHTML = mapPanels.get(current)(selection, detailMode);
     panel.dataset.mode = current;
-    const graph = panel.querySelector("[data-dependency-graph]");
-    disconnectGraph = graph ? dependencyGraph.connect(graph) : undefined;
+    const chain = panel.querySelector("#map-chain");
+    disconnectChain = chain ? connectPrerequisiteChain(chain) : undefined;
     document.querySelectorAll("[data-map-mode]").forEach((tab) => {
       if (tab.dataset.mapMode === current) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
@@ -529,7 +563,7 @@
           .split(" ")
           .map((id) => {
             const track = trackById.get(id);
-            const count = modules.filter((module) => module.track === id).length;
+            const count = modulesByTrack.get(id).length;
             return html`<a class="guide-card" href="chuyen-nganh/${id}/">
             <span class="card-icon tone-${track.tone}">${icon(track.icon)}</span>
             <strong>${esc(track.name)}</strong>
@@ -721,6 +755,12 @@
       : html`<div class="empty"><h3>Không tìm thấy dự án</h3><p>Thử từ khóa hoặc chuyên ngành khác.</p></div>`;
   }
 
+  const resourcePageSize = 24;
+  const resourceCount = $("#resource-count");
+  const resourcePrev = $("#resource-prev");
+  const resourceNext = $("#resource-next");
+  let resourcePage = 0;
+
   function renderResources() {
     const terms = searchTerms(searchable($("#resource-search").value).trim());
     const index = terms.length ? resourceIndex() : null;
@@ -737,9 +777,18 @@
         (!origin || origin === source.origin) &&
         (!index || matches(terms, index.get(source.id))),
     );
-    $("#resource-count").textContent = t`${shown.length} tài liệu`;
-    $("#resource-cards").innerHTML = shown.length
-      ? shown
+    const pageCount = Math.ceil(shown.length / resourcePageSize);
+    const start = resourcePage * resourcePageSize;
+    const page = shown.slice(start, start + resourcePageSize);
+    const end = start + page.length;
+    resourceCount.textContent = pageCount > 1
+      ? t`Đang xem ${start + 1}–${end} trong ${shown.length} tài liệu`
+      : t`${shown.length} tài liệu`;
+    $("#resource-pagination").hidden = pageCount <= 1;
+    resourcePrev.disabled = resourcePage === 0;
+    resourceNext.disabled = resourcePage + 1 >= pageCount;
+    $("#resource-cards").innerHTML = page.length
+      ? page
           .map((source) => {
             const needsReview = source.origin === "Cần kiểm tra";
             const label = needsReview ? t("Mở liên kết gốc") : t("Mở tài liệu");
@@ -1126,7 +1175,7 @@
       core: false,
       title: t`Chuyên ngành: ${track.name}`,
       about: guide.outcome,
-      goals: modules.filter((module) => module.track === track.id).map((module) => module.id),
+      goals: modulesByTrack.get(track.id).map((module) => module.id),
       project: projectById.get(guide.project),
       table: `data-guide-table="${track.id}"`,
     };
@@ -1384,12 +1433,11 @@
   }
 
   function highlightResult() {
-    const options = [...searchResults.querySelectorAll(".search-option")];
-    options.forEach((option, index) =>
-      option.setAttribute("aria-selected", String(index === activeResult)),
-    );
-    const active = options[activeResult];
+    const previous = document.getElementById(searchInput.getAttribute("aria-activedescendant"));
+    const active = document.getElementById(`search-option-${activeResult}`);
+    if (previous && previous !== active) previous.setAttribute("aria-selected", "false");
     if (active) {
+      active.setAttribute("aria-selected", "true");
       searchInput.setAttribute("aria-activedescendant", active.id);
       active.scrollIntoView({ block: "nearest" });
     } else {
@@ -1452,8 +1500,8 @@
     state.view = view;
     state.viewId = viewId;
     if (view !== "maps") {
-      disconnectGraph?.();
-      disconnectGraph = undefined;
+      disconnectChain?.();
+      disconnectChain = undefined;
     }
     document.querySelectorAll(".view").forEach((section) => {
       section.hidden = section.id !== `${view}-view`;
@@ -1724,14 +1772,25 @@
     "#resource-origin",
     "#resource-kind",
   ]) {
-    $(selector).addEventListener("input", renderResources);
+    $(selector).addEventListener("input", () => {
+      resourcePage = 0;
+      renderResources();
+    });
+  }
+  for (const [button, step] of [[resourcePrev, -1], [resourceNext, 1]]) {
+    button.addEventListener("click", () => {
+      resourcePage += step;
+      renderResources();
+      resourceCount.focus({ preventScroll: true });
+      resourceCount.scrollIntoView({ block: "start", behavior: "instant" });
+    });
   }
 
   $("#map-content").addEventListener("change", (event) => {
     const { id, value } = event.target;
     if (id === "map-role") navigate(value ? `so-do/tong-quan/${value}/` : "so-do/");
     if (id === "map-track") {
-      const first = modules.find((module) => module.track === value);
+      const first = modulesByTrack.get(value)[0];
       navigate(`so-do/tien-quyet/${first.id}/`);
     }
     if (id === "map-module") navigate(`so-do/tien-quyet/${value}/`);

@@ -126,7 +126,6 @@ window.AI_DEPENDENCY_GRAPH = (() => {
 
     const observer = new ResizeObserver(scheduleDraw);
     observer.observe(graph);
-    graph.closest("details").addEventListener("toggle", scheduleDraw, { signal: listeners.signal });
     vertical.addEventListener("change", scheduleDraw, { signal: listeners.signal });
     scheduleDraw();
     return () => {
