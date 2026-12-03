@@ -112,18 +112,34 @@
 
   function searchIndex(items, describe) {
     let index;
-    return () => index ??= new Map(items.map((item) => [item.id, searchable(describe(item))]));
+    return () => index ??= new Map(items.map((item) => [item.id, { text: searchable(describe(item)) }]));
   }
 
   // Thứ hạng kết quả: trùng mã, tên bắt đầu bằng từ khóa, khớp đầu một từ trong tên,
   // khớp đầu một từ trong nội dung, cuối cùng là chỉ khớp chuỗi con (ví dụ "rag" trong "coverage").
-  function relevance(key, item, index) {
-    const name = searchable(item.name);
-    if (key === normalized(item.id)) return 0;
+  function relevance(key, word, item, entry) {
+    const id = entry.id ??= normalized(item.id);
+    if (key === id) return 0;
+    const name = entry.name ??= searchable(item.name);
     if (name.startsWith(key)) return 1;
-    if (` ${name}`.includes(` ${key}`)) return 2;
-    if (` ${index}`.includes(` ${key}`)) return 3;
+    if (name.includes(word)) return 2;
+    if (entry.text.startsWith(key) || entry.text.includes(word)) return 3;
     return 4;
+  }
+
+  function rankMatches(items, index, key, limit = items.length) {
+    const terms = searchTerms(key);
+    const word = ` ${key}`;
+    const ranks = [[], [], [], [], []];
+    let total = 0;
+    for (const item of items) {
+      const entry = index.get(item.id);
+      if (!matches(terms, entry.text)) continue;
+      total++;
+      const group = ranks[relevance(key, word, item, entry)];
+      if (group.length < limit) group.push(item);
+    }
+    return { total, score: ranks.findIndex((group) => group.length), items: ranks.flat().slice(0, limit) };
   }
 
   const moduleIndex = searchIndex(modules, (module) => [
@@ -173,26 +189,22 @@
       .join("");
   }
 
-  function renderRows(resetScroll = false) {
-    if (!tableReady) {
-      renderTracks();
-      tableReady = true;
-    }
-    const path = pathById.get(state.path);
-    const available = path ? pathModules(path) : modules;
-    const terms = searchTerms(searchable(state.query).trim());
-    const index = terms.length ? moduleIndex() : null;
-    state.shown = available.filter(
-      (module) =>
-        (!state.track || module.track === state.track) &&
-        (!state.stage || module.stage === state.stage) &&
-        (!index || matches(terms, index.get(module.id))),
-    );
-    $("#module-rows").innerHTML = state.shown
-      .map((module) => {
+  const moduleTableBody = $("#module-rows");
+  const moduleRows = new Map();
+  // Bảng nền tảng hiển thị tên chặng trong phần mô tả của hàng.
+  const coreModuleRows = new Map();
+  let showCoreStages = false;
+
+  function setModuleRows(shown, core) {
+    const cache = core ? coreModuleRows : moduleRows;
+    const missing = shown.filter((module) => !cache.has(module.id));
+    if (missing.length) {
+      const allMissing = missing.length === shown.length;
+      const buffer = allMissing ? moduleTableBody : document.createElement("tbody");
+      buffer.innerHTML = missing.map((module) => {
         const stage = stageIndex.get(module.id);
         const subtitle = [
-          path?.id === "core" && stage !== undefined
+          core && stage !== undefined
             ? t`Chặng ${stage + 1}: ${stages[stage].title}`
             : trackById.get(module.track).name,
           module.skills,
@@ -203,8 +215,35 @@
         <td><span class="level ${levels[module.stage]}">${t(module.stage)}</span></td>
         <td class="prereq-ids">${module.prereq.length ? module.prereq.join(", ") : "—"}</td>
       </tr>`;
-      })
-      .join("");
+      }).join("");
+      missing.forEach((module, index) => cache.set(module.id, buffer.rows[index]));
+      if (allMissing) return;
+    }
+    moduleTableBody.replaceChildren(...shown.map((module) => cache.get(module.id)));
+  }
+
+  function renderRows(resetScroll = false) {
+    if (!tableReady) {
+      renderTracks();
+      tableReady = true;
+    }
+    const path = pathById.get(state.path);
+    const available = path ? pathModules(path) : modules;
+    const terms = searchTerms(searchable(state.query).trim());
+    const index = terms.length ? moduleIndex() : null;
+    const shown = available.filter(
+      (module) =>
+        (!state.track || module.track === state.track) &&
+        (!state.stage || module.stage === state.stage) &&
+        (!index || matches(terms, index.get(module.id).text)),
+    );
+    const core = path?.id === "core";
+    if (core !== showCoreStages || shown.length !== state.shown.length ||
+        shown.some((module, index) => module !== state.shown[index])) {
+      setModuleRows(shown, core);
+      showCoreStages = core;
+    }
+    state.shown = shown;
 
     const activeTags = [path?.name, state.track && trackById.get(state.track).name].filter(Boolean);
     const countText = t`${state.shown.length} học phần`;
@@ -324,24 +363,37 @@
       <strong>${esc(module.name)}</strong></a></li>`;
   }
 
-  function mapDependencies(selection, mode) {
-    const current = moduleById.get(selection) ?? moduleById.get("RA02");
-    const track = trackById.get(current.track);
-    const prerequisites = current.prereq.map((id) => moduleById.get(id));
-    const dependents = dependentsById.get(current.id);
-    const sequence = withPrerequisites(current.prereq);
-    const options = modulesByTrack.get(track.id);
+  function mapDependencies() {
     return html`<section class="map-panel dependency-panel" aria-labelledby="dependency-title">
       <header class="map-heading"><h2 id="dependency-title">Tiên quyết học phần</h2></header>
       <div class="map-controls dependency-controls">
         <label class="map-search">Tìm theo mã, tên hoặc kỹ năng
           <span class="search-field">${icon("search")}<input id="map-search" type="search" placeholder="Ví dụ AG10, RAG, ROS 2…" autocomplete="off" /></span>
         </label>
-        <label>Chuyên ngành<span class="select-field"><select id="map-track">${optionList(tracks, track.id)}</select></span></label>
-        <label>Học phần<span class="select-field"><select id="map-module">${optionList(options, current.id)}</select></span></label>
+        <label>Chuyên ngành<span class="select-field"><select id="map-track">${optionList(tracks)}</select></span></label>
+        <label>Học phần<span class="select-field"><select id="map-module"></select></span></label>
         <div id="map-search-results" hidden><p id="map-search-count" role="status"></p><ul id="map-search-links"></ul></div>
       </div>
-      <div class="dependency-grid">
+      <div id="dependency-details"></div>
+    </section>`;
+  }
+
+  function updateMapDependencies(selection, mode) {
+    const current = moduleById.get(selection) ?? moduleById.get("RA02");
+    const track = trackById.get(current.track);
+    const trackSelect = $("#map-track");
+    const moduleSelect = $("#map-module");
+    if (trackSelect.value !== track.id) trackSelect.value = track.id;
+    if (moduleSelect.dataset.track !== track.id) {
+      moduleSelect.innerHTML = optionList(modulesByTrack.get(track.id), current.id);
+      moduleSelect.dataset.track = track.id;
+    }
+    if (moduleSelect.value !== current.id) moduleSelect.value = current.id;
+
+    const prerequisites = current.prereq.map((id) => moduleById.get(id));
+    const dependents = dependentsById.get(current.id);
+    const sequence = withPrerequisites(current.prereq);
+    $("#dependency-details").innerHTML = html`<div class="dependency-grid">
         <section class="dependency-current tone-${track.tone}">
           <span class="lesson-id">${current.id} · ${esc(track.name)}</span>
           <h3 id="dependency-current-title" tabindex="-1">${esc(current.name)}</h3>
@@ -362,8 +414,7 @@
             : html`<a href="chuyen-nganh/${track.id}/">Đọc các chặng của ${esc(track.name)}</a>`
         }</section>
       </div>
-      ${sequence.length ? prerequisiteChart(sequence, current, mode === "chuoi") : ""}
-    </section>`;
+      ${sequence.length ? prerequisiteChart(sequence, current, mode === "chuoi") : ""}`;
   }
 
   function prerequisiteChart(sequence, current, expanded) {
@@ -442,22 +493,16 @@
     const key = searchable(query).trim();
     box.hidden = !key;
     if (!key) return;
-    const terms = searchTerms(key);
-    const index = moduleIndex();
-    const results = modules
-      .filter((module) => matches(terms, index.get(module.id)))
-      .map((module) => ({ module, priority: relevance(key, module, index.get(module.id)) }))
-      .sort((left, right) => left.priority - right.priority);
+    const { total, items } = rankMatches(modules, moduleIndex(), key, 8);
     $("#map-search-count").textContent =
-      results.length > 8
-        ? t`Hiện 8 trong ${results.length} học phần. Nhập thêm từ khóa để thu hẹp.`
-        : results.length
-          ? t`${results.length} học phần`
+      total > 8
+        ? t`Hiện 8 trong ${total} học phần. Nhập thêm từ khóa để thu hẹp.`
+        : total
+          ? t`${total} học phần`
           : t("Không tìm thấy học phần.");
-    $("#map-search-links").innerHTML = results
-      .slice(0, 8)
+    $("#map-search-links").innerHTML = items
       .map(
-        ({ module }) =>
+        (module) =>
           `<li><a class="map-search-match" href="so-do/tien-quyet/${module.id}/"><span class="lesson-id">${module.id}</span> ${esc(module.name)}</a></li>`,
       )
       .join("");
@@ -529,12 +574,13 @@
     const requested = mapAliases[mode] ?? mode;
     const current = mapPanels.has(requested) ? requested : "tong-quan";
     const active = document.activeElement;
-    const focused = active?.id;
+    const focused = active?.closest("select")?.id;
     const fromModule = active?.closest(".dependency-link, .map-search-match, .goal-module");
     disconnectChain?.();
     const panel = $("#map-content");
     const changedMode = panel.dataset.mode !== current;
-    panel.innerHTML = mapPanels.get(current)(selection, detailMode);
+    if (changedMode || current !== "tien-quyet") panel.innerHTML = mapPanels.get(current)(selection);
+    if (current === "tien-quyet") updateMapDependencies(selection, detailMode);
     panel.dataset.mode = current;
     const chain = panel.querySelector("#map-chain");
     disconnectChain = chain ? connectPrerequisiteChain(chain) : undefined;
@@ -542,7 +588,7 @@
       if (tab.dataset.mapMode === current) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     });
-    if (focused && ["map-role", "map-track", "map-module", "map-flow"].includes(focused)) {
+    if (focused === "map-role" || focused === "map-flow") {
       document.getElementById(focused)?.focus({ preventScroll: true });
     } else if (fromModule && current === "tien-quyet") {
       const title = $("#dependency-current-title");
@@ -795,24 +841,12 @@
     const trackFilter = $("#project-track").value;
     const contents = $("#project-contents").value;
     const query = searchable($("#project-search").value).trim();
-    const terms = searchTerms(query);
-    const index = terms.length ? projectIndex() : null;
-    const shown = projects.filter((project) => {
+    const available = projects.filter((project) => {
       const meetsContents =
         !contents || (contents === "plans" ? projectPlans[project.id] : project.examples.length);
-      return (
-        (!trackFilter || project.track === trackFilter) &&
-        meetsContents &&
-        (!index || matches(terms, index.get(project.id)))
-      );
+      return (!trackFilter || project.track === trackFilter) && meetsContents;
     });
-    if (index) {
-      shown.sort(
-        (left, right) =>
-          relevance(query, left, index.get(left.id)) -
-          relevance(query, right, index.get(right.id)),
-      );
-    }
+    const shown = query ? rankMatches(available, projectIndex(), query).items : available;
     $("#project-result-count").textContent = t`${shown.length} dự án`;
     $("#project-cards").innerHTML = shown.length
       ? shown
@@ -836,9 +870,35 @@
 
   const resourcePageSize = 24;
   const resourceCount = $("#resource-count");
+  const resourcePagination = $("#resource-pagination");
+  const resourcePages = $("#resource-pages");
   const resourcePrev = $("#resource-prev");
   const resourceNext = $("#resource-next");
   let resourcePage = 0;
+
+  function renderResourcePagination(pageCount) {
+    const current = resourcePage + 1;
+    resourcePagination.hidden = pageCount <= 1;
+    resourcePrev.disabled = current === 1;
+    resourceNext.disabled = current >= pageCount;
+    resourcePrev.dataset.resourcePage = current - 1;
+    resourceNext.dataset.resourcePage = current + 1;
+
+    const first = Math.max(2, Math.min(current - 1, pageCount - 4));
+    const last = Math.min(pageCount - 1, Math.max(current + 1, 5));
+    const items = [];
+    let previous = 0;
+    for (let page = 1; page <= pageCount; page++) {
+      const visible = pageCount <= 7 || page === 1 || page === pageCount || (first <= page && page <= last);
+      if (!visible) continue;
+      if (page > previous + 1) items.push('<span class="library-page-gap" aria-hidden="true">…</span>');
+      const selected = page === current;
+      items.push(`<button class="button ${selected ? "primary" : "secondary"}" type="button"
+        data-resource-page="${page}" aria-label="${t`Trang ${page}`}" aria-controls="resource-cards"${selected ? ' aria-current="page"' : ""}>${page}</button>`);
+      previous = page;
+    }
+    resourcePages.innerHTML = items.join("");
+  }
 
   function renderResources() {
     const terms = searchTerms(searchable($("#resource-search").value).trim());
@@ -854,7 +914,7 @@
         (!track || track === source.track || guideIds?.has(source.id)) &&
         (!kind || kind === source.kind) &&
         (!origin || origin === source.origin) &&
-        (!index || matches(terms, index.get(source.id))),
+        (!index || matches(terms, index.get(source.id).text)),
     );
     const pageCount = Math.ceil(shown.length / resourcePageSize);
     const start = resourcePage * resourcePageSize;
@@ -863,19 +923,14 @@
     resourceCount.textContent = pageCount > 1
       ? t`Đang xem ${start + 1}–${end} trong ${shown.length} tài liệu`
       : t`${shown.length} tài liệu`;
-    $("#resource-pagination").hidden = pageCount <= 1;
-    resourcePrev.disabled = resourcePage === 0;
-    resourceNext.disabled = resourcePage + 1 >= pageCount;
+    renderResourcePagination(pageCount);
     $("#resource-cards").innerHTML = page.length
       ? page
           .map((source) => {
             const needsReview = source.origin === "Cần kiểm tra";
             const label = needsReview ? t("Mở liên kết gốc") : t("Mở tài liệu");
-            const originTag = source.origin === "Nguồn ban đầu"
-              ? ""
-              : `<span class="source-tag${needsReview ? " check" : ""}">${esc(t(source.origin))}</span>`;
             return `<article class="card">
-        <div class="source-tags"><span class="source-tag">${esc(t(source.kind))}</span>${originTag}</div>
+        <span class="source-tag">${esc(t(source.kind))}</span>
         <h3>${esc(source.name)}</h3><p>${esc(source.note)}</p>
         <div class="card-footer"><a class="button secondary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a></div>
       </article>`;
@@ -1466,23 +1521,11 @@
 
   function searchGroups() {
     if (!searchKey) return [{ ...searchTypes[0], total: tracks.length }];
-    const terms = searchTerms(searchKey);
     return searchTypes
       .filter(({ kind }) => !searchKind || kind === searchKind)
-      .map(({ kind, title, items, index, limit }) => {
-        const byId = index();
-        const ranked = items
-          .filter((item) => matches(terms, byId.get(item.id)))
-          .map((item) => ({ item, score: relevance(searchKey, item, byId.get(item.id)) }))
-          .sort((left, right) => left.score - right.score);
-        return {
-          kind,
-          title,
-          score: ranked[0]?.score,
-          total: ranked.length,
-          items: ranked.slice(0, searchKind ? 32 : limit).map(({ item }) => item),
-        };
-      })
+      .map(({ kind, title, items, index, limit }) => ({
+        kind, title, ...rankMatches(items, index(), searchKey, searchKind ? 32 : limit),
+      }))
       .filter(({ total }) => total)
       .sort((left, right) => left.score - right.score);
   }
@@ -1627,10 +1670,14 @@
   }
 
   // Cuộn tới một phần trong trang hướng dẫn (ví dụ một chủ đề của bản đồ kiến thức) và làm nổi nó.
-  function focusAnchor(elementId) {
-    const target = document.getElementById(elementId);
-    if (!target) return;
-    document.querySelectorAll(".is-target").forEach((element) => element.classList.remove("is-target"));
+  function focusGuideAnchor(elementId) {
+    const target = elementId && document.getElementById(elementId);
+    const previous = $("#guide-view .is-target");
+    if (previous !== target) previous?.classList.remove("is-target");
+    if (!target) {
+      if (previous) $("#guide-title").focus({ preventScroll: true });
+      return;
+    }
     target.classList.add("is-target");
     if (target.matches(".guide-research")) target.focus({ preventScroll: true });
     if (target.matches(".knowledge-topic")) {
@@ -1710,7 +1757,7 @@
       const [guideId, anchor] = route.slice("chuyen-nganh/".length).split("/");
       if (guideById.has(guideId)) {
         renderView("guide", guideId);
-        if (anchor) focusAnchor(`${guideId}-${anchor}`);
+        focusGuideAnchor(anchor && `${guideId}-${anchor}`);
         return;
       }
     }
@@ -1737,6 +1784,11 @@
   );
   new ResizeObserver(revealActiveNav).observe(mainNav);
   readRoute();
+
+  // Dùng phông hệ thống khi chờ stylesheet của phông dự phòng.
+  const fallbackFont = $("#fallback-font");
+  if (fallbackFont.sheet) fallbackFont.media = "all";
+  else fallbackFont.addEventListener("load", () => { fallbackFont.media = "all"; }, { once: true });
 
   // popstate cũng chạy khi chỉ đổi phần #, nên không cần nghe thêm hashchange.
   window.addEventListener("popstate", readRoute);
@@ -1869,23 +1921,26 @@
       renderResources();
     });
   }
-  for (const [button, step] of [[resourcePrev, -1], [resourceNext, 1]]) {
-    button.addEventListener("click", () => {
-      resourcePage += step;
-      renderResources();
-      resourceCount.focus({ preventScroll: true });
-      resourceCount.scrollIntoView({ block: "start", behavior: "instant" });
-    });
-  }
+  resourcePagination.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-resource-page]");
+    if (!button || button.disabled) return;
+    const page = Number(button.dataset.resourcePage) - 1;
+    if (page === resourcePage) return;
+    resourcePage = page;
+    renderResources();
+    resourceCount.focus({ preventScroll: true });
+    resourceCount.scrollIntoView({ block: "start", behavior: "instant" });
+  });
 
   $("#map-content").addEventListener("change", (event) => {
     const { id, value } = event.target;
     if (id === "map-role") navigate(value ? `so-do/tong-quan/${value}/` : "so-do/");
-    if (id === "map-track") {
-      const first = modulesByTrack.get(value)[0];
-      navigate(`so-do/tien-quyet/${first.id}/`);
+    if (id === "map-track" || id === "map-module") {
+      const module = id === "map-track" ? modulesByTrack.get(value)?.[0] : moduleById.get(value);
+      if (!module) return;
+      const chain = $("#map-chain")?.open && module.prereq.length ? "chuoi/" : "";
+      navigate(`so-do/tien-quyet/${module.id}/${chain}`);
     }
-    if (id === "map-module") navigate(`so-do/tien-quyet/${value}/`);
     if (id === "map-flow") navigate(`so-do/quy-trinh/${value}/`);
   });
 

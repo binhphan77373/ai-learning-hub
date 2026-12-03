@@ -455,6 +455,42 @@ h3 {
   padding: 9px 29px 10px 10px;
   font-size: 0.87rem;
 }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  /* Danh sách nằm trong trang để giữ trạng thái mở khi khung xem đổi kích thước. */
+  .select-field select,
+  .select-field select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select-field select {
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .select-field select::picker-icon {
+    display: none;
+  }
+
+  .select-field select::picker(select) {
+    inline-size: anchor-size(width);
+    max-block-size: min(22rem, 55dvh);
+    padding: 4px;
+    border: 1px solid #dce4ef;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 8px 22px #19284624;
+  }
+
+  .select-field select option {
+    min-block-size: 34px;
+    padding: 6px 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .board-info {
   min-height: 36px;
   padding: 2px 15px 10px;
@@ -719,30 +755,30 @@ h3 {
 }
 .library-pagination {
   display: flex;
+  align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   margin-top: 20px;
 }
-.source-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
+.library-page-list {
+  display: contents;
+}
+.library-page-list .button {
+  min-width: 42px;
+  padding-inline: 8px;
+}
+.library-page-gap {
+  color: var(--muted);
 }
 .source-tag {
-  display: inline-block;
   border-radius: 5px;
   background: #eef2f9;
   color: #4c6081;
   font-size: 0.76rem;
   font-weight: 700;
+  margin-bottom: 8px;
   padding: 3px 6px;
-}
-.source-tag.check {
-  background: #fff3d8;
-  color: #795217;
 }
 .card-grid .empty {
   grid-column: 1/-1;

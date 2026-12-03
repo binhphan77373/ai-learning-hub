@@ -14,8 +14,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      id="fallback-font"
       href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap"
       rel="stylesheet"
+      media="print"
     />
     <link rel="stylesheet" href="assets/styles/styles.css" />
     <link rel="stylesheet" href="assets/styles/diagrams.css" />
@@ -353,6 +355,7 @@
         <div id="resource-cards" class="card-grid resource-grid"></div>
         <nav id="resource-pagination" class="library-pagination" aria-label="Phân trang tài liệu" hidden>
           <button class="button secondary" type="button" id="resource-prev" aria-controls="resource-cards" disabled>Trang trước</button>
+          <div id="resource-pages" class="library-page-list"></div>
           <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
         </nav>
       </section>

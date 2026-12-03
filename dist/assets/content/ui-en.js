@@ -174,6 +174,7 @@ window.AI_UI_EN = {
   "Toàn bộ thư viện": "Full library",
   "Tra bảng học phần": "Browse modules",
   "Trang": "Pages",
+  "Trang {X0}": "Page {X0}",
   "Trang sau": "Next page",
   "Trang trước": "Previous page",
   "Trong bài": "On this page",
