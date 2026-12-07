@@ -1,1 +1,3 @@
 /pages-build/
+# Bản gốc 156 MB vượt giới hạn 100 MB/tệp của GitHub; site dùng bản nén ở dist/assets/docs/.
+/OlympicAI_Exercise_Book.pdf

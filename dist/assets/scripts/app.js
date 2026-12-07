@@ -22,6 +22,9 @@
   const mainNav = $(".main-nav");
   const languageLink = $("#language-switch");
   const otherLanguageRoot = new URL(english ? "../" : "en/", siteRoot);
+  // Tài liệu lưu trong site (assets/...) nằm ở gốc chung, bản tiếng Anh cũng dùng chung tệp này.
+  const assetRoot = new URL(english ? "../" : "./", siteRoot);
+  const sourceUrl = (url) => (/^[a-z][a-z\d+.-]*:/i.test(url) ? url : new URL(url, assetRoot).href);
   const trackById = new Map(tracks.map((track) => [track.id, track]));
   const moduleById = new Map(modules.map((module) => [module.id, module]));
   const modulesByTrack = new Map(tracks.map((track) => [track.id, []]));
@@ -282,7 +285,7 @@
   }
 
   function sourceAnchor(source) {
-    return `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a>`;
+    return `<a href="${esc(sourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a>`;
   }
 
   function mapTrack(id, relation = "") {
@@ -932,7 +935,7 @@
             return `<article class="card">
         <span class="source-tag">${esc(t(source.kind))}</span>
         <h3>${esc(source.name)}</h3><p>${esc(source.note)}</p>
-        <div class="card-footer"><a class="button secondary" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a></div>
+        <div class="card-footer"><a class="button secondary" href="${esc(sourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${label}</a></div>
       </article>`;
           })
           .join("")
@@ -1266,7 +1269,7 @@
       module.tools,
       module.practice,
       module.result,
-      module.refs.map((id) => sourceById.get(id).url).join(" | "),
+      module.refs.map((id) => sourceUrl(sourceById.get(id).url)).join(" | "),
     ]);
     downloadCsv(
       `lo-trinh-ai${state.path || state.track ? `-${state.path || state.track}` : ""}.csv`,
@@ -1553,7 +1556,7 @@
       const detail = kind === "module" ? `${track.name} · ${t(item.stage)}` : t`Dự án · ${track.name}`;
       return `<button type="button" ${attributes} data-search-${kind}="${item.id}"><span class="search-option-icon tone-${track.tone}">${icon(kind === "module" ? track.icon : "flask")}</span>${text(code(item.id, item.name), detail)}</button>`;
     }
-    return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
+    return `<a ${attributes} href="${esc(sourceUrl(item.url))}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
   }
 
   function highlightResult() {
