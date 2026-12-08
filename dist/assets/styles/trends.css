@@ -313,6 +313,19 @@
   line-height: 1.7;
 }
 
+.trend-points {
+  max-width: 69ch;
+  margin: 0.75rem 0 0;
+  padding-inline-start: 1.4rem;
+  color: #394b67;
+  line-height: 1.65;
+  list-style: disc;
+}
+
+.trend-points li + li {
+  margin-top: 0.45rem;
+}
+
 .trend-practice {
   padding: clamp(16px, 3vw, 25px);
   border: 1px solid #d5def7;

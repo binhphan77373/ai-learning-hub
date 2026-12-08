@@ -1,6 +1,7 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Ba kho GitHub cho dự án AI đầu tiên": "Three GitHub repositories for your first AI project",
   "Tìm trong bản đồ kiến thức": "Search the knowledge map",
   "Tìm chủ đề, khái niệm, mã học phần…": "Search topics, concepts or module codes…",
   "Mở tất cả": "Expand all",

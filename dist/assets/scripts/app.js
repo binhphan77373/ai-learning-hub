@@ -1147,9 +1147,10 @@
     const track = trackById.get(trend.track);
     const flow = mapData.flows.find(({ id }) => id === trend.flow);
     const articlePath = `xu-the/${id}`;
-    const chapters = trend.study.map(([title, body], index) => ({
+    const chapters = trend.study.map(([title, body, ...points], index) => ({
       title,
       body,
+      points,
       anchor: `phan-${index + 1}`,
     }));
     const jumpLinks = [
@@ -1160,7 +1161,12 @@
     ];
     const heading = (anchor, title) => `<h2 id="${articlePath}/${anchor}" tabindex="-1">${esc(title)}</h2>`;
     const chaptersHtml = chapters
-      .map(({ anchor, title, body }) => `<section>${heading(anchor, title)}<p>${esc(body)}</p></section>`)
+      .map(({ anchor, title, body, points }) => {
+        const list = points.length
+          ? `<ul class="trend-points">${points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>`
+          : "";
+        return `<section>${heading(anchor, title)}<p>${esc(body)}</p>${list}</section>`;
+      })
       .join("");
     const projectLinks = trend.projects
       .map((id) => `<a class="trend-project-link" href="${projectHref(id)}"><span class="lesson-id">${id}</span> ${esc(projectById.get(id).name)}</a>`)

@@ -38,6 +38,9 @@ window.ROADMAP = (() => {
   sources(
     "Nguồn ban đầu",
     `
+llmtoolkit|llm|Repo|LLM Engineer Toolkit|https://github.com/KalyanKS-NLP/llm-engineer-toolkit|Tra hơn 120 thư viện theo tác vụ, từ chạy mô hình trên máy cá nhân đến đánh giá và triển khai dịch vụ LLM.
+agentprojects500|agents|Repo|500 AI Agents Projects|https://github.com/ashishpatel26/500-AI-Agents-Projects|Tìm ý tưởng đồ án theo ngành hoặc framework. Kho tổng hợp hơn 500 dự án và ví dụ ứng dụng, kèm hướng dẫn và liên kết mã nguồn.
+shrinkanything|base|Repo|Shrink Anything|https://github.com/EL4CTEO/shrink-anything|Tìm mã, tệp, thư viện và tài nguyên dư thừa. Dùng bộ kiểm thử của dự án để quyết định giữ hay hoàn tác từng thay đổi.
 gallerydiamond|ml|Repo|AI Project Gallery — Diamond Price Prediction|https://github.com/KalyanM45/Diamond-Price-Prediction|Xem bố cục từ tiền xử lý, huấn luyện đến dự đoán. Dùng P36 để tự lập baseline và kiểm tra độ lệch ở nhóm kim cương ít gặp.
 gallerymovie|applied|Repo|AI Project Gallery — Movie Recommendation System|https://github.com/KalyanM45/End-to-End-Movie-Recommendation-System|Xem app và cách biểu diễn danh sách phim. Đo chất lượng trên split theo thời gian nếu dùng làm ví dụ trình bày P32.
 gallerypdf|rag|Repo|AI Project Gallery — DocGenius|https://github.com/KalyanM45/DocGenius-Revolutionizing-PDFs-with-AI|Xem ứng dụng hỏi đáp PDF. Khi làm P06, bổ sung tập câu hỏi giữ riêng, trích dẫn có thể đối chiếu và ca thiếu bằng chứng.

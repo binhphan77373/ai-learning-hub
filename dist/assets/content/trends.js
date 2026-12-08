@@ -2,6 +2,40 @@
 
 window.AI_TRENDS = [
   {
+    id: "tai-nguyen-ai-engineering",
+    name: "Ba kho GitHub cho dự án AI đầu tiên",
+    track: "ops",
+    summary: "Tra công cụ bằng LLM Engineer Toolkit, chọn một bài toán từ 500 AI Agents Projects và dùng Shrink Anything để dọn mã sau khi bản thử nghiệm đã chạy.",
+    study: [
+      [
+        "LLM Engineer Toolkit giúp chọn công cụ nào?",
+        "Kho này xếp hơn 120 thư viện theo công việc. Nếu muốn làm trợ lý trả lời dựa trên tài liệu nội bộ, hãy mở mục RAG để tìm cách lấy đúng đoạn văn làm căn cứ. Khi đã có bản chạy thử, mục đánh giá và giám sát sẽ giúp bạn kiểm tra câu trả lời và đo độ trễ.",
+        "Ollama chạy mô hình ngay trên máy cá nhân. LangChain kết nối mô hình với dữ liệu và công cụ để xây ứng dụng.",
+        "LangGraph mô tả quy trình có nhiều bước và lưu trạng thái giữa các bước. CrewAI phù hợp khi cần giao các vai trò khác nhau cho nhiều agent.",
+        "Unsloth hỗ trợ tinh chỉnh mô hình với ít bộ nhớ hơn. vLLM phục vụ mô hình khi nhiều yêu cầu đến cùng lúc.",
+        "Các nhóm khác bao gồm huấn luyện, bộ nhớ cho agent, tạo dữ liệu tổng hợp, thiết kế prompt, bảo mật dữ liệu và triển khai. Danh mục được phát hành theo Apache-2.0 và đã vượt mốc 10.000 sao trên GitHub.",
+      ],
+      [
+        "Chọn đề tài từ 500 AI Agents Projects",
+        "Bộ sưu tập có hơn 500 dự án, ý tưởng và tình huống ứng dụng. Bạn có thể duyệt theo ngành khi đã biết người dùng là ai, hoặc theo framework khi muốn học cách triển khai. Thư mục agents chứa các ví dụ chạy thử có hướng dẫn riêng.",
+        "Để tập nghiên cứu và tìm kiếm, thử một agent thu thập nguồn cho một câu hỏi. Chọn vài câu hỏi có đáp án rồi tự kiểm tra xem từng nguồn có thực sự hỗ trợ kết luận hay không.",
+        "Nếu thích lập trình, thử ví dụ tạo README từ một kho mã nhỏ. Nhờ một người khác cài và chạy dự án chỉ bằng bản hướng dẫn mà agent viết.",
+        "Với chăm sóc khách hàng và vận hành, chọn một việc lặp lại như phân loại yêu cầu hỗ trợ. Dùng một tập yêu cầu đã gán nhãn để đếm số lần agent chuyển đúng bộ phận.",
+      ],
+      [
+        "Dọn mã sau khi vibe coding với Shrink Anything",
+        "Sau vài vòng nhờ AI thêm tính năng, dự án có thể còn hàm cũ, tệp không ai gọi, thư viện đã ngừng dùng hoặc ảnh và phông chữ bị bỏ quên. Shrink Anything dùng lệnh kiểm thử của chính dự án để kiểm tra tác động của việc xóa.",
+        "Chạy shrink-anything scan để xem danh sách ứng viên. Với chức năng quan trọng chưa có test, hãy thêm một ca kiểm tra hành vi trước khi dọn.",
+        "Khi chạy cut, công cụ thử xóa theo nhóm rồi chạy lại bộ test. Nếu nhóm nào làm test lỗi, nó chia nhỏ nhóm để tìm và khôi phục phần gây lỗi.",
+        "Đọc phần thay đổi trước khi chốt. Lệnh shrink-anything undo khôi phục lần cắt gần nhất, còn shrink-anything undo --all khôi phục tất cả các lần cắt.",
+      ],
+    ],
+    practice: "Thử dự án P31 với câu hỏi “Đơn hàng này đang ở trạng thái nào?”. Chọn ví dụ agent tra cứu, dùng một hàm đọc danh mục đơn hàng mẫu và viết test cho hai trường hợp có và thiếu mã đơn. Khi dọn xong, chạy lại cả hai ca rồi đưa bản demo, kết quả test và phần mã đã bỏ vào portfolio.",
+    modules: ["LM03", "AG01", "PY05"],
+    projects: ["P31"],
+    refs: ["llmtoolkit", "agentprojects500", "shrinkanything"],
+  },
+  {
     id: "harness",
     name: "Agent harness và harness engineering",
     track: "agents",
