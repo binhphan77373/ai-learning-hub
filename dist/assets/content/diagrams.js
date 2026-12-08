@@ -21,7 +21,7 @@ window.AI_MAPS = {
       title: "Python, dữ liệu và toán",
       result: "Một CLI xử lý dữ liệu và notebook kiểm tra gradient.",
       tracks: ["base", "math"],
-      modules: "PY01 PY02 PY03 PY04 MA01 MA02 MA03",
+      modules: "PY01 PY15 PY02 PY03 PY04 MA01 MA02 MA03",
     },
     {
       title: "Machine Learning",

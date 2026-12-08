@@ -22,14 +22,14 @@ Viết quy tắc gán nhãn cho trường hợp mơ hồ|IN09|Nhãn cần phản
 Lập bảng đối chiếu khẳng định với tài liệu gốc|IN03 IN06|Mỗi khẳng định có thể kiểm tra cần đoạn, trang hoặc hàng dữ liệu cụ thể; Một nguồn đúng chủ đề vẫn có thể thiếu bằng chứng cho con số hoặc phạm vi được nêu; Đếm khẳng định được hỗ trợ, bị mâu thuẫn và chưa đủ bằng chứng theo cùng quy tắc
 Ước lượng lỗi khi người dùng chỉ báo một số trường hợp|IN02 IN06 IN08|Người dùng tự quyết định khi nào báo lỗi nên các lượt có báo cáo có thể khác các lượt còn lại; Lấy mẫu ngẫu nhiên trong cả nhóm có báo cáo và nhóm chưa có báo cáo để kiểm tra mỗi nhóm; Khi gộp tỷ lệ lỗi, dùng tỷ trọng của mỗi nhóm trong toàn bộ lượt sử dụng
 @base
-Python cốt lõi|PY01|Kiểu dữ liệu và cấu trúc điều khiển; List, dict, set, tuple; Hàm, *args, **kwargs và closure; Decorator và context manager; Lớp, kế thừa và dataclass; Iterator và generator; Xử lý ngoại lệ; Type hint; Đọc ghi file, JSON và CSV
+Python cốt lõi|PY01 PY15|Kiểu dữ liệu và cấu trúc điều khiển; List, dict, set, tuple; Hàm, *args, **kwargs và closure; Decorator và context manager; Lớp, kế thừa và dataclass; Iterator và generator; Xử lý ngoại lệ; Type hint; Đọc ghi file, JSON và CSV
 Python cho hệ thống AI|PY05 PY08|Module và package; asyncio; Threading, multiprocessing và GIL; Quản lý bộ nhớ; Profiling với cProfile; Logging; Cấu hình bằng file và biến môi trường; pyproject.toml và đóng gói
 Công cụ lập trình|PY02 PY07|Terminal và Bash; Git: commit, branch, merge, rebase, pull request; SSH, tmux và cron; Quản lý môi trường với uv hoặc Conda; Ruff và pre-commit; Docker cơ bản; Jupyter và VS Code
 Tính toán khoa học|PY03|NumPy: ndarray, indexing, broadcasting, vector hóa; pandas: DataFrame, groupby, merge, pivot; Dữ liệu thời gian; Giá trị thiếu và trùng; Polars; Matplotlib và Seaborn; Phân tích khám phá (EDA)
 SQL và cơ sở dữ liệu|PY04|SELECT, WHERE, JOIN, GROUP BY; Window function; CTE và subquery; Index và EXPLAIN; Transaction; DuckDB, SQLite và PostgreSQL; NoSQL và key-value store; Định dạng Parquet
 Cấu trúc dữ liệu và thuật toán|PY06|Mảng, hash map, stack, queue, heap; Danh sách liên kết; Cây, cây nhị phân tìm kiếm, trie; Đồ thị, BFS và DFS; Sắp xếp và tìm kiếm nhị phân; Đệ quy và quy hoạch động; Độ phức tạp Big-O
 Kỹ thuật phần mềm|PY05|Kiểm thử với pytest, fixture và mock; CI với GitHub Actions; Thiết kế module và tách lớp; Xử lý lỗi và retry; Code review; Tài liệu README và docstring; Semantic versioning
-Web, API và mạng|PY08|HTTP, REST và mã trạng thái; JSON và schema; Xác thực bằng API key, OAuth và JWT; WebSocket và Server-Sent Events; Rate limit và backoff; FastAPI; Gọi dịch vụ AI qua API
+Web, API và mạng|PY08 OP19 OP20 OP21|HTTP, REST và mã trạng thái; JSON và schema; Xác thực bằng API key, OAuth và JWT; WebSocket và Server-Sent Events; Rate limit và backoff; FastAPI; Gọi dịch vụ AI qua API
 Đóng gói và cài thử chương trình Python|PY09|Khai báo phụ thuộc và entry point; Wheel và bản phân phối mã nguồn; Kiểm thử ngoài thư mục dự án
 Kiểm thử theo thuộc tính với Hypothesis|PY10|Bất biến và chiến lược sinh dữ liệu; Phản ví dụ tối giản; Kết hợp kiểm thử thuộc tính và ví dụ cố định
 Xử lý tệp CSV lớn theo lô với pandas|PY11|Chọn cột khi đọc giúp giảm bộ nhớ cho dữ liệu nạp; Trung bình toàn nhóm cần tổng và số giá trị hợp lệ qua các lô; Trạng thái tổng hợp vẫn tăng khi số nhóm tăng; Đo bộ nhớ đỉnh riêng cho từng cấu hình để tránh ảnh hưởng từ lần chạy trước
@@ -39,6 +39,7 @@ Kiểm tra dữ liệu JSONL bằng JSON Schema|PY13|JSONL cho phép đọc từ
 Giữ đúng số bản ghi khi nối bảng dữ liệu|PY03 PY04|Nối nhiều-một đòi hỏi khóa bên phải duy nhất theo các cột dùng để nối; Khóa trùng ở cả hai phía sinh mọi tổ hợp hàng của khóa đó; Cờ nguồn gốc sau phép nối giúp kiểm đếm hàng không tìm được khóa đối ứng
 Phân biệt lỗi tạm thời và thao tác có thể gửi lại|PY05 PY08|Timeout phía client có thể xảy ra sau khi máy chủ đã hoàn tất yêu cầu; Tính idempotent xét hiệu ứng dự kiến sau các yêu cầu giống nhau được gửi lặp; Số lần thử tối đa và thời hạn chung giới hạn cả thời gian chờ lẫn thời gian gọi lại
 Công bố tệp đầu ra bằng phép thay thế nguyên tử|PY01 PY05|Mở đường dẫn đích để ghi có thể cắt nội dung cũ trước khi dữ liệu mới được ghi xong; Ghi và đóng tệp tạm trong cùng thư mục rồi mới thay thế đường dẫn đích; Trên POSIX, tên đích chuyển sang tệp mới trong một thao tác khi os.replace thành công
+Lập trình hướng đối tượng|PY15|Lớp, đối tượng và phương thức; Đóng gói và thuộc tính chỉ đọc; Kế thừa và ghi đè phương thức; Composition thay cho kế thừa; dataclass cho bản ghi dữ liệu; Protocol và abstract base class; Phương thức đặc biệt __repr__, __eq__ và __len__
 @math
 Đại số tuyến tính|MA01|Vector, ma trận và phép nhân; Không gian vector, cơ sở và hạng; Định thức và ma trận nghịch đảo; Trị riêng và vector riêng; Phân rã SVD; Phép chiếu và least squares; Chuẩn vector và ma trận; Ma trận đối xứng xác định dương; Tensor
 Giải tích|MA03|Giới hạn và đạo hàm; Đạo hàm riêng và gradient; Chain rule; Jacobian và Hessian; Khai triển Taylor; Giải tích ma trận; Tích phân cơ bản
@@ -106,7 +107,7 @@ Mô hình sinh|GE01 GE02|Autoencoder và VAE; GAN; Mô hình tự hồi quy; Dif
 Hiệu năng huấn luyện|DL06 DL07 DL13|Profiling; Gradient accumulation; Activation checkpointing; Data parallel (DDP); FSDP và ZeRO; Tensor và pipeline parallelism; Huấn luyện nhiều node
 Nén mô hình|DL10|Knowledge distillation; Pruning; Quantization; Phân rã hạng thấp
 Lý thuyết và tính chất|DL12|Inductive bias; Tính bất biến và đẳng biến; Geometric deep learning; Scaling law; Double descent
-Framework|DL02|PyTorch; JAX; TensorFlow và Keras; Hugging Face Transformers; PyTorch Lightning
+Framework|DL02 DL21|PyTorch; JAX; TensorFlow và Keras; Hugging Face Transformers; PyTorch Lightning
 Khôi phục huấn luyện từ checkpoint|DL14|Checkpoint trạng thái huấn luyện; RNG và thứ tự batch; Kiểm thử nối tiếp ở ranh giới epoch
 Chẩn đoán lỗi huấn luyện mạng nơ-ron|DL15|Đối chiếu dữ liệu đầu vào và nhãn; Theo dõi gradient và loss; Tái chạy sau khi sửa lỗi
 BatchNorm và tính nhất quán khi suy luận|DL16|Thống kê batch và thống kê tích lũy; Chế độ train và eval; Đối chiếu đầu ra khi đổi thành phần batch
@@ -117,6 +118,7 @@ So BatchNorm và GroupNorm khi microbatch nhỏ|DL20|BatchNorm trong huấn luy�
 Tái tính activation để giảm bộ nhớ huấn luyện|DL02 DL06|Backward thường cần tensor trung gian của forward để tính gradient; Activation checkpointing lưu ít tensor hơn và tính lại một phần lúc backward; Ngẫu nhiên và trạng thái bị cập nhật trong đoạn tính lại có thể làm hai lượt forward sai khác
 Kiểm tra loss scaling và gradient clipping với FP16|DL02 DL06 DL19|Nhân loss trước backward giúp gradient nhỏ tránh bị làm tròn về 0 trong FP16; Gỡ hệ số scale trước khi áp ngưỡng gradient clipping để ngưỡng có đúng đơn vị; Khi tích lũy gradient, giữ nguyên scale trong nhóm microbatch và chỉ cập nhật scaler tại biên bước optimizer
 Tách weight decay khỏi gradient hàm mất mát|DL02 DL03|Phạt L2 thêm một thành phần tỷ lệ với trọng số vào gradient; Trong Adam ghép phạt L2, thành phần đó được đưa vào thống kê moment của gradient; AdamW áp dụng bước co trọng số riêng và tính moment từ gradient của loss
+Keras và TensorFlow|DL21|Sequential và Functional API; compile, fit và callback; Nạp dữ liệu bằng tf.data; Lưu tệp .keras và export SavedModel; Keras 3 với backend TensorFlow, JAX hoặc PyTorch; So kết quả khi đổi framework trên cùng split và seed
 @cv
 Xử lý ảnh|CV01|Không gian màu; Lọc và làm mờ; Phát hiện biên Canny; Morphology; Histogram và cân bằng; Biến đổi hình học; Đặc trưng cục bộ SIFT và ORB; So khớp đặc trưng
 Phân loại và đặc trưng|CV02 CV12|CNN, ResNet và EfficientNet; Vision Transformer; Transfer learning; Augmentation; Đặc trưng tự giám sát DINOv2; CLIP và zero-shot
@@ -182,7 +184,7 @@ Chấm thuật ngữ đúng và nhất quán trong bản dịch tài liệu|LM11
 @rag
 Truy hồi|RA01 RA02 RA06|BM25 và TF-IDF; Dense retrieval; Hybrid search và RRF; Reranking bằng cross-encoder; Viết lại và mở rộng truy vấn
 Embedding|RA08|Sentence embedding; Huấn luyện contrastive; Hard negative; Late interaction (ColBERT); Đánh giá bằng MTEB
-Lập chỉ mục|RA01 RA05|Chunking theo cấu trúc; Metadata; Vector database: FAISS, Qdrant, pgvector; ANN: HNSW, IVF, PQ; Cập nhật và xóa tài liệu
+Lập chỉ mục|RA01 RA05 RA17|Chunking theo cấu trúc; Metadata; Vector database: FAISS, Qdrant, pgvector; ANN: HNSW, IVF, PQ; Cập nhật và xóa tài liệu
 Sinh có căn cứ|RA03 RA07|Prompt grounding; Trích dẫn tới đoạn nguồn; Từ chối khi thiếu bằng chứng; Contextual retrieval; Truy hồi đoạn cha
 RAG nâng cao|RA09 GR05|Agentic RAG; Truy hồi nhiều bước; GraphRAG; Self-RAG; Định tuyến nguồn dữ liệu
 Đánh giá|RA04|Recall@k, nDCG và MRR; Faithfulness; Độ đúng trích dẫn; Ragas; Độ trễ và chi phí
@@ -198,6 +200,7 @@ Chọn số đoạn đưa vào reranker theo độ khó truy vấn|RA15|Reranker
 Đọc chỉ số truy hồi khi nhãn liên quan chưa đầy đủ|RA06 RA04|Tài liệu chưa được chấm và tài liệu đã chấm không liên quan là hai trạng thái khác nhau; Một retriever mới có thể tìm thấy tài liệu liên quan nằm ngoài nhóm ứng viên đã chấm; Tỷ lệ kết quả top-k đã có nhãn giúp đánh giá độ phủ của tập chấm
 Đo độ bao phủ bằng chứng cho câu hỏi nhiều bước|RA09 RA04|Một câu hỏi nhiều bước có thể cần bằng chứng về đối tượng trung gian trước khi tra thông tin cuối; Đo theo nhóm mệnh đề bắt buộc cho phép nhiều đoạn khác nhau hỗ trợ cùng một bước; Báo tỷ lệ tìm đủ bằng chứng và tỷ lệ trả lời đúng giúp nhận ra khi mô hình suy ra hoặc đoán được đáp án dù thiếu đoạn
 Hiểu độ nhạy của hybrid search với thang điểm truy hồi|RA02 RA06|Điểm BM25 và điểm tương tự embedding có thể nằm trên những thang khác nhau; Cộng điểm thô có trọng số có thể đổi thứ hạng hợp nhất khi một hệ đổi đơn vị điểm; Reciprocal Rank Fusion dùng vị trí trong từng danh sách nên giữ kết quả khi điểm đổi mà thứ tự và tập ứng viên vẫn cố định
+Cơ sở dữ liệu vector|RA17 RA10|Chroma chạy nhúng trong ứng dụng; Qdrant và lọc payload; Weaviate và hybrid search; Milvus và Milvus Lite; Pinecone serverless; Tiện ích pgvector cho PostgreSQL; Tự host hay dùng dịch vụ quản lý; Cập nhật, xóa và sao lưu chỉ mục
 @agents
 Nền tảng agent|AG01|Tool calling; ReAct; Vòng lặp agent; Workflow và agent tự chủ; Routing và orchestrator; Kiểm tra tham số trước khi gọi hàm; Ghép kết quả tool với call_id
 Giao thức và tích hợp|AG02|Model Context Protocol: tools, resources, prompts; Giao thức giữa các agent (A2A); OpenAPI; Xác thực và phân quyền
@@ -217,6 +220,7 @@ Kiểm thử bộ nhớ agent khi thông tin thay đổi qua nhiều phiên|AG17
 Đọc danh mục công cụ MCP theo phân trang|AG02 AG14|Client dùng nextCursor do server trả để yêu cầu trang tiếp theo; Cursor là giá trị mờ nên client chuyển nguyên vẹn qua request kế tiếp; Kiểm thử danh mục nhiều trang cần xác nhận client tìm thấy công cụ ở trang cuối
 Phân biệt tác vụ đọc độc lập và tác vụ có phụ thuộc|AG01 AG05|Hai bước có thể đọc song song khi đầu vào của mỗi bước đã có và chúng dùng cùng phiên bản dữ liệu; Bước đọc phụ thuộc vào ID từ kết quả trước cần chờ ID hợp lệ; Số yêu cầu đồng thời có thể tác động đến thời gian chờ khi dịch vụ dùng chung giới hạn xử lý
 Đo khi nào agent tra cứu cần hỏi để làm rõ yêu cầu|AG01 AG04|Một thuộc tính thiếu đáng để hỏi khi các giá trị hợp lệ dẫn đến câu trả lời khác nhau; Câu hỏi chính xác chỉ ra thông tin cần để phân biệt các lựa chọn còn lại; Đo số câu hỏi thừa trên yêu cầu đã đủ thông tin cùng tỷ lệ xử lý đúng yêu cầu mơ hồ
+Framework cho ứng dụng LLM|AG19 RA05|LangChain: model, tool, retriever và agent; create_agent và middleware; LangGraph cho đồ thị trạng thái và checkpoint; LlamaIndex cho nạp và truy vấn tài liệu; Khi nào viết Python thuần thay cho framework; Khóa phiên bản và kiểm thử khi nâng cấp; Trace bằng LangSmith hoặc Langfuse
 @gen
 Mô hình sinh cơ bản|GE01|Autoencoder và VAE; GAN; Mô hình tự hồi quy; Likelihood và đánh giá
 Diffusion|GE02|DDPM và DDIM; Score matching; Classifier-free guidance; Latent diffusion; Scheduler và số bước lấy mẫu
@@ -276,7 +280,7 @@ CI/CD cho ML|OP02|Kiểm thử dữ liệu và mô hình; Smoke test; Canary và
 Pipeline và feature|OP03 OP07|Orchestration với Airflow; Feature store; Training–serving skew; Backfill
 Giám sát|OP03 OP08|Data drift và concept drift; Chất lượng dữ liệu; Latency và error rate; SLO và cảnh báo; Chi phí
 LLMOps|OP10|Quản lý phiên bản prompt; Tracing; Guardrails; Đánh giá liên tục; Chi phí token
-Hạ tầng|OP06|Cloud: AWS, GCP, Azure; Kubernetes; Lập lịch GPU; Tối ưu chi phí
+Hạ tầng|OP06 OP22 OP23|Cloud: AWS, GCP, Azure; Kubernetes; Lập lịch GPU; Tối ưu chi phí
 Trách nhiệm và bền vững|OP05 OP11|Model card; Quản trị rủi ro; Năng lượng và phát thải
 Demo và phản hồi|OP09|Gradio và Streamlit; Thu phản hồi người dùng
 Triển khai inference trên Kubernetes|OP12|Service và Deployment; Readiness khi nạp model; Đo gián đoạn khi rollout và rollback
@@ -289,6 +293,11 @@ So sánh bản suy luận mới bằng shadow traffic|OP16|Shadow traffic gửi 
 Tổng hợp histogram độ trễ qua nhiều replica|OP13 OP17|Trung bình các p95 riêng không khôi phục p95 của toàn bộ yêu cầu; Histogram cổ điển gộp được khi các replica dùng chung ranh giới bucket; Bucket đúng tại ngưỡng SLO cho phép đếm trực tiếp tỷ lệ phản hồi kịp hạn
 Đo tốc độ tiêu hao ngân sách lỗi|OP08 OP14|Ngân sách lỗi cho phép với SLO 99,9% có tỷ lệ 0,1%; Burn rate bằng tỷ lệ sự kiện xấu quan sát được chia cho tỷ lệ SLO cho phép; Cặp cửa sổ dài và ngắn giúp phát hiện hao hụt đáng kể đang tiếp diễn
 Khuếch đại tải khi nhiều tầng cùng thử lại|OP06 OP08|Giới hạn số lần gọi của từng tầng có thể nhân với nhau khi lỗi truyền ngược qua chuỗi dịch vụ; Backoff có jitter phân tán các lần gọi lại theo thời gian; Deadline đầu cuối đặt giới hạn chung cho thời gian chờ và mọi lần thử của một yêu cầu
+API cho ứng dụng AI|OP19|Flask và WSGI; FastAPI và ASGI; Validation đầu vào bằng Pydantic; Mã lỗi và thông báo lỗi; Tài liệu OpenAPI; Tác vụ nền và hàng đợi việc; Kiểm thử bằng test client
+Xác thực và phân quyền|OP20|API key lưu dạng băm; OAuth 2.0 và OpenID Connect; Xác minh JWT; Phân quyền theo vai trò và tenant; Giới hạn tốc độ theo người dùng; Quản lý và xoay vòng bí mật
+WebSocket và kết nối thời gian thực|OP21|Bắt tay và xác thực kết nối; Tin nhắn hai chiều và stream token; Hủy tác vụ giữa chừng; Ping/pong và timeout; Kết nối lại sau khi rớt mạng; So WebSocket với SSE
+Triển khai trên đám mây|OP23|Máy ảo GPU và endpoint quản lý; Amazon SageMaker AI; Gemini Enterprise Agent Platform, trước đây là Vertex AI; Azure Machine Learning; IAM và quyền tối thiểu; Hạn mức GPU; Cảnh báo ngân sách và dọn tài nguyên
+Mở rộng với Ray|OP22|Task, actor và object store; Ray Data; Ray Train; Ray Tune; Ray Serve; Autoscaling và KubeRay; Chịu lỗi khi worker dừng
 @research
 Đọc và tìm paper|RE01|Cấu trúc một paper; Đọc ba lượt; Tìm paper qua arXiv và Semantic Scholar; Ghi chú và tổng hợp
 Thiết kế thí nghiệm|RE01 RE03|Giả thuyết; Baseline mạnh; Ablation; Nhiều seed và độ bất định; Kiểm định thống kê
