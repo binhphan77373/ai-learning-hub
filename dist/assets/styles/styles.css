@@ -771,6 +771,66 @@ h3 {
 .library-filters select {
   min-width: 136px;
 }
+.resource-filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.resource-filters .search-field {
+  min-width: 0;
+  min-block-size: 44px;
+  background: var(--bg);
+}
+.resource-filter-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 10rem));
+  gap: 10px;
+}
+.resource-filter-options label {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.resource-filter-options .select-field {
+  font-weight: 400;
+}
+.resource-filter-options select {
+  align-items: center;
+  padding-block: 8px;
+}
+@media (max-width: 720px) {
+  .resource-filter-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.resource-filters select,
+.library-page-jump select {
+  min-width: 0;
+  min-block-size: 42px;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  #resources-view selectedcontent {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 380px) {
+    #resources-view .resource-filter-options selectedcontent {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
 .library-count {
   font-size: 0.86rem;
   color: var(--muted);
@@ -825,11 +885,39 @@ h3 {
 .card-footer .button {
   font-size: 0.82rem;
 }
-.resource-grid .card h3 {
+.resource-grid .card h2 {
   font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
+}
+.resource-grid .button,
+.resource-empty .button {
+  min-block-size: 44px;
+}
+.resource-results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 8px;
 }
 #resource-count {
-  scroll-margin-top: 92px;
+  scroll-margin-top: 108px;
+  margin: 8px 0;
+}
+.resource-results-bar .text-button {
+  min-block-size: 44px;
+}
+.resource-empty {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.resource-empty .button {
+  margin-top: 14px;
+  white-space: normal;
 }
 .library-pagination {
   display: flex;
@@ -839,12 +927,18 @@ h3 {
   gap: 8px;
   margin-top: 20px;
 }
+.library-pagination .button {
+  min-block-size: 44px;
+}
 .library-page-list {
   display: contents;
 }
 .library-page-list .button {
-  min-width: 42px;
+  min-width: 44px;
   padding-inline: 8px;
+}
+.library-page-jump {
+  display: none;
 }
 .library-page-gap {
   color: var(--muted);
@@ -857,6 +951,19 @@ h3 {
   font-weight: 700;
   margin-bottom: 8px;
   padding: 3px 6px;
+}
+.resource-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.resource-tags .source-tag {
+  margin: 0;
+}
+.source-tag-review {
+  background: #fff1ce;
+  color: #704908;
 }
 .card-grid .empty {
   grid-column: 1/-1;
@@ -1109,6 +1216,26 @@ dialog::backdrop {
   .library-filters .search-field {
     flex-basis: 100%;
   }
+  .resource-filters {
+    padding: 12px;
+  }
+  .library-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.75rem minmax(0, 1fr);
+  }
+  .library-page-list {
+    display: none;
+  }
+  .library-page-jump {
+    display: inline-flex;
+  }
+  .library-page-jump select {
+    font-variant-numeric: tabular-nums;
+  }
+  .library-pagination .button {
+    padding-inline: 6px;
+    white-space: normal;
+  }
   .dialog-content {
     padding: 14px;
   }
@@ -1184,8 +1311,7 @@ dialog::backdrop {
 }
 .reading-sequence a:hover,
 .guide-breadcrumb a:hover,
-.related-links a:hover,
-.footer a:hover {
+.related-links a:hover {
   text-decoration: underline;
 }
 .reading-sequence li span {
@@ -1341,7 +1467,7 @@ dialog::backdrop {
   display: grid;
   gap: 11px;
 }
-.guide-aside section {
+.guide-aside :is(section, .guide-resources) {
   padding: 15px 17px;
   border-radius: 11px;
   border: 1px solid var(--line);
@@ -1357,6 +1483,54 @@ dialog::backdrop {
 .guide-aside .button {
   width: 100%;
   white-space: normal;
+}
+.guide-aside .guide-resources {
+  padding: 12px 8px 6px;
+}
+.guide-resources h2 {
+  padding-inline: 9px;
+}
+.guide-resources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-resources li + li {
+  border-block-start: 1px solid var(--line);
+}
+.guide-resources a {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) 8px;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 44px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 0.87rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.guide-resources a [data-icon] {
+  color: var(--blue);
+  font-size: 1rem;
+}
+.guide-resources a::after {
+  content: "";
+  justify-self: center;
+  inline-size: 6px;
+  block-size: 6px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: var(--muted);
+  transform: rotate(45deg);
+}
+.guide-resources a:is(:hover, :focus-visible) {
+  background: #edf2ff;
+  color: #264abf;
+}
+.guide-resources a:focus-visible {
+  outline-offset: -2px;
 }
 .related-links {
   list-style: none;

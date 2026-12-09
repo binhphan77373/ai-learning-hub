@@ -355,57 +355,86 @@
       >
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
-          <div class="eyebrow"><span data-icon="book"></span> Thư viện tự học</div>
           <h1 id="resources-title">Tài liệu học AI</h1>
           <p>
-            Xem nguồn đọc cho các chặng nền tảng hoặc chọn chuyên ngành để có danh sách ngắn hơn.
+            Lọc tài liệu theo chuyên ngành, nguồn hoặc loại. Chọn “Nên đọc trước” để xem danh sách gợi ý.
           </p>
           <a class="trend-flow-link" href="xu-the/tai-nguyen-ai-engineering/">Ba kho GitHub cho dự án AI đầu tiên</a>
         </div>
-        <div class="library-filters" data-view-controls hidden>
-          <label class="select-field"
-            ><span class="sr-only">Phạm vi tài liệu</span
-            ><select id="resource-scope">
-              <option value="featured">Nên đọc trước</option>
-              <option value="guides">Nguồn trong hướng dẫn</option>
-              <option value="all">Toàn bộ thư viện</option>
-            </select></label
-          >
-          <label class="search-field"
-            ><span data-icon="search"></span
-            ><input
+        <div class="resource-filters" role="search" aria-label="Tìm và lọc tài liệu" data-view-controls hidden>
+          <label class="search-field">
+            <span data-icon="search"></span>
+            <input
               id="resource-search"
               type="search"
-              placeholder="Tìm tài liệu, tác giả, chủ đề…"
+              placeholder="Tên tài liệu, tác giả hoặc chủ đề"
               aria-label="Tìm tài liệu"
-          /></label>
-          <label class="select-field"
-            ><span class="sr-only">Chuyên ngành tài liệu</span
-            ><select id="resource-track">
-              <option value="">Mọi chuyên ngành</option>
-            </select></label
-          >
-          <label class="select-field"
-            ><span class="sr-only">Nguồn tài liệu</span
-            ><select id="resource-origin">
-              <option value="">Tất cả nguồn</option>
-              <option value="original">Nguồn ban đầu</option>
-              <option value="additional">Bổ sung</option>
-              <option value="needs-review">Cần kiểm tra</option>
-            </select></label
-          >
-          <label class="select-field"
-            ><span class="sr-only">Loại tài liệu</span
-            ><select id="resource-kind">
-              <option value="">Mọi loại tài liệu</option>
-            </select></label
-          >
+            />
+          </label>
+          <div class="resource-filter-options">
+            <label>
+              <span>Phạm vi</span>
+              <span class="select-field">
+                <select id="resource-scope">
+                  <button type="button"><selectedcontent></selectedcontent></button>
+                  <option value="all">Toàn bộ thư viện</option>
+                  <option value="featured">Nên đọc trước</option>
+                  <option value="guides">Nguồn trong hướng dẫn</option>
+                </select>
+              </span>
+            </label>
+            <label>
+              <span>Chuyên ngành</span>
+              <span class="select-field">
+                <select id="resource-track">
+                  <button type="button"><selectedcontent></selectedcontent></button>
+                  <option value="">Mọi chuyên ngành</option>
+                </select>
+              </span>
+            </label>
+            <label>
+              <span>Nguồn tài liệu</span>
+              <span class="select-field">
+                <select id="resource-origin">
+                  <button type="button"><selectedcontent></selectedcontent></button>
+                  <option value="">Tất cả nguồn</option>
+                  <option value="original">Nguồn ban đầu</option>
+                  <option value="additional">Bổ sung</option>
+                  <option value="needs-review">Cần kiểm tra</option>
+                </select>
+              </span>
+            </label>
+            <label>
+              <span>Loại tài liệu</span>
+              <span class="select-field">
+                <select id="resource-kind">
+                  <button type="button"><selectedcontent></selectedcontent></button>
+                  <option value="">Mọi loại tài liệu</option>
+                </select>
+              </span>
+            </label>
+          </div>
         </div>
-        <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"><!-- slot:resource-count --></p>
+        <div class="resource-results-bar">
+          <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"><!-- slot:resource-count --></p>
+          <button class="text-button" id="clear-resource-filters" type="button" hidden>Xóa bộ lọc</button>
+        </div>
         <div id="resource-cards" class="card-grid resource-grid"><!-- slot:resources --></div>
+        <div id="resource-empty" class="empty resource-empty" hidden>
+          <span data-icon="search"></span>
+          <h2>Không tìm thấy tài liệu</h2>
+          <p>Thử từ khóa hoặc bộ lọc khác.</p>
+          <button class="button secondary" id="resource-show-all" type="button" hidden>Tìm trong toàn bộ thư viện</button>
+        </div>
         <nav id="resource-pagination" class="library-pagination" aria-label="Phân trang tài liệu" hidden>
           <button class="button secondary" type="button" id="resource-prev" aria-controls="resource-cards" disabled>Trang trước</button>
           <div id="resource-pages" class="library-page-list"></div>
+          <label class="select-field library-page-jump">
+            <span class="sr-only">Chọn trang tài liệu</span>
+            <select id="resource-page-jump" aria-controls="resource-cards">
+              <button type="button"><selectedcontent></selectedcontent></button>
+            </select>
+          </label>
           <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
         </nav>
       </section>
@@ -415,7 +444,9 @@
 
     <footer class="footer shell">
       <div class="footer-about">
-        <a class="brand" href="./">Lộ trình<span class="brand-accent"> AI</span></a>
+        <a class="brand" href="./" aria-label="Lộ trình AI, trang chủ">
+          <span>Lộ trình<span class="brand-accent"> AI</span></span>
+        </a>
         <p>Bản đồ kiến thức AI tiếng Việt: chuyên ngành, học phần, dự án và tài liệu.</p>
       </div>
       <nav class="footer-nav" aria-label="Liên kết chân trang">

@@ -69,6 +69,15 @@ export function createArticleViews(model) {
             ${knowledgeSection(id)}
           </section>
           <aside class="guide-aside">
+            <nav class="guide-resources" aria-labelledby="${id}-guide-resources">
+              <h2 id="${id}-guide-resources">Tài nguyên chuyên ngành</h2>
+              <ul>
+                ${research[id] ? html`<li><a href="${href(`chuyen-nganh/${id}/nghien-cuu/#${guideSectionId(id, "nghien-cuu", english)}`)}">${icon("flask")}<span>Nghiên cứu chuyên sâu</span></a></li>` : ""}
+                <li><a href="${href(`chuyen-nganh/${id}/kien-thuc/#${guideSectionId(id, "kien-thuc", english)}`)}">${icon("list")}<span>Bản đồ kiến thức</span></a></li>
+                <li><a href="${href(`so-do/tien-quyet/${guide.steps.find((step) => step.modules.length).modules[0]}/`)}">${icon("network")}<span>Sơ đồ tiên quyết</span></a></li>
+                <li><a href="${href(`bang-hoc/?track=${id}`)}">${icon("all")}<span>Tra bảng học phần</span></a></li>
+              </ul>
+            </nav>
             <section><h2>Sản phẩm thực hành</h2><p>${esc(guide.outcome)}</p>${
               project
                 ? html`<a class="button secondary" href="${href(projectHref(project.id))}" data-project="${project.id}">Xem đề bài dự án</a>`
@@ -81,10 +90,6 @@ export function createArticleViews(model) {
                   `<li><a href="${href(`chuyen-nganh/${related}/`)}">${esc(trackById.get(related).name)}</a></li>`,
               )
               .join("")}</ul></section>
-            ${research[id] ? html`<a class="button secondary" href="${href(`chuyen-nganh/${id}/nghien-cuu/#${guideSectionId(id, "nghien-cuu", english)}`)}">Nghiên cứu chuyên sâu</a>` : ""}
-            <a class="button secondary" href="${href(`chuyen-nganh/${id}/kien-thuc/#${guideSectionId(id, "kien-thuc", english)}`)}">${icon("list")} Bản đồ kiến thức</a>
-            <a class="button secondary" href="${href(`so-do/tien-quyet/${guide.steps.find((step) => step.modules.length).modules[0]}/`)}">${icon("network")} Sơ đồ tiên quyết</a>
-            <a class="button secondary" href="${href(`bang-hoc/?track=${id}`)}">${icon("all")} Tra bảng học phần</a>
           </aside>
         </div>
       </article>`;

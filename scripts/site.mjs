@@ -9,7 +9,7 @@ import { renderMapStages } from "../dist/assets/scripts/map-views.js";
 import { createCatalogModel, createModel, escapeHtml } from "../dist/assets/scripts/model.js";
 import { renderPaths } from "../dist/assets/scripts/paths.js";
 import { orderProjects, renderProjectCards } from "../dist/assets/scripts/projects.js";
-import { curatedResources, renderResourceCards } from "../dist/assets/scripts/resources.js";
+import { renderResourceCards, resourceCountText, resourcePageSize } from "../dist/assets/scripts/resources.js";
 import {
   createEnglishRoutes, createRoutes, localizedHref, localizedSection, routePath, topicPath,
 } from "../dist/assets/scripts/routes.js";
@@ -244,9 +244,9 @@ function pageContent(language, path, route) {
     slots["trends-feature"] = feature;
     slots["trend-cards"] = cards;
   } else if (view === "resources") {
-    const featured = curatedResources(model);
-    slots["resource-count"] = t`${featured.length} tài liệu`;
-    slots.resources = renderResourceCards(model, featured);
+    const { resources } = model;
+    slots["resource-count"] = resourceCountText(t, resources.length);
+    slots.resources = renderResourceCards(model, resources.slice(0, resourcePageSize));
   }
 
   slots.loading = slots["map-content"] ? "" : html`

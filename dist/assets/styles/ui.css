@@ -195,6 +195,9 @@
   gap: 16px 28px;
   padding: 22px 0 18px;
 }
+.footer-about .brand:hover {
+  color: var(--blue);
+}
 .footer-about p {
   margin-top: 4px;
   max-width: 460px;
