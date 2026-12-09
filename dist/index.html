@@ -10,6 +10,7 @@
       content="Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành."
     />
     <title>Lộ trình AI</title>
+    <!-- slot:early-navigation -->
     <link rel="icon" type="image/png" href="assets/images/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,18 +26,7 @@
     <link rel="stylesheet" href="assets/styles/ui.css" />
     <link rel="stylesheet" href="assets/styles/trends.css" />
     <link rel="stylesheet" href="assets/styles/guide-research.css" />
-    <script defer src="assets/scripts/icons.js"></script>
-    <script defer src="assets/content/roadmap.js"></script>
-    <script defer src="assets/content/guides.js"></script>
-    <script defer src="assets/content/diagrams.js"></script>
-    <script defer src="assets/content/knowledge.js"></script>
-    <script defer src="assets/content/project-plans.js"></script>
-    <script defer src="assets/content/trends.js"></script>
-    <!-- English catalog -->
-    <script defer src="assets/scripts/locale.js"></script>
-    <script defer src="assets/scripts/diagram-graph.js"></script>
-    <script defer src="assets/scripts/app.js"></script>
-    <script defer src="assets/scripts/pet.js"></script>
+    <script type="module" src="assets/scripts/app.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung</a>
@@ -60,6 +50,7 @@
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+K Meta+K"
             aria-label="Tìm kiếm kiến thức"
+            hidden
           >
             <span data-icon="search"></span><span class="search-trigger-text">Tìm kiến thức</span
             ><kbd id="search-shortcut">Ctrl K</kbd>
@@ -79,6 +70,7 @@
     </header>
 
     <main id="main" class="shell" tabindex="-1">
+      <!-- view:roadmap -->
       <div id="roadmap-view" class="view">
         <section class="editorial-hero" aria-labelledby="hero-title">
           <div class="roadmap-pet-host">
@@ -90,30 +82,40 @@
               khai.
             </p>
             <div class="hero-actions">
-              <a class="button primary" href="chuyen-nganh/base/">Đọc hướng dẫn cho người mới</a>
+              <a class="button primary" href="bat-dau/">Bắt đầu học</a>
+              <a class="button secondary" href="huong-hoc/"
+                ><span data-icon="compass"></span> Chọn hướng học</a
+              >
               <a class="button secondary" href="ke-hoach/"
                 ><span data-icon="route"></span> Lập lộ trình của bạn</a
-              >
-              <a class="button secondary" href="so-do/"
-                ><span data-icon="network"></span> Mở sơ đồ lộ trình</a
               >
             </div>
           </div>
           <aside class="reading-sequence" aria-label="Thứ tự học gợi ý">
             <h2>Thứ tự học gợi ý</h2>
-            <ol id="route-overview"></ol>
+            <ol id="route-overview"><!-- slot:route-overview --></ol>
           </aside>
         </section>
 
-        <section id="planner" class="planner" aria-labelledby="planner-title">
+        <div class="guide-index" id="guide-index"><!-- slot:guide-index --></div>
+      </div>
+      <!-- /view -->
+
+      <!-- view:foundation -->
+      <section id="foundation-view" class="view guide-view" aria-labelledby="foundation-title"><!-- slot:foundation --></section>
+      <!-- /view -->
+
+      <!-- view:planner -->
+      <section id="planner-view" class="view" aria-labelledby="planner-title">
+        <div id="planner" class="planner">
           <div class="planner-head roadmap-pet-host">
             <div class="roadmap-pet-dock"></div>
-            <h2 id="planner-title" tabindex="-1">Lộ trình của bạn</h2>
+            <h1 id="planner-title" tabindex="-1">Lộ trình của bạn</h1>
             <p>
               Chọn mục tiêu để xem các học phần cần học, xếp theo thứ tự tiên quyết.
             </p>
           </div>
-          <div class="planner-controls">
+          <div class="planner-controls" data-view-controls hidden>
             <label
               >Mục tiêu<span class="select-field"><select id="plan-goal"></select></span
             ></label>
@@ -126,18 +128,19 @@
               ></label
             >
           </div>
-          <div id="plan-summary" class="plan-summary" aria-live="polite"></div>
+          <div id="plan-summary" class="plan-summary" aria-live="polite" data-view-controls hidden></div>
           <ol id="plan-phases" class="plan-phases" aria-label="Các chặng của lộ trình"></ol>
           <div id="plan-actions" class="plan-actions"></div>
-        </section>
-        <div class="guide-index" id="guide-index"></div>
-      </div>
+        </div>
+        <!-- slot:loading -->
+      </section>
+      <!-- /view -->
 
+      <!-- view:maps -->
       <section
         id="maps-view"
         class="view maps-view"
         aria-labelledby="maps-title"
-        hidden
       >
         <header class="map-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
@@ -150,17 +153,19 @@
           <a href="so-do/chang-nen-tang/" data-map-mode="chang-nen-tang"><span data-icon="layers"></span> Chặng nền tảng</a>
           <a href="so-do/quy-trinh/" data-map-mode="quy-trinh"><span data-icon="route"></span> Quy trình dự án</a>
         </nav>
-        <div id="map-content"></div>
+        <div id="map-content"><!-- slot:map-content --></div>
+        <!-- slot:loading -->
       </section>
 
-      <section
-        class="view guide-view"
-        id="guide-view"
-        aria-labelledby="guide-title"
-        hidden
-      ></section>
+      <!-- /view -->
 
-      <section id="table-view" class="view library-view" aria-labelledby="table-title" hidden>
+      <!-- view:guide -->
+      <section id="guide-view" class="view guide-view"><!-- slot:guide --></section>
+
+      <!-- /view -->
+
+      <!-- view:table -->
+      <section id="table-view" class="view library-view" aria-labelledby="table-title">
         <div class="section-heading">
           <div class="roadmap-pet-host">
             <div class="roadmap-pet-dock"></div>
@@ -170,14 +175,18 @@
               hoặc Excel.
             </p>
           </div>
-          <button class="button secondary" id="export-csv" type="button">
+          <button class="button secondary" id="export-csv" type="button" disabled hidden>
             <span data-icon="download"></span> Xuất CSV
           </button>
         </div>
-        <div class="board">
+        <div class="board" hidden>
           <aside class="sidebar" aria-label="Lọc theo chuyên ngành">
             <div class="sidebar-title"><span data-icon="layers"></span> Chuyên ngành</div>
-            <div id="track-filters" class="track-list"></div>
+            <div id="track-filters" class="track-list">
+              <div class="track-filter track-placeholder" aria-hidden="true">
+                <span></span><span>&nbsp;</span><span class="track-count">&nbsp;</span>
+              </div>
+            </div>
           </aside>
           <div class="board-main">
             <div class="filters" aria-label="Bộ lọc học phần">
@@ -192,42 +201,48 @@
               >
               <label class="select-field"
                 ><span class="sr-only">Cấp độ</span
-                ><select id="stage-filter">
+                ><select id="stage-filter" disabled>
                   <option value="">Mọi cấp độ</option>
-                  <option value="Nền tảng">Nền tảng</option>
-                  <option value="Trung cấp">Trung cấp</option>
-                  <option value="Nâng cao">Nâng cao</option>
+                  <option value="foundation">Nền tảng</option>
+                  <option value="intermediate">Trung cấp</option>
+                  <option value="advanced">Nâng cao</option>
                 </select></label
               >
             </div>
-            <div class="board-info">
-              <div id="active-filter" class="active-filter" aria-live="polite"></div>
-              <button type="button" class="text-button" id="clear-filters" hidden>
-                Xóa bộ lọc
-              </button>
-            </div>
-            <div class="sheet-scroll" tabindex="0" aria-label="Bảng học phần có thể cuộn ngang">
-              <table class="sheet">
-                <thead>
-                  <tr>
-                    <th scope="col">Học phần</th>
-                    <th scope="col">Cấp độ</th>
-                    <th scope="col">Tiên quyết</th>
-                  </tr>
-                </thead>
-                <tbody id="module-rows"></tbody>
-              </table>
-            </div>
-            <div id="module-empty" class="empty" hidden>
-              <span data-icon="search"></span>
-              <h3>Không tìm thấy học phần</h3>
-              <p>Thử từ khóa khác hoặc xóa bộ lọc.</p>
+            <div data-view-controls hidden>
+              <div class="board-info">
+                <div id="active-filter" class="active-filter" aria-live="polite"></div>
+                <button type="button" class="text-button" id="clear-filters" hidden>
+                  Xóa bộ lọc
+                </button>
+              </div>
+              <div class="sheet-scroll" tabindex="0" aria-label="Bảng học phần có thể cuộn ngang">
+                <table class="sheet">
+                  <thead>
+                    <tr>
+                      <th scope="col">Học phần</th>
+                      <th scope="col">Cấp độ</th>
+                      <th scope="col">Tiên quyết</th>
+                    </tr>
+                  </thead>
+                  <tbody id="module-rows"></tbody>
+                </table>
+              </div>
+              <div id="module-empty" class="empty" hidden>
+                <span data-icon="search"></span>
+                <h3>Không tìm thấy học phần</h3>
+                <p>Thử từ khóa khác hoặc xóa bộ lọc.</p>
+              </div>
             </div>
           </div>
         </div>
+        <!-- slot:loading -->
       </section>
 
-      <section id="paths-view" class="view library-view" aria-labelledby="paths-title" hidden>
+      <!-- /view -->
+
+      <!-- view:paths -->
+      <section id="paths-view" class="view library-view" aria-labelledby="paths-title">
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="compass"></span> Chọn mục tiêu</div>
@@ -237,10 +252,13 @@
             chuyên sâu kèm tiên quyết. Chọn “Lập lộ trình” để xem thứ tự học.
           </p>
         </div>
-        <div id="path-cards" class="card-grid"></div>
+        <div id="path-cards" class="card-grid"><!-- slot:paths --></div>
       </section>
 
-      <section id="projects-view" class="view library-view" aria-labelledby="projects-title" hidden>
+      <!-- /view -->
+
+      <!-- view:projects -->
+      <section id="projects-view" class="view library-view" aria-labelledby="projects-title">
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="flask"></span> Xây hồ sơ dự án</div>
@@ -250,7 +268,7 @@
             và các bước làm nếu đã có kế hoạch.
           </p>
         </div>
-        <div class="library-filters">
+        <div class="library-filters" data-view-controls hidden>
           <label class="search-field">
             <span data-icon="search"></span>
             <input
@@ -274,51 +292,61 @@
               <option value="examples">Có mã mẫu</option>
             </select>
           </label>
-          <span id="project-result-count" aria-live="polite"></span>
+          <span id="project-result-count" aria-live="polite"><!-- slot:project-count --></span>
         </div>
-        <div id="project-cards" class="card-grid project-grid"></div>
+        <div id="project-cards" class="card-grid project-grid"><!-- slot:projects --></div>
       </section>
 
-      <section
-        id="project-view"
-        class="view guide-view"
-        aria-labelledby="project-page-title"
-        hidden
-      ></section>
+      <!-- /view -->
 
-      <section id="trends-view" class="view trends-view" aria-labelledby="trends-title" hidden>
+      <!-- view:project -->
+      <section id="project-view" class="view guide-view" aria-labelledby="project-page-title"><!-- slot:project --></section>
+      <!-- /view -->
+
+      <!-- view:module -->
+      <section id="module-view" class="view guide-view" aria-labelledby="module-title"><!-- slot:module --></section>
+
+      <!-- /view -->
+
+      <!-- view:trends -->
+      <section id="trends-view" class="view trends-view" aria-labelledby="trends-title">
         <header class="trends-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <h1 id="trends-title" tabindex="-1">Xu thế AI</h1>
           <p>Khám phá các hướng AI qua khái niệm, bài thực hành và tài liệu gốc.</p>
         </header>
-        <div id="trends-feature"></div>
-        <div id="trend-cards" class="trend-groups"></div>
+        <div id="trends-feature"><!-- slot:trends-feature --></div>
+        <div id="trend-cards" class="trend-groups"><!-- slot:trend-cards --></div>
       </section>
 
-      <section id="trend-view" class="view trend-view" aria-labelledby="trend-title" hidden></section>
+      <!-- /view -->
 
+      <!-- view:trend -->
+      <section id="trend-view" class="view trend-view" aria-labelledby="trend-title"><!-- slot:trend --></section>
+
+      <!-- /view -->
+
+      <!-- view:resources -->
       <section
         id="resources-view"
         class="view library-view"
         aria-labelledby="resources-title"
-        hidden
       >
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="book"></span> Thư viện tự học</div>
           <h1 id="resources-title">Tài liệu học AI</h1>
           <p>
-            Mở nhóm “Nên đọc trước” để tìm nguồn dùng trong các bài hướng dẫn. Chọn “Toàn bộ thư
-            viện” để tra các repo, paper và tài liệu đọc thêm.
+            Xem nguồn đọc cho các chặng nền tảng hoặc chọn chuyên ngành để có danh sách ngắn hơn.
           </p>
           <a class="trend-flow-link" href="xu-the/tai-nguyen-ai-engineering/">Ba kho GitHub cho dự án AI đầu tiên</a>
         </div>
-        <div class="library-filters">
+        <div class="library-filters" data-view-controls hidden>
           <label class="select-field"
             ><span class="sr-only">Phạm vi tài liệu</span
             ><select id="resource-scope">
               <option value="featured">Nên đọc trước</option>
+              <option value="guides">Nguồn trong hướng dẫn</option>
               <option value="all">Toàn bộ thư viện</option>
             </select></label
           >
@@ -340,9 +368,9 @@
             ><span class="sr-only">Nguồn tài liệu</span
             ><select id="resource-origin">
               <option value="">Tất cả nguồn</option>
-              <option value="Nguồn ban đầu">Nguồn ban đầu</option>
-              <option value="Bổ sung">Bổ sung</option>
-              <option value="Cần kiểm tra">Cần kiểm tra</option>
+              <option value="original">Nguồn ban đầu</option>
+              <option value="additional">Bổ sung</option>
+              <option value="needs-review">Cần kiểm tra</option>
             </select></label
           >
           <label class="select-field"
@@ -352,14 +380,16 @@
             </select></label
           >
         </div>
-        <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"></p>
-        <div id="resource-cards" class="card-grid resource-grid"></div>
+        <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"><!-- slot:resource-count --></p>
+        <div id="resource-cards" class="card-grid resource-grid"><!-- slot:resources --></div>
         <nav id="resource-pagination" class="library-pagination" aria-label="Phân trang tài liệu" hidden>
           <button class="button secondary" type="button" id="resource-prev" aria-controls="resource-cards" disabled>Trang trước</button>
           <div id="resource-pages" class="library-page-list"></div>
           <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
         </nav>
       </section>
+      <!-- /view -->
+      <p id="page-status" role="status" hidden>Không tải được dữ liệu. Hãy tải lại trang.</p>
     </main>
 
     <footer class="footer shell">
@@ -376,7 +406,7 @@
         <a href="bang-hoc/">Bảng học phần</a>
       </nav>
       <div class="footer-bottom">
-        <button type="button" class="footer-to-top" id="footer-to-top">Lên đầu trang</button>
+        <button type="button" class="footer-to-top" id="footer-to-top" hidden>Lên đầu trang</button>
         <p class="footer-author">
           Thực hiện bởi
           <a href="https://binhphan.online/" target="_blank" rel="noopener noreferrer">Phan Binh</a>
@@ -391,6 +421,7 @@
         <img src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
       </span>
     </button>
+    <p id="detail-status" class="detail-status" role="status" data-loading="Đang mở học phần…"></p>
     <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
       <h2 id="search-title" class="sr-only">Tìm kiếm kiến thức</h2>
       <div class="search-head">
@@ -414,9 +445,12 @@
           <span data-icon="close"></span>
         </button>
       </div>
-      <div class="search-filters" id="search-filters" role="group" aria-label="Loại kết quả" hidden></div>
-      <p id="search-status" class="search-status" role="status" hidden></p>
-      <div id="global-results" class="search-results" role="listbox" aria-label="Kết quả"></div>
+      <div class="search-body">
+        <div class="search-filters" id="search-filters" role="group" aria-label="Loại kết quả" hidden></div>
+        <p id="search-status" class="search-status" role="status"
+          data-loading="Đang tải dữ liệu…" data-error="Không tải được dữ liệu. Hãy tải lại trang." hidden></p>
+        <div id="global-results" class="search-results" role="listbox" aria-label="Kết quả"></div>
+      </div>
       <p class="search-hint">
         <kbd>↑</kbd><kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng
       </p>

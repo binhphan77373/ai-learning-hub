@@ -8,7 +8,7 @@ const catalogFile = new URL("content/content-en.js", assets);
 const window = {};
 for (const name of [
   "content/roadmap", "content/guides", "content/diagrams", "content/knowledge",
-  "content/project-plans", "content/trends", "content/content-en", "scripts/locale",
+  "content/project-plans", "content/trends", "content/reading", "content/content-en", "scripts/locale",
 ]) {
   const url = new URL(`${name}.js`, assets);
   runInNewContext(readFileSync(url, "utf8"), { window }, { filename: url.pathname });
@@ -17,7 +17,7 @@ for (const name of [
 const catalog = window.AI_CONTENT_EN;
 const pending = window.AI_LOCALE.contentStrings([
   window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, window.AI_KNOWLEDGE,
-  window.AI_PROJECT_PLANS, window.AI_TRENDS,
+  window.AI_PROJECT_PLANS, window.AI_TRENDS, window.AI_READING,
 ]).filter((phrase) => !Object.hasOwn(catalog, phrase));
 if (!pending.length) {
   console.log("Tất cả chuỗi nội dung đã có bản dịch tiếng Anh.");

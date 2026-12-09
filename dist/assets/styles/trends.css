@@ -370,7 +370,7 @@
   margin-top: 12px;
 }
 
-.trend-modules .detail-links button {
+.trend-modules .detail-links :is(a, button) {
   min-height: 44px;
   padding: 8px 11px;
   border-color: #dce4f3;
@@ -380,7 +380,7 @@
   text-align: left;
 }
 
-.trend-modules .detail-links button:hover {
+.trend-modules .detail-links :is(a, button):hover {
   border-color: #aebfe8;
   background: #f1f4ff;
 }

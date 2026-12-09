@@ -183,6 +183,10 @@ button:disabled {
 main {
   min-height: calc(100vh - 155px);
 }
+#main,
+.guide-header h1 {
+  scroll-margin-block-start: 88px;
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -346,6 +350,10 @@ h3 {
   font-weight: 600;
   line-height: 1.25;
 }
+.track-placeholder {
+  display: none;
+  visibility: hidden;
+}
 .track-filter:hover {
   background: #f0f4fb;
 }
@@ -454,6 +462,10 @@ h3 {
   width: 100%;
   padding: 9px 29px 10px 10px;
   font-size: 0.87rem;
+}
+.select-field select:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 @supports (appearance: base-select) and selector(::picker(select)) {
   /* Danh sách nằm trong trang để giữ trạng thái mở khi khung xem đổi kích thước. */
@@ -862,7 +874,7 @@ dialog::backdrop {
   gap: 6px;
   flex-wrap: wrap;
 }
-.detail-links button {
+.detail-links :is(a, button) {
   border: 1px solid #dce5ff;
   border-radius: 6px;
   background: #f1f5ff;
@@ -870,7 +882,7 @@ dialog::backdrop {
   font-size: 0.82rem;
   padding: 4px 7px;
 }
-.detail-links button:hover {
+.detail-links :is(a, button):hover {
   background: #e1eaff;
 }
 .detail-resources {
@@ -913,9 +925,12 @@ dialog::backdrop {
   }
   .track-list {
     display: flex;
-    overflow: auto;
+    overflow-x: scroll;
     gap: 6px;
     padding: 0 11px 9px;
+  }
+  .track-placeholder {
+    display: grid;
   }
   .track-filter {
     width: auto;
@@ -1284,6 +1299,10 @@ dialog::backdrop {
   .guide-header,
   .guide-body {
     padding: 21px;
+  }
+  #main,
+  .guide-header h1 {
+    scroll-margin-block-start: 108px;
   }
 }
 @media (max-width: 720px) {

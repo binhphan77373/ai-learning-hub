@@ -35,6 +35,9 @@ jobs:
       - name: Tạo các trang với đường dẫn tĩnh
         run: npm run build
 
+      - name: Kiểm tra liên kết trong bản build
+        run: npm run check:build
+
       - name: Đóng gói site
         uses: actions/upload-artifact@v7
         with:

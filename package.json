@@ -1,10 +1,12 @@
 {
   "name": "ai-roadmap",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node --watch scripts/site.mjs dev",
     "build": "node scripts/site.mjs build",
     "check": "node scripts/check-roadmap.mjs",
+    "check:build": "node scripts/check-site.mjs",
     "translate:en": "node scripts/translate-catalog.mjs"
   }
 }

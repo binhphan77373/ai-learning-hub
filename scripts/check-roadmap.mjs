@@ -1,7 +1,9 @@
 // Kiểm tra dữ liệu lộ trình: tham chiếu, vòng lặp tiên quyết, chặng nền tảng và độ phủ hướng dẫn.
 // Chạy: npm run check
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
+import { resourceFilterIds } from "../dist/assets/scripts/resources.js";
+import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
 
 globalThis.window = globalThis;
 const root = new URL("../dist/assets/", import.meta.url);
@@ -14,6 +16,7 @@ for (const file of [
   "content/diagrams.js",
   "content/knowledge.js",
   "content/project-plans.js",
+  "content/reading.js",
   "content/trends.js",
   "scripts/locale.js",
 ]) {
@@ -25,6 +28,7 @@ const { tracks, modules, resources, projects, paths } = window.ROADMAP;
 const { groups, guides, research } = window.AI_GUIDES;
 const { foundations, branches, stages, flows } = window.AI_MAPS;
 const trends = window.AI_TRENDS;
+const reading = window.AI_READING;
 // Chỉ các icon SVG có trong assets/scripts/icons.js mới hiển thị được.
 const ICONS = new Set(Object.keys(window.AI_ICONS));
 const LEVELS = ["Nền tảng", "Trung cấp", "Nâng cao"];
@@ -65,10 +69,13 @@ for (const track of tracks) {
   if (!ICONS.has(track.icon)) errors.push(`Chuyên ngành ${track.id} dùng icon không có: ${track.icon}`);
 }
 const html = readFileSync(new URL("../index.html", root), "utf8");
-const app = readFileSync(new URL("scripts/app.js", root), "utf8");
+const scriptRoot = new URL("scripts/", root);
 const usedIcons = [
   ...[...html.matchAll(/data-icon="([\w-]+)"/g)].map((match) => `index.html: ${match[1]}`),
-  ...[...app.matchAll(/icon\("([\w-]+)"\)/g)].map((match) => `app.js: ${match[1]}`),
+  ...readdirSync(scriptRoot).filter((file) => file.endsWith(".js")).flatMap((file) => {
+    const script = readFileSync(new URL(file, scriptRoot), "utf8");
+    return [...script.matchAll(/icon\("([\w-]+)"\)/g)].map((match) => `${file}: ${match[1]}`);
+  }),
 ];
 for (const used of usedIcons) {
   if (!ICONS.has(used.split(": ")[1])) errors.push(`Icon không có trong icons.js (${used})`);
@@ -110,7 +117,7 @@ for (const guide of guides) {
 }
 const englishContent = window.AI_CONTENT_EN;
 for (const key of window.AI_LOCALE.contentStrings([
-  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends,
+  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading,
 ])) {
   if (typeof englishContent[key] !== "string" || !englishContent[key].trim()) {
     errors.push(`Thiếu bản dịch tiếng Anh: ${key}`);
@@ -119,6 +126,15 @@ for (const key of window.AI_LOCALE.contentStrings([
 for (const key of [...LEVELS, ...resources.flatMap(({ kind, origin }) => [kind, origin])]) {
   if (window.AI_LOCALE.contentStrings(key).length && !window.AI_UI_EN[key]) {
     errors.push(`Thiếu nhãn tiếng Anh: ${key}`);
+  }
+}
+for (const [field, ids] of Object.entries(resourceFilterIds)) {
+  for (const value of new Set(resources.map((source) => source[field]))) {
+    if (!Object.hasOwn(ids, value)) errors.push(`Chưa có mã bộ lọc URL cho tài liệu: ${field} ${value}`);
+  }
+  const values = Object.values(ids);
+  if (values.some((value) => !/^[a-z][a-z0-9-]*$/.test(value)) || new Set(values).size !== values.length) {
+    errors.push(`Mã bộ lọc URL của tài liệu bị trùng hoặc không hợp lệ: ${field}`);
   }
 }
 for (const [id, sections] of Object.entries(research)) {
@@ -190,6 +206,29 @@ coreOrder.forEach((id) => needModule(id, "Chặng nền tảng"));
 const repeated = coreOrder.filter((id, index) => coreOrder.indexOf(id) !== index);
 if (repeated.length) errors.push(`Học phần lặp trong các chặng: ${repeated.join(", ")}`);
 stages.forEach((stage) => stage.tracks.forEach((id) => needTrack(id, `Chặng ${stage.title}`)));
+function checkReading(ids, where) {
+  if (ids.length < 3 || ids.length > 5 || new Set(ids).size !== ids.length) {
+    errors.push(`${where} cần 3–5 tài liệu ưu tiên khác nhau`);
+  }
+  ids.forEach((id) => needSource(id, where));
+}
+for (const stage of stages) {
+  const where = `Tài liệu chặng ${stage.id}`;
+  const entries = reading.stages[stage.id] ?? [];
+  checkReading(entries.map(([id]) => id), where);
+  const stageModules = new Set(stage.modules.split(" "));
+  for (const [sourceId, moduleId, note] of entries) {
+    if (!stageModules.has(moduleId) || !moduleById.get(moduleId)?.refs.includes(sourceId)) {
+      errors.push(`${where}: ${sourceId} không thuộc học phần ${moduleId} trong chặng`);
+    }
+    if (!note?.trim()) errors.push(`${where}: thiếu hướng dẫn đọc ${sourceId}`);
+  }
+}
+for (const id of Object.keys(reading.stages)) {
+  if (!stages.some((stage) => stage.id === id)) errors.push(`Tài liệu ưu tiên trỏ tới chặng ${id} không tồn tại`);
+}
+for (const track of tracks) checkReading(reading.tracks[track.id] ?? [], `Tài liệu ngành ${track.id}`);
+for (const id of Object.keys(reading.tracks)) needTrack(id, "Tài liệu ưu tiên");
 for (const id of coreOrder.filter((item) => moduleById.has(item))) {
   for (const prerequisite of moduleById.get(id).prereq) {
     if (!coreOrder.includes(prerequisite)) errors.push(`${id} thuộc nền tảng nhưng cần ${prerequisite} ngoài nền tảng`);
@@ -221,12 +260,27 @@ for (const track of tracks) {
   const topics = knowledge[track.id] ?? [];
   if (topics.length < 5) errors.push(`Bản đồ kiến thức ${track.id} chỉ có ${topics.length} chủ đề`);
   const titles = new Set();
+  const ids = new Set();
+  const legacyIds = new Set();
   for (const topic of topics) {
     const where = `Bản đồ kiến thức ${track.id} › ${topic.title}`;
     const title = normalizedKnowledgeText(topic.title);
     if (!title) errors.push(`Bản đồ kiến thức ${track.id} có chủ đề thiếu tên`);
     if (titles.has(title)) errors.push(`${where} trùng tên`);
     titles.add(title);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic.id ?? "") || ids.has(topic.id)) {
+      errors.push(`${where} có mã chủ đề không hợp lệ hoặc bị trùng: ${topic.id}`);
+    }
+    ids.add(topic.id);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic.englishId ?? "")) {
+      errors.push(`${where} có mã tiếng Anh không hợp lệ: ${topic.englishId}`);
+    }
+    if (topic.legacy !== undefined) {
+      if (!Number.isSafeInteger(topic.legacy) || topic.legacy < 1 || legacyIds.has(topic.legacy)) {
+        errors.push(`${where} có số URL cũ không hợp lệ hoặc bị trùng: ${topic.legacy}`);
+      }
+      legacyIds.add(topic.legacy);
+    }
 
     const moduleIds = new Set(topic.modules);
     if (moduleIds.size !== topic.modules.length) errors.push(`${where} có học phần trùng`);
@@ -239,6 +293,13 @@ for (const track of tracks) {
     if (items.length < 2 || items.includes("")) errors.push(`${where} có mục rỗng hoặc quá ít`);
     if (new Set(items).size !== items.length) errors.push(`${where} có mục kiến thức trùng`);
   }
+}
+
+try {
+  const routes = createRoutes({ roadmap: window.ROADMAP, guides: window.AI_GUIDES, mapData: window.AI_MAPS, knowledge, trends });
+  createEnglishRoutes(routes);
+} catch (error) {
+  errors.push(error.message);
 }
 
 // 6. Tóm tắt

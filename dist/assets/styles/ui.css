@@ -346,6 +346,12 @@ body:has(dialog[open]) .roadmap-pet {
 .search-dialog::backdrop {
   background: #17284875;
 }
+.search-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
 .search-head {
   flex: none;
   display: flex;
@@ -507,6 +513,23 @@ body:has(dialog[open]) .roadmap-pet {
   font-size: 0.76rem;
 }
 
+.detail-status {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 4;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+}
+.detail-status:not(:empty) {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 4px 16px #17284826;
+}
+
 .detail-caption,
 .detail-actions {
   display: flex;
@@ -571,9 +594,27 @@ body:has(dialog[open]) .roadmap-pet {
     right: 14px;
     bottom: 14px;
   }
+}
+
+@media (max-width: 570px), (max-height: 480px) {
   .search-dialog {
     max-height: calc(100dvh - 24px);
     margin-top: 12px;
+  }
+  .search-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .search-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .search-filters button {
+    flex: none;
+  }
+  .search-results {
+    flex: none;
+    overflow: visible;
   }
   .search-hint {
     display: none;
@@ -593,6 +634,6 @@ body:has(dialog[open]) .roadmap-pet {
   margin-bottom: 16px;
 }
 
-#project-view .guide-aside .detail-links button {
+#project-view .guide-aside .detail-links :is(a, button) {
   text-align: left;
 }

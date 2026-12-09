@@ -7,7 +7,7 @@
   border-radius: var(--radius);
   scroll-margin-top: 88px;
 }
-.planner-head h2 {
+.planner-head h1 {
   font-family: var(--font-text);
   font-size: 1.57rem;
   line-height: 1.3;
@@ -211,7 +211,7 @@
     padding: 15px 12px 13px;
     scroll-margin-top: 108px;
   }
-  .planner-head h2 {
+  .planner-head h1 {
     font-size: 1.35rem;
   }
   .planner-controls label {
@@ -240,4 +240,30 @@
   .plan-items {
     padding-inline: 6px;
   }
+}
+
+.foundation-course .guide-body > h2 {
+  margin-top: 1.5rem;
+}
+.foundation-course .guide-body > h2:first-child {
+  margin-top: 0;
+}
+.foundation-links {
+  display: grid;
+  gap: .55rem;
+  padding-left: 1.35rem;
+}
+.foundation-links a[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.foundation-modules,
+.foundation-reading {
+  display: grid;
+  gap: .85rem;
+  padding-left: 1.35rem;
+  margin: .75rem 0 1.5rem;
+}
+.foundation-reading p {
+  margin-block: .15rem;
 }

@@ -1,6 +1,19 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Bắt đầu học": "Start learning",
+  "Chọn hướng học": "Choose a learning path",
+  "Chặng {X0} trong {X1}": "Stage {X0} of {X1}",
+  "Chặng tiếp theo: {X0}": "Next stage: {X0}",
+  "Tài liệu nên đọc trước": "Start with these resources",
+  "Xem nguồn đọc cho các chặng nền tảng hoặc chọn chuyên ngành để có danh sách ngắn hơn.": "Browse the foundation reading list or choose a track for a shorter list.",
+  "Nguồn trong hướng dẫn": "Resources cited in guides",
+  "Đang tải dữ liệu…": "Loading data…",
+  "Đang mở học phần…": "Opening module…",
+  "Không tải được dữ liệu. Hãy tải lại trang.": "Data could not load. Reload the page.",
+  "Bật JavaScript để dùng công cụ trên trang này.": "Enable JavaScript to use the tools on this page.",
+  "Nghiên cứu chuyên sâu: {X0}": "Further research: {X0}",
+  "Bản đồ kiến thức: {X0}": "Knowledge map: {X0}",
   "Ba kho GitHub cho dự án AI đầu tiên": "Three GitHub repositories for your first AI project",
   "Tìm trong bản đồ kiến thức": "Search the knowledge map",
   "Tìm chủ đề, khái niệm, mã học phần…": "Search topics, concepts or module codes…",

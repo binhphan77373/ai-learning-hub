@@ -2,6 +2,21 @@
 
 // Local LibreTranslate drafts with editorial corrections. Keys are the original copy.
 window.AI_CONTENT_EN = {
+  "Đọc phần giới thiệu khái niệm AI, rồi dùng các ví dụ để phân biệt AI, học máy và tự động hóa.": "Read the introduction to AI, then use the examples to distinguish AI, machine learning, and automation.",
+  "Đọc phần mô tả dữ liệu, nhãn và dự đoán, rồi viết phiếu đặt bài toán cho một ví dụ của bạn.": "Read about data, labels, and predictions, then frame a problem using an example of your own.",
+  "Đọc ví dụ về chỉ dẫn có ngữ cảnh và đầu ra rõ ràng, rồi thử hai cách viết và kiểm chứng từng câu trả lời.": "Read the examples of instructions with context and a clear output, then try two versions and verify each answer.",
+  "Ôn hàm, cấu trúc dữ liệu và đọc tệp, rồi viết script nhận một tệp đầu vào.": "Review functions, data structures, and file handling, then write a script that takes an input file.",
+  "Đọc cách lọc, ghép và nhóm bảng, rồi dùng các thao tác đó để làm sạch dữ liệu.": "Read about filtering, joining, and grouping tables, then use those operations to clean a dataset.",
+  "Đọc phần vector và ma trận, rồi kiểm tra phép chiếu bằng phép tính tay và notebook.": "Read about vectors and matrices, then check a projection by hand and in a notebook.",
+  "Đọc cách dùng estimator và pipeline, rồi dựng một baseline với tập kiểm thử giữ riêng.": "Read how estimators and pipelines work, then build a baseline with a held-out test set.",
+  "Đọc phần hồi quy, rồi so kết quả của hai mô hình trên cùng cách chia dữ liệu.": "Read the regression section, then compare two models on the same data split.",
+  "Đọc cách chọn sơ đồ chia tập, rồi so kết quả khi chia ngẫu nhiên và khi chia theo nhóm hoặc theo thời gian.": "Read how to choose a split strategy, then compare a random split with a group-based or chronological split.",
+  "Đọc ví dụ tính gradient, rồi đối chiếu gradient giải tích với sai phân hữu hạn.": "Read the gradient example, then compare analytical gradients with finite differences.",
+  "Đọc phần tensor, đạo hàm tự động và vòng lặp tối ưu, rồi ghi lại đường cong train và validation.": "Read about tensors, automatic differentiation, and optimization loops, then record training and validation curves.",
+  "Đọc phần scaled dot-product attention, rồi kiểm tra kích thước tensor và tác dụng của mask.": "Read about scaled dot-product attention, then check tensor shapes and the effect of a mask.",
+  "Đọc cách tổ chức dự án và quản lý thí nghiệm, rồi ghi lại cấu hình và metric của một lần huấn luyện.": "Read about project structure and experiment tracking, then record a training run’s configuration and metrics.",
+  "Đọc cách định nghĩa endpoint và schema đầu vào, rồi đưa mô hình sau một API có kiểm thử.": "Read how to define an endpoint and input schema, then put the model behind a tested API.",
+  "Đọc cấu trúc model card, rồi mô tả dữ liệu đánh giá, giới hạn và trường hợp cần người xem lại.": "Read the structure of a model card, then document the evaluation data, limitations, and cases that need human review.",
   "Ba kho GitHub cho dự án AI đầu tiên": "Three GitHub repositories for your first AI project",
   "Tra công cụ bằng LLM Engineer Toolkit, chọn một bài toán từ 500 AI Agents Projects và dùng Shrink Anything để dọn mã sau khi bản thử nghiệm đã chạy.": "Find a tool in the LLM Engineer Toolkit, choose a problem from 500 AI Agents Projects, and use Shrink Anything to clean up your working prototype.",
   "LLM Engineer Toolkit giúp chọn công cụ nào?": "Which tool should you pick from the LLM Engineer Toolkit?",

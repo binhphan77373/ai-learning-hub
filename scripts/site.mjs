@@ -1,134 +1,373 @@
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname } from "node:path";
-import { fileURLToPath } from "node:url";
+
+import { createArticleViews } from "../dist/assets/scripts/article-views.js";
+import { renderMapStages } from "../dist/assets/scripts/map-views.js";
+import { createCatalogModel, createModel, escapeHtml } from "../dist/assets/scripts/model.js";
+import { renderPaths } from "../dist/assets/scripts/paths.js";
+import { orderProjects, renderProjectCards } from "../dist/assets/scripts/projects.js";
+import { curatedResources, renderResourceCards } from "../dist/assets/scripts/resources.js";
+import {
+  createEnglishRoutes, createRoutes, localizedHref, localizedSection, routePath, topicPath,
+} from "../dist/assets/scripts/routes.js";
 
 const source = new URL("../dist/", import.meta.url);
-const index = new URL("index.html", source);
+const templatePath = new URL("index.html", source);
 const contentFiles = {
-  roadmap: "ROADMAP",
-  guides: "AI_GUIDES",
-  diagrams: "AI_MAPS",
-  knowledge: "AI_KNOWLEDGE",
-  "project-plans": "AI_PROJECT_PLANS",
-  trends: "AI_TRENDS",
+  roadmap: ["roadmap", "ROADMAP"],
+  guides: ["guides", "AI_GUIDES"],
+  mapData: ["diagrams", "AI_MAPS"],
+  knowledge: ["knowledge", "AI_KNOWLEDGE"],
+  projectPlans: ["project-plans", "AI_PROJECT_PLANS"],
+  reading: ["reading", "AI_READING"],
+  trends: ["trends", "AI_TRENDS"],
 };
-const contentPaths = Object.keys(contentFiles).map((name) => `assets/content/${name}.js`);
-const englishCatalog = "assets/content/content-en.js";
-// Import these browser data files so Node watch mode also tracks changes to routes and labels.
 const window = globalThis.window = {};
-for (const path of [...contentPaths, "assets/content/ui-en.js", "assets/scripts/locale.js"]) {
-  await import(new URL(path, source).href);
-}
-
-const { modules, paths, projects, tracks } = window.ROADMAP;
-const routes = new Set([
-  "", "ke-hoach","so-do", "huong-hoc", "du-an", "tai-lieu", "bang-hoc", "xu-the",
-  "so-do/tong-quan", "so-do/tien-quyet", "so-do/chang-nen-tang", "so-do/dong-thoi-gian", "so-do/quy-trinh",
-  ...paths.map(({ id }) => `so-do/tong-quan/${id}`),
-  ...modules.flatMap(({ id }) => [`so-do/tien-quyet/${id}`, `so-do/tien-quyet/${id}/chuoi`]),
-  ...window.AI_MAPS.flows.map(({ id }) => `so-do/quy-trinh/${id}`),
-  ...projects.map(({ id }) => `du-an/${id}`),
-  ...Object.keys(window.AI_GUIDES.research).map((id) => `chuyen-nganh/${id}/nghien-cuu`),
-  ...tracks.flatMap(({ id }) => {
-    const page = `chuyen-nganh/${id}`;
-    const topics = window.AI_KNOWLEDGE[id] ?? [];
-    return [page, `${page}/kien-thuc`, ...topics.map((_, index) => `${page}/kien-thuc-${index + 1}`)];
-  }),
-  ...window.AI_TRENDS.flatMap(({ id, study }) => {
-    const page = `xu-the/${id}`;
-    const sections = [...study.map((_, index) => `phan-${index + 1}`), "thuc-hanh", "hoc-phan", "tai-lieu"];
-    return [page, ...sections.map((section) => `${page}/${section}`)];
-  }),
+await Promise.all([
+  ...[...Object.values(contentFiles).map(([file]) => file), "ui-en", "content-en"]
+    .map((file) => import(new URL(`assets/content/${file}.js`, source))),
+  ...["locale", "icons"].map((file) => import(new URL(`assets/scripts/${file}.js`, source))),
 ]);
-for (const route of routes) {
-  if (route && !/^[\w-]+(?:\/[\w-]+)*$/.test(route)) throw new Error(`Đường dẫn không hợp lệ: ${route}`);
-}
-
-const baseTag = '<base href="./" />';
+const data = Object.fromEntries(
+  Object.entries(contentFiles).map(([key, [, global]]) => [key, window[global]]),
+);
+const routes = createRoutes(data);
+const englishRoutes = createEnglishRoutes(routes);
+const vietnamesePages = new Map([...routes].map(([path, route]) => [path, { path, route }]));
 const previewPath = "chuyen-nganh/audio/en";
-const previewTarget = "en/chuyen-nganh/audio/";
-const catalogMarker = "<!-- English catalog -->";
+const previewTarget = `en/${englishRoutes.paths.get("chuyen-nganh/audio")}`;
+const sourceHtml = () => readFileSync(templatePath, "utf8");
+const styleTags = /(?:^    <link rel="stylesheet" href="assets\/styles\/[\w-]+\.css" \/>\n)+/m;
+const styleSources = (template) => {
+  const tags = template.match(styleTags)?.[0];
+  if (!tags) throw new Error("Không tìm thấy stylesheet trong dist/index.html.");
+  return [...tags.matchAll(/href="([^"]+)"/g)].map(([, src]) => src);
+};
+const version = (content) => createHash("sha256").update(content).digest("hex").slice(0, 16);
+const pathHref = (path) => path ? `${path}/` : "./";
+const earlyNavigation = `<script>
+      const skipBeforeMain = (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            !event.target.closest(".skip-link") || document.getElementById("main")) return;
+        event.preventDefault();
+        const currentUrl = location.href;
+        const focused = document.activeElement;
+        const observer = new MutationObserver(() => {
+          const main = document.getElementById("main");
+          if (!main) return;
+          observer.disconnect();
+          if (location.href !== currentUrl || document.activeElement !== focused) return;
+          const destination = new URL(currentUrl);
+          destination.hash = "main";
+          if (destination.href !== currentUrl) history.pushState(history.state, "", destination);
+          main.focus({ preventScroll: true });
+          main.scrollIntoView({ block: "start", behavior: "instant" });
+        });
+        observer.observe(document.body, { childList: true });
+      };
+      document.addEventListener("click", skipBeforeMain);
+      document.addEventListener("DOMContentLoaded", () => {
+        document.removeEventListener("click", skipBeforeMain);
+      }, { once: true });
 
-function prepareTemplate(template, english, contentBundle) {
-  if (!template.includes(baseTag)) throw new Error(`dist/index.html thiếu ${baseTag}`);
-  if (contentBundle) {
-    template = template.replace(/(?:^    <script defer src="assets\/content\/[\w-]+\.js"><\/script>\n)+/m,
-      `    <script defer src="${contentBundle}"></script>\n`);
-  }
-  if (!english) return template.replace(`    ${catalogMarker}\n`, "");
-  const catalogs = ['<script defer src="assets/content/ui-en.js"></script>'];
-  if (!contentBundle) catalogs.push(`<script defer src="${englishCatalog}"></script>`);
-  return window.AI_LOCALE.translateMarkup(template, window.AI_UI_EN)
-    .replace('<html lang="vi">', '<html lang="en">')
-    .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
-      'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
-    .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
-      '<span class="brand-accent">AI</span> Roadmap')
-    .replace(catalogMarker, catalogs.join("\n    "))
-    .replace(/\b(src|href)="assets\//g, '$1="../assets/');
-}
-
-function versionAssets(template, output, versions) {
-  return template.replace(/(\s(?:src|href)=")((?:\.\.\/)?(assets\/(?:[\w.-]+\/)*[\w.-]+))"/g,
-    (_, attribute, url, path) => {
-      let version = versions.get(path);
-      if (!version) {
-        version = createHash("sha256").update(readFileSync(new URL(path, output))).digest("hex").slice(0, 16);
-        versions.set(path, version);
+      if (location.search) {
+        const pendingLinks = new Set([".skip-link", "#language-switch"]);
+        const observer = new MutationObserver(() => {
+          for (const selector of pendingLinks) {
+            const link = document.querySelector(selector);
+            if (!link) continue;
+            const url = new URL(link.href);
+            url.search = location.search;
+            link.href = url.href;
+            pendingLinks.delete(selector);
+          }
+          if (!pendingLinks.size) observer.disconnect();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
       }
-      return `${attribute}${url}?v=${version}"`;
+    </script>`;
+
+function findAlias(path, english) {
+  const destination = english ? englishRoutes.aliases.get(path) : path === previewPath ? previewTarget : undefined;
+  if (!destination) return undefined;
+  const route = english ? routes.get(path) : undefined;
+  const section = route?.section;
+  const legacyFragments = section ? [`#${section}`] : [];
+  if (route?.topic?.legacy) legacyFragments.push(`#${route.id}-kien-thuc-${route.topic.legacy}`);
+  return {
+    destination,
+    legacyFragments,
+    fragment: section ? `#${localizedSection(route, true)}` : "",
+  };
+}
+
+function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
+  const { tracks, modules, resources, projects, paths } = roadmap;
+  const moduleDetails = {};
+  const projectDetails = {};
+  const searchableModules = modules.map(({ prereq, result, ...module }) => {
+    moduleDetails[module.id] = { prereq, result };
+    return module;
+  });
+  const searchableProjects = projects.map(({ prereq, evals, refs, ...project }) => {
+    projectDetails[project.id] = { prereq, evals, refs };
+    return project;
+  });
+  return {
+    catalog: {
+      roadmap: { tracks, resources, modules: searchableModules, projects: searchableProjects },
+      projectPlans,
     },
-  );
+    details: {
+      paths, mapData, reading, moduleDetails, projectDetails,
+      guides: {
+        guides: guides.guides.map(({ id, outcome, project, steps }) => ({
+          id, outcome, project, steps: steps.map(({ reading }) => ({ reading })),
+        })),
+      },
+    },
+  };
 }
 
-function pageHtml(template, route, english) {
-  const base = route ? "../".repeat(route.split("/").length) : "./";
-  const destination = `${english ? "../" : "en/"}${route ? `${route}/` : ""}`;
-  return template.replace(baseTag, `<base href="${base}" />`)
-    .replace('href="en/" id="language-switch"', `href="${destination}" id="language-switch"`);
+function buildSearch({ knowledge, trends }, english) {
+  return {
+    topics: Object.entries(knowledge).flatMap(([track, topics]) => topics.map((topic) => ({
+      id: `${track}-${topic.id}`, name: topic.title, track, items: topic.items,
+      href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
+    }))),
+    trends: trends.map(({ id, track, name, summary, study }) => ({ id, track, name, summary, study })),
+  };
 }
 
-if (process.argv[2] === "build") {
+function prepareLanguage(english) {
+  const messages = english ? window.AI_UI_EN : undefined;
+  const { text: t, html, localize } = window.AI_LOCALE.create(messages, english ? window.AI_CONTENT_EN : undefined);
+  const catalog = localize(data);
+  const model = createModel(catalog, createCatalogModel(catalog, { t, html, icons: window.AI_ICONS, english }));
+  const languageCode = english ? "en" : "vi";
+  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english) }).map(([name, data]) => {
+    const script = `export default ${JSON.stringify(data)};\n`;
+    return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
+  });
+  const assetAttributes = assets.map(({ name, path }) => ` data-${name}="${english ? "../" : ""}${path}"`).join("");
+  return {
+    english, messages, model, assets, assetAttributes, articles: createArticleViews(model),
+    pages: english ? englishRoutes.pages : vietnamesePages,
+  };
+}
+
+const languages = [prepareLanguage(false), prepareLanguage(true)];
+
+function prepareTemplate(template, language, scriptsPath, stylesheet) {
+  const { english, messages, model } = language;
+  template = template
+    .replace(styleTags, `    <link rel="stylesheet" href="${stylesheet}" />\n`)
+    .replace("assets/scripts/app.js", `${scriptsPath}app.js`);
+  if (english) {
+    template = window.AI_LOCALE.translateMarkup(template, { ...messages, "Dự án": "Projects" })
+      .replace('<html lang="vi">', '<html lang="en">')
+      .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
+        'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
+      .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
+        '<span class="brand-accent">AI</span> Roadmap')
+      .replace(/\bhref="([^"]+)"/g, (_, link) => `href="${model.href(link)}"`)
+      .replace(/\b(src|href)="assets\//g, '$1="../assets/');
+  }
+  return template.replace(/<span data-icon="([\w-]+)"><\/span>/g, (_, icon) => model.icon(icon));
+}
+
+const pageNames = {
+  planner: "Lộ trình của bạn",
+  maps: "Sơ đồ lộ trình AI",
+  table: "Bảng học phần",
+  paths: "Hướng học theo vai trò",
+  projects: "Dự án thực hành",
+  trends: "Xu thế AI",
+  resources: "Tài liệu học AI",
+};
+const navParents = {
+  guide: "roadmap", planner: "roadmap", foundation: "roadmap", project: "projects", trend: "trends", module: "table",
+};
+
+function pageContent(language, path, route) {
+  const { model, articles } = language;
+  const { t, html, guideById, trackById, projectById, trendById, moduleById, stages, projects, projectPlans } = model;
+  const { view, id, section } = route;
+  const topic = route.topic && model.knowledge[id].find((entry) => entry.id === route.topic.id);
+  const slots = { "early-navigation": earlyNavigation };
+  let title = t(pageNames[view] || "Lộ trình AI");
+  let description = "";
+
+  if (view === "roadmap") {
+    slots["route-overview"] = articles.renderRouteOverview();
+    slots["guide-index"] = articles.renderGuideIndex();
+  } else if (view === "foundation") {
+    const stage = id ? stages.find((item) => item.id === id) : stages[0];
+    title = stage.title;
+    description = stage.result;
+    slots.foundation = articles.renderFoundation(id);
+  } else if (view === "guide") {
+    const guide = guideById.get(id);
+    title = topic ? topic.title : guide.title;
+    description = topic ? topic.items.slice(0, 2).join(". ") : trackById.get(id).description;
+    slots.guide = topic ? articles.renderTopic(id, topic) : articles.renderGuide(id);
+    if (section === `${id}-nghien-cuu`) title = t`Nghiên cứu chuyên sâu: ${trackById.get(id).name}`;
+    if (section === `${id}-kien-thuc`) title = t`Bản đồ kiến thức: ${trackById.get(id).name}`;
+  } else if (view === "project") {
+    const project = projectById.get(id);
+    title = project.name;
+    description = project.deliver;
+    slots.project = articles.renderProjectPage(id);
+  } else if (view === "trend") {
+    const trend = trendById.get(id);
+    title = trend.name;
+    description = trend.summary;
+    slots.trend = articles.renderTrendPage(id, section);
+  } else if (view === "module") {
+    const module = moduleById.get(id);
+    title = module.name;
+    description = module.skills;
+    slots.module = articles.renderModulePage(id);
+  } else if (view === "paths") {
+    slots.paths = renderPaths(model);
+  } else if (view === "maps") {
+    const showsStages = path === "so-do/chang-nen-tang" || path === "so-do/dong-thoi-gian";
+    slots["map-content"] = showsStages ? renderMapStages(model) : "";
+  } else if (view === "projects") {
+    slots["project-count"] = t`${projects.length} dự án`;
+    slots.projects = renderProjectCards(model, orderProjects(projects, projectPlans));
+  } else if (view === "trends") {
+    const { feature, cards } = articles.renderTrends();
+    slots["trends-feature"] = feature;
+    slots["trend-cards"] = cards;
+  } else if (view === "resources") {
+    const featured = curatedResources(model);
+    slots["resource-count"] = t`${featured.length} tài liệu`;
+    slots.resources = renderResourceCards(model, featured);
+  }
+
+  slots.loading = slots["map-content"] ? "" : html`
+    <p data-view-loading role="status" hidden>Đang tải dữ liệu…</p>
+    <noscript><p>Bật JavaScript để dùng công cụ trên trang này.</p></noscript>`;
+  return { title, description, slots };
+}
+
+function renderPage(template, localPath, { path, route }, language, search = "") {
+  const { english, model, assetAttributes } = language;
+  const { t } = model;
+  const { title, description, slots } = pageContent(language, path, route);
+  const active = navParents[route.view] ?? route.view;
+  const pageTitle = title === t("Lộ trình AI") ? title : t`${title} | Lộ trình AI`;
+  const base = localPath ? "../".repeat(localPath.split("/").length) : "./";
+  const canonical = route.canonical ?? path;
+  const section = localizedSection(route, english);
+  const counterpart = english ? path : englishRoutes.paths.get(path);
+  const siteUrl = process.env.SITE_URL;
+  const localUrl = (isEnglish) => {
+    const relative = pathHref(isEnglish ? englishRoutes.paths.get(canonical) : canonical);
+    if (siteUrl) return new URL(`${isEnglish ? "en/" : ""}${relative}`, siteUrl.replace(/\/?$/, "/")).href;
+    return `${isEnglish === english ? "" : english ? "../" : "en/"}${relative}`;
+  };
+  const headLinks = [
+    `<link rel="canonical" href="${escapeHtml(localUrl(english))}" />`,
+    ...["vi", "en"].map((lang) =>
+      `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(lang === "en"))}" />`),
+  ].join("\n    ");
+  if (slots["map-content"]) {
+    template = template.replace('data-map-mode="chang-nen-tang">', 'data-map-mode="chang-nen-tang" aria-current="page">');
+  }
+
+  return template
+    .replace(/<!-- view:([\w-]+) -->([\s\S]*?)<!-- \/view -->/g, (_, name, markup) => name === route.view ? markup : "")
+    .replace(/<!-- slot:([\w-]+) -->/g, (_, name) => {
+      if (!Object.hasOwn(slots, name)) throw new Error(`Thiếu nội dung ${path}: ${name}`);
+      return slots[name];
+    })
+    .replace('<base href="./" />', `<base href="${base}" />`)
+    .replace('<body>', `<body data-view="${route.view}"${assetAttributes}${section ? ` data-section="${escapeHtml(section)}"` : ""}>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(pageTitle)}</title>\n    ${headLinks}`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, (tag, opening, closing) =>
+      description ? `${opening}${escapeHtml(description)}${closing}` : tag)
+    .replace('href="en/" id="language-switch"', () =>
+      `href="${english ? "../" : "en/"}${pathHref(counterpart)}${escapeHtml(search)}" id="language-switch"`)
+    .replace(`data-view="${active}">`, `data-view="${active}" aria-current="page">`)
+    .replace('class="skip-link" href="#main"', () =>
+      `class="skip-link" href="${pathHref(localPath)}${escapeHtml(search)}#main"`);
+}
+
+function renderAlias(target, { legacyFragments, fragment }, search = "") {
+  const fallback = escapeHtml(target + search + fragment);
+  return `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Continue to AI Roadmap</title>
+<link rel="canonical" href="${escapeHtml(target)}">
+<script>
+  let bookmark = location.hash;
+  try { bookmark = decodeURIComponent(bookmark); } catch { /* Keep malformed fragments as written. */ }
+  const fragment = !bookmark || ${JSON.stringify(legacyFragments)}.includes(bookmark)
+    ? ${JSON.stringify(fragment)} : location.hash;
+  location.replace(${JSON.stringify(target)} + location.search + fragment);
+</script>
+<meta http-equiv="refresh" content="0; url=${fallback}">
+<a href="${fallback}">Continue to AI Roadmap</a>
+</html>\n`;
+}
+
+function writeAlias(root, path, alias) {
+  const directory = new URL(pathHref(path), root);
+  const target = "../".repeat(path.split("/").length) + pathHref(alias.destination);
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(new URL("index.html", directory), renderAlias(target, alias));
+}
+
+function combinedStyles(template) {
+  return styleSources(template).map((path) => readFileSync(new URL(path, source), "utf8")).join("\n");
+}
+
+function build() {
   const output = new URL("../pages-build/", import.meta.url);
-  const sourceHtml = readFileSync(index, "utf8");
-  const styleLinks = sourceHtml.match(/(?:^    <link rel="stylesheet" href="assets\/styles\/[\w-]+\.css" \/>\n)+/m)?.[0];
-  if (!styleLinks) throw new Error("Không tìm thấy các stylesheet trong dist/index.html");
-  const stylePaths = Array.from(styleLinks.matchAll(/href="([^"]+)"/g), ([, path]) => path);
-  const bundledSources = new Set(
-    [...contentPaths, ...stylePaths, englishCatalog].map((path) => fileURLToPath(new URL(path, source))),
-  );
+  const template = sourceHtml();
+  const scripts = readdirSync(new URL("assets/scripts/", source))
+    .filter((file) => file.endsWith(".js"))
+    .sort()
+    .map((file) => [file, readFileSync(new URL(`assets/scripts/${file}`, source))]);
+  scripts.push(["ui-en.js", readFileSync(new URL("assets/content/ui-en.js", source))]);
+  const runtime = `assets/runtime/${version(Buffer.concat(scripts.flatMap(([name, bytes]) => [Buffer.from(name), bytes])))}/`;
+  const css = combinedStyles(template);
+  const stylesheet = `assets/styles/site-${version(css)}.css`;
+
   rmSync(output, { recursive: true, force: true });
-  cpSync(source, output, { recursive: true, filter: (path) => !bundledSources.has(path) });
-  const styleBundle = "assets/styles/site.css";
-  const template = sourceHtml.replace(styleLinks, `    <link rel="stylesheet" href="${styleBundle}" />\n`);
-  const readSources = (paths) => paths.map((path) => readFileSync(new URL(path, source), "utf8")).join("\n");
-  writeFileSync(new URL(styleBundle, output), readSources(stylePaths));
-  writeFileSync(new URL("assets/content/site-vi.js", output), readSources(contentPaths));
-  await import(new URL(englishCatalog, source).href);
-  const { localize } = window.AI_LOCALE.create(window.AI_UI_EN, window.AI_CONTENT_EN);
-  const englishData = Object.fromEntries(Object.values(contentFiles).map((key) => [key, localize(window[key])]));
-  writeFileSync(new URL("assets/content/site-en.js", output), `Object.assign(window, ${JSON.stringify(englishData)});\n`);
-  const versions = new Map();
-  for (const english of [false, true]) {
-    const root = english ? new URL("en/", output) : output;
-    const contentBundle = `assets/content/site-${english ? "en" : "vi"}.js`;
-    const localizedTemplate = versionAssets(prepareTemplate(template, english, contentBundle), output, versions);
-    for (const route of routes) {
-      const directory = route ? new URL(`${route}/`, root) : root;
+  for (const path of [runtime, "assets/content/", "assets/styles/"]) {
+    mkdirSync(new URL(path, output), { recursive: true });
+  }
+  for (const path of ["assets/images/", "assets/docs/"]) {
+    cpSync(new URL(path, source), new URL(path, output), { recursive: true });
+  }
+  for (const [name, bytes] of scripts) writeFileSync(new URL(runtime + name, output), bytes);
+  writeFileSync(new URL(stylesheet, output), css);
+  writeFileSync(new URL(".nojekyll", output), "");
+  for (const language of languages) {
+    const root = language.english ? new URL("en/", output) : output;
+    for (const { path, script } of language.assets) writeFileSync(new URL(path, output), script);
+    const prepared = prepareTemplate(template, language, runtime, stylesheet);
+    for (const [path, route] of language.pages) {
+      const directory = path ? new URL(`${path}/`, root) : root;
       mkdirSync(directory, { recursive: true });
-      writeFileSync(new URL("index.html", directory), pageHtml(localizedTemplate, route, english));
+      writeFileSync(new URL("index.html", directory), renderPage(prepared, path, route, language));
+    }
+    if (language.english) {
+      for (const path of englishRoutes.aliases.keys()) writeAlias(root, path, findAlias(path, true));
     }
   }
-  const preview = new URL(`${previewPath}/`, output);
-  const target = `../../../${previewTarget}`;
-  mkdirSync(preview, { recursive: true });
-  writeFileSync(new URL("index.html", preview),
-    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Speech &amp; Audio AI</title><meta http-equiv="refresh" content="0; url=${target}"><a href="${target}">Open the English guide</a></html>\n`);
-  console.log(`Đã tạo ${routes.size * 2} địa chỉ Việt–Anh trong pages-build/.`);
-} else if (process.argv[2] === "dev") {
+  writeAlias(output, previewPath, findAlias(previewPath, false));
+  console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh và ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng trong pages-build/.`);
+}
+
+function serve() {
   const port = Number(process.argv[3] ?? 5173);
   const types = {
     ".css": "text/css; charset=utf-8",
@@ -138,43 +377,57 @@ if (process.argv[2] === "build") {
     ".png": "image/png",
     ".webp": "image/webp",
   };
-  let englishTemplate;
+  const stylesheet = "assets/styles/site-dev.css";
+  const runtime = "assets/runtime/dev/";
+  const contentAssets = new Map(languages.flatMap(({ assets }) => assets.map(({ path, script }) => [path, script])));
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
-    const requestPath = url.pathname.slice(1).replace(/(?:^|\/)index\.html$|\/$/g, "");
+    const requestPath = routePath(url.pathname.slice(1));
     const english = requestPath === "en" || requestPath.startsWith("en/");
-    const route = english ? requestPath.slice(3) : requestPath;
+    const path = english ? requestPath.slice(3) : requestPath;
+    const language = languages[Number(english)];
+    const route = language.pages.get(path);
     response.setHeader("Cache-Control", "no-store");
-    if (!english && route === previewPath) {
-      response.writeHead(302, { Location: `/${previewTarget}${url.search}` }).end();
-      return;
-    }
-    if (routes.has(route)) {
-      if (!url.pathname.endsWith("/")) {
-        const directory = requestPath ? `/${requestPath}/` : "/";
-        response.writeHead(302, { Location: directory + url.search }).end();
+    try {
+      const alias = findAlias(path, english);
+      if (alias) {
+        const target = `/${english ? "en/" : ""}${pathHref(alias.destination)}`;
+        if (alias.fragment) {
+          // The browser can preserve an explicit fragment that the HTTP request never includes.
+          response.writeHead(200, { "Content-Type": types[".html"] }).end(renderAlias(target, alias, url.search));
+        } else {
+          response.writeHead(308, { Location: target + url.search }).end();
+        }
         return;
       }
-      response.setHeader("Content-Type", types[".html"]);
-      const sourceHtml = await readFile(index, "utf8");
-      if (english && englishTemplate?.source !== sourceHtml) {
-        englishTemplate = { source: sourceHtml, html: prepareTemplate(sourceHtml, true) };
-      }
-      const template = english ? englishTemplate.html : prepareTemplate(sourceHtml, false);
-      response.end(pageHtml(template, route, english));
-      return;
-    }
-    if (/^\/assets\/(?:[\w.-]+\/)*[\w.-]+$/.test(url.pathname)) {
-      try {
-        const bytes = await readFile(new URL(url.pathname.slice(1), source));
-        response.setHeader("Content-Type", types[extname(url.pathname)] ?? "application/octet-stream");
-        response.end(bytes);
-        return;
-      } catch (error) {
-        if (!["ENOENT", "EISDIR"].includes(error.code)) {
-          response.writeHead(500).end();
+      if (route) {
+        if (!url.pathname.endsWith("/")) {
+          response.writeHead(302, { Location: `/${requestPath ? `${requestPath}/` : ""}${url.search}` }).end();
           return;
         }
+        const template = prepareTemplate(sourceHtml(), language, runtime, stylesheet);
+        response.writeHead(200, { "Content-Type": types[".html"] }).end(renderPage(template, path, route, language, url.search));
+        return;
+      }
+      if (requestPath === stylesheet || contentAssets.has(requestPath)) {
+        const bytes = requestPath === stylesheet ? combinedStyles(sourceHtml()) : contentAssets.get(requestPath);
+        response.writeHead(200, { "Content-Type": types[extname(requestPath)] }).end(bytes);
+        return;
+      }
+      if (/^assets\/(?:[\w-]+\/)*[\w.-]+$/.test(requestPath)) {
+        const filename = requestPath.slice(runtime.length);
+        const file = requestPath.startsWith(runtime)
+          ? filename === "ui-en.js" ? "assets/content/ui-en.js" : `assets/scripts/${filename}`
+          : requestPath;
+        const bytes = await readFile(new URL(file, source));
+        response.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream" }).end(bytes);
+        return;
+      }
+    } catch (error) {
+      if (!["ENOENT", "EISDIR"].includes(error.code)) {
+        console.error(error);
+        response.writeHead(500).end();
+        return;
       }
     }
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })
@@ -189,7 +442,11 @@ if (process.argv[2] === "build") {
     process.exitCode = 1;
   });
   server.listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/`));
-} else {
+}
+
+if (process.argv[2] === "build") build();
+else if (process.argv[2] === "dev") serve();
+else {
   console.error("Cách dùng: node scripts/site.mjs build | dev [cổng]");
-  process.exit(1);
+  process.exitCode = 1;
 }

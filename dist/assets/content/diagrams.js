@@ -12,30 +12,35 @@ window.AI_MAPS = {
   ],
   stages: [
     {
+      id: "nhap-mon",
       title: "Nhập môn AI",
       result: "Một bản đồ khái niệm AI và phiếu đặt bài toán cho tình huống thực tế.",
       tracks: ["intro"],
       modules: "IN01 IN02 IN03",
     },
     {
+      id: "python-du-lieu-toan",
       title: "Python, dữ liệu và toán",
       result: "Một CLI xử lý dữ liệu và notebook kiểm tra gradient.",
       tracks: ["base", "math"],
       modules: "PY01 PY15 PY02 PY03 PY04 MA01 MA02 MA03",
     },
     {
+      id: "machine-learning",
       title: "Machine Learning",
       result: "Một pipeline có baseline, tập test giữ riêng và báo cáo lỗi.",
       tracks: ["ml"],
       modules: "ML01 ML02 ML03 ML04 ML05 ML06",
     },
     {
+      id: "deep-learning",
       title: "Deep Learning",
       result: "Một vòng lặp train/validation tái lập được và attention có kiểm thử.",
       tracks: ["dl"],
       modules: "DL01 DL02 DL03 DL04 DL05",
     },
     {
+      id: "van-hanh",
       title: "Đóng gói và vận hành",
       result: "Một API có version, kiểm thử tự động, theo dõi và model card.",
       tracks: ["ops"],
