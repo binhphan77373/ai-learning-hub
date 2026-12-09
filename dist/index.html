@@ -129,8 +129,22 @@
             >
           </div>
           <div id="plan-summary" class="plan-summary" aria-live="polite" data-view-controls hidden></div>
+          <div id="plan-actions" class="plan-actions" data-view-controls hidden>
+            <a class="button secondary" id="plan-table-link" href="bang-hoc/">
+              <span data-icon="all"></span> Tra bảng học phần
+            </a>
+            <div class="spreadsheet-actions" id="plan-downloads" role="group" aria-label="Tải lộ trình">
+              <button class="button secondary" id="plan-xlsx" type="button" data-export-format="xlsx">
+                <span data-icon="download"></span> Tải Excel
+              </button>
+              <button class="button secondary" id="plan-csv" type="button" data-export-format="csv">
+                <span data-icon="download"></span> Tải CSV
+              </button>
+            </div>
+          </div>
+          <p class="export-status" id="plan-download-status" role="status"
+            data-error="Không tải được tệp. Hãy tải lại trang hoặc chọn định dạng khác."></p>
           <ol id="plan-phases" class="plan-phases" aria-label="Các chặng của lộ trình"></ol>
-          <div id="plan-actions" class="plan-actions"></div>
         </div>
         <!-- slot:loading -->
       </section>
@@ -166,18 +180,12 @@
 
       <!-- view:table -->
       <section id="table-view" class="view library-view" aria-labelledby="table-title">
-        <div class="section-heading">
-          <div class="roadmap-pet-host">
-            <div class="roadmap-pet-dock"></div>
-            <h1 id="table-title" tabindex="-1">Bảng học phần</h1>
-            <p>
-              Lọc theo chuyên ngành hoặc cấp độ. Xuất kết quả hiện tại để mở trong Google Sheets
-              hoặc Excel.
-            </p>
-          </div>
-          <button class="button secondary" id="export-csv" type="button" disabled hidden>
-            <span data-icon="download"></span> Xuất CSV
-          </button>
+        <div class="section-heading roadmap-pet-host">
+          <div class="roadmap-pet-dock"></div>
+          <h1 id="table-title" tabindex="-1">Bảng học phần</h1>
+          <p>
+            Lọc theo chuyên ngành hoặc cấp độ. Tải kết quả hiện tại dưới dạng Excel hoặc CSV.
+          </p>
         </div>
         <div class="board" hidden>
           <aside class="sidebar" aria-label="Lọc theo chuyên ngành">
@@ -190,15 +198,16 @@
           </aside>
           <div class="board-main">
             <div class="filters" aria-label="Bộ lọc học phần">
-              <label class="search-field"
-                ><span data-icon="search"></span
-                ><input
+              <label class="search-field">
+                <span data-icon="search"></span>
+                <input
                   id="module-search"
                   type="search"
                   placeholder="Tìm học phần, công cụ…"
                   aria-label="Tìm học phần hoặc công cụ"
-                /><kbd aria-hidden="true">/</kbd></label
-              >
+                />
+                <kbd aria-hidden="true">/</kbd>
+              </label>
               <label class="select-field"
                 ><span class="sr-only">Cấp độ</span
                 ><select id="stage-filter" disabled>
@@ -211,11 +220,23 @@
             </div>
             <div data-view-controls hidden>
               <div class="board-info">
-                <div id="active-filter" class="active-filter" aria-live="polite"></div>
-                <button type="button" class="text-button" id="clear-filters" hidden>
-                  Xóa bộ lọc
-                </button>
+                <div class="board-results">
+                  <div id="active-filter" class="active-filter" aria-live="polite"></div>
+                  <button type="button" class="text-button" id="clear-filters" hidden>
+                    Xóa bộ lọc
+                  </button>
+                </div>
+                <div class="spreadsheet-actions" id="module-downloads" role="group" aria-label="Tải bảng học phần">
+                  <button class="button secondary" id="export-xlsx" type="button" data-export-format="xlsx" disabled>
+                    <span data-icon="download"></span> Tải Excel
+                  </button>
+                  <button class="button secondary" id="export-csv" type="button" data-export-format="csv" disabled>
+                    <span data-icon="download"></span> Tải CSV
+                  </button>
+                </div>
               </div>
+              <p class="export-status" id="module-download-status" role="status"
+                data-error="Không tải được tệp. Hãy tải lại trang hoặc chọn định dạng khác."></p>
               <div class="sheet-scroll" tabindex="0" aria-label="Bảng học phần có thể cuộn ngang">
                 <table class="sheet">
                   <thead>
@@ -230,7 +251,7 @@
               </div>
               <div id="module-empty" class="empty" hidden>
                 <span data-icon="search"></span>
-                <h3>Không tìm thấy học phần</h3>
+                <h2>Không tìm thấy học phần</h2>
                 <p>Thử từ khóa khác hoặc xóa bộ lọc.</p>
               </div>
             </div>

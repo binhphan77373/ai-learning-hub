@@ -113,12 +113,6 @@
   flex: 0 1 285px;
 }
 
-.map-role-field select,
-.map-controls select {
-  min-width: 0;
-  text-overflow: ellipsis;
-}
-
 /* Các nhánh chuyên ngành */
 .branch-foundations {
   position: relative;

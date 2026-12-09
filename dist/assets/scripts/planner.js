@@ -1,14 +1,15 @@
-import { csvSelection, downloadCsv } from "./csv.js";
 import { planScope, readPlanPreferences, savePlanPreferences } from "./plan-preferences.js";
 import { moduleHref, projectHref } from "./routes.js";
+import { bindSpreadsheetDownloads, resourceUrls, spreadsheetSelection, withResourceColumns } from "./spreadsheet.js";
 import { readQuery, writeQuery } from "./url-state.js";
 
-export function initPlannerView(model, { $ }) {
+export function initPlannerView(model, { $, siteRoot }) {
   const {
-    esc, t, html, href, icon, tracks, paths, pathById, trackById, guideById, modulesByTrack, projectById,
+    esc, t, html, href, tracks, paths, pathById, trackById, guideById, modulesByTrack, projectById,
     stages, coreIds, optionList, withPrerequisites, english,
   } = model;
   const coreRoute = stages.flatMap((stage) => stage.modules);
+  const tableLink = $("#plan-table-link");
 
   function planGoal(id) {
     const path = pathById.get(id);
@@ -125,8 +126,7 @@ export function initPlannerView(model, { $ }) {
       )
       .join("");
 
-    $("#plan-actions").innerHTML = html`<a class="button secondary" href="${href(goal.table)}">${icon("all")} Tra bảng học phần</a>
-      <button type="button" class="button secondary" id="plan-csv">${icon("download")} Tải danh sách CSV</button>`;
+    tableLink.href = href(goal.table);
   }
 
   function initPlanner() {
@@ -136,30 +136,33 @@ export function initPlannerView(model, { $ }) {
     renderPlan();
   }
 
-  function exportPlanCsv() {
+  function spreadsheetData() {
     const rows = planPhases().phases.flatMap((phase) =>
       phase.items.map((item) => {
         const source = item.project ?? item.module;
-        return [
-          phase.title,
-          item.id,
-          item.name,
-          item.project ? t("Dự án") : t(item.module.stage),
-          trackById.get(source.track).name,
-          source.prereq.join(", "),
-        ];
+        const destination = item.project ? projectHref(item.id) : moduleHref(item.id);
+        const refs = item.project ? [...item.project.examples, ...source.refs] : source.refs;
+        return {
+          values: [
+            phase.title,
+            item.id,
+            item.name,
+            new URL(href(destination), siteRoot).href,
+            item.project ? t("Dự án") : t(item.module.stage),
+            trackById.get(source.track).name,
+            source.prereq.join(", "),
+          ],
+          links: resourceUrls(refs, model, siteRoot),
+        };
       }),
     );
     const name = english ? "ai-study-plan" : "lo-trinh-ai-ca-nhan";
     const scope = english ? planner.scope : { full: "day-du", lean: "rut-gon" }[planner.scope];
     const track = planner.goal.startsWith("track:") ? planner.goal.slice("track:".length) : "";
-    const goal = csvSelection(track ? "" : planner.goal, track, english);
+    const goal = spreadsheetSelection(track ? "" : planner.goal, track, english);
     const filename = planner.goal === "core" ? `${name}-core` : `${name}-${goal}-${scope}`;
-    downloadCsv(
-      `${filename}.csv`,
-      [t("Chặng"), t("Mã"), t("Học phần"), t("Cấp độ"), t("Chuyên ngành"), t("Tiên quyết")],
-      rows,
-    );
+    const columns = [t("Chặng"), t("Mã"), t("Học phần"), t("Liên kết"), t("Cấp độ"), t("Chuyên ngành"), t("Tiên quyết")];
+    return { filename, sheet: t("Lộ trình của bạn"), ...withResourceColumns(columns, rows, t) };
   }
 
   $("#planner").addEventListener("change", (event) => {
@@ -171,9 +174,7 @@ export function initPlannerView(model, { $ }) {
     writeQuery({ goal: planner.goal, scope: planner.scope });
     renderPlan();
   });
-  $("#plan-actions").addEventListener("click", (event) => {
-    if (event.target.closest("#plan-csv")) exportPlanCsv();
-  });
+  bindSpreadsheetDownloads($("#plan-downloads"), $("#plan-download-status"), spreadsheetData);
   window.addEventListener("popstate", () => {
     planner = readPlan();
     renderPlan();

@@ -438,7 +438,7 @@ body:has(dialog[open]) .roadmap-pet {
 }
 .search-group-title {
   margin: 12px 8px 4px;
-  color: #6a7891;
+  color: var(--muted);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -509,7 +509,7 @@ body:has(dialog[open]) .roadmap-pet {
   margin: 0;
   padding: 8px 16px;
   border-top: 1px solid var(--line);
-  color: #6a7891;
+  color: var(--muted);
   font-size: 0.76rem;
 }
 

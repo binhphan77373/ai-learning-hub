@@ -225,7 +225,6 @@ function init() {
     restoreModuleFilters();
     moduleSearch.addEventListener("input", writeEarlyModuleQuery);
     window.addEventListener("popstate", restoreModuleFilters);
-    $("#export-csv").hidden = false;
     moduleSearch.closest(".board").hidden = false;
   }
 

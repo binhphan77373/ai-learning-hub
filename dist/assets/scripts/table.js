@@ -1,6 +1,6 @@
-import { csvSelection, downloadCsv } from "./csv.js";
 import { moduleHref } from "./routes.js";
 import { matches, searchable, searchTerms } from "./search-utils.js";
+import { bindSpreadsheetDownloads, resourceUrls, spreadsheetSelection, withResourceColumns } from "./spreadsheet.js";
 import { readFilterQuery, writeQuery } from "./url-state.js";
 
 function resultKey(modules) {
@@ -16,10 +16,14 @@ function resultKey(modules) {
 export function initTable(model, { $, siteRoot }) {
   const {
     esc, t, href, icon, trackById, pathById, modulesByTrack, pathModules, moduleIndex, levels,
-    tracks, modules, stages, stageIndex, sourceById, sourceUrl, english,
+    tracks, modules, stages, stageIndex, english,
   } = model;
   const search = $("#module-search");
   const stage = $("#stage-filter");
+  const trackFilters = $("#track-filters");
+  const clearFilters = $("#clear-filters");
+  const downloads = $("#module-downloads");
+  const exportButtons = downloads.querySelectorAll("button[data-export-format]");
   const empty = { track: "", path: "", q: "", stage: "" };
   const state = { shown: [] };
 
@@ -31,7 +35,7 @@ export function initTable(model, { $, siteRoot }) {
         count: modulesByTrack.get(track.id).length,
       })),
     ];
-    $("#track-filters").innerHTML = opts
+    trackFilters.innerHTML = opts
       .map(
         (track) =>
           `<button class="track-filter tone-${track.tone}" type="button" data-track="${track.id}" aria-pressed="false" title="${esc(track.description || track.name)}">
@@ -98,26 +102,32 @@ export function initTable(model, { $, siteRoot }) {
     $("#active-filter").innerHTML =
       activeTags.map((tag) => `<span class="filter-chip">${esc(tag)}</span>`).join("") +
       `<span>${countText}</span>`;
-    $("#clear-filters").hidden = !(state.track || state.path || state.query || state.stage);
-    $("#export-csv").disabled = state.shown.length === 0;
+    clearFilters.hidden = !(state.track || state.path || state.query || state.stage);
+    for (const button of exportButtons) button.disabled = state.shown.length === 0;
     $("#module-empty").hidden = state.shown.length > 0;
     $(".sheet-scroll").hidden = state.shown.length === 0;
     if (resetScroll) $(".sheet-scroll").scrollTop = 0;
-    document
-      .querySelectorAll("#track-filters [data-track]")
-      .forEach((button) =>
-        button.setAttribute(
-          "aria-pressed",
-          String(!state.path && button.dataset.track === state.track),
-        ),
-      );
   }
 
-  function exportCsv() {
+  function updateActiveTrack() {
+    const current = trackFilters.querySelector('[aria-pressed="true"]');
+    const active = state.path ? null : trackFilters.querySelector(`[data-track="${state.track}"]`);
+    if (current === active) return;
+    current?.setAttribute("aria-pressed", "false");
+    active?.setAttribute("aria-pressed", "true");
+    if (active && trackFilters.scrollWidth > trackFilters.clientWidth) {
+      const button = active.getBoundingClientRect();
+      const list = trackFilters.getBoundingClientRect();
+      trackFilters.scrollLeft += button.left - list.left - (list.width - button.width) / 2;
+    }
+  }
+
+  function spreadsheetData() {
     const columns = [
       t("Mã"),
       t("Chuyên ngành"),
       t("Học phần"),
+      t("Liên kết học phần"),
       t("Cấp độ"),
       t("Chặng nền tảng"),
       t("Tiên quyết"),
@@ -125,29 +135,31 @@ export function initTable(model, { $, siteRoot }) {
       t("Công cụ"),
       t("Bài thực hành"),
       t("Kết quả cần kiểm chứng"),
-      t("Tài liệu"),
     ];
-    const rows = state.shown.map((module) => [
-      module.id,
-      trackById.get(module.track).name,
-      module.name,
-      t(module.stage),
-      stageIndex.has(module.id)
-        ? t`Chặng ${stageIndex.get(module.id) + 1}: ${stages[stageIndex.get(module.id)].title}`
-        : "",
-      module.prereq.join(", "),
-      module.skills,
-      module.tools,
-      module.practice,
-      module.result,
-      module.refs.map((id) => new URL(sourceUrl(sourceById.get(id).url), siteRoot).href).join(" | "),
-    ]);
+    const rows = state.shown.map((module) => ({
+      values: [
+        module.id,
+        trackById.get(module.track).name,
+        module.name,
+        new URL(href(moduleHref(module.id)), siteRoot).href,
+        t(module.stage),
+        stageIndex.has(module.id)
+          ? t`Chặng ${stageIndex.get(module.id) + 1}: ${stages[stageIndex.get(module.id)].title}`
+          : "",
+        module.prereq.join(", "),
+        module.skills,
+        module.tools,
+        module.practice,
+        module.result,
+      ],
+      links: resourceUrls(module.refs, model, siteRoot),
+    }));
     const name = english ? "ai-roadmap" : "lo-trinh-ai";
-    const selection = csvSelection(state.path, state.track, english);
+    const selection = spreadsheetSelection(state.path, state.track, english);
     const level = state.stage && searchTerms(searchable(stage.selectedOptions[0].text).trim()).join("-");
     const results = searchable(state.query).trim() ? `${english ? "search" : "tim"}-${resultKey(state.shown)}` : "";
     const filename = [name, selection, level, results].filter(Boolean).join("-");
-    downloadCsv(`${filename}.csv`, columns, rows);
+    return { filename, sheet: t("Học phần"), ...withResourceColumns(columns, rows, t) };
   }
 
   function renderQuery(resetScroll = false) {
@@ -162,9 +174,10 @@ export function initTable(model, { $, siteRoot }) {
     if (search.value !== state.query) search.value = state.query;
     stage.value = state.stage;
     renderRows(resetScroll);
+    updateActiveTrack();
   }
 
-  $("#track-filters").addEventListener("click", (event) => {
+  trackFilters.addEventListener("click", (event) => {
     const button = event.target.closest("[data-track]");
     if (!button) return;
     writeQuery({ track: button.dataset.track, path: "" });
@@ -178,12 +191,12 @@ export function initTable(model, { $, siteRoot }) {
     writeQuery({ stage: stage.value });
     renderQuery(true);
   });
-  $("#clear-filters").addEventListener("click", () => {
+  clearFilters.addEventListener("click", () => {
     writeQuery(empty);
     renderQuery(true);
     search.focus();
   });
-  $("#export-csv").addEventListener("click", exportCsv);
+  bindSpreadsheetDownloads(downloads, $("#module-download-status"), spreadsheetData);
   window.addEventListener("popstate", () => renderQuery(true));
   renderTracks();
   renderQuery();

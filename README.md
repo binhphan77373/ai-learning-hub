@@ -23,7 +23,7 @@
 | Học AI từ đầu | [Bắt đầu học](https://binhphan77373.github.io/ai-learning-hub/bat-dau/) để đi qua 5 chặng nền tảng. |
 | Biết cần học gì trước một học phần | [Sơ đồ lộ trình](https://binhphan77373.github.io/ai-learning-hub/so-do/) để lần theo các học phần tiên quyết. |
 | Học theo một vai trò như ML Engineer | [Hướng học](https://binhphan77373.github.io/ai-learning-hub/huong-hoc/) để chọn mục tiêu, xem các chặng và lập lộ trình cá nhân. |
-| Tra cứu hoặc lên danh sách học | [Bảng học phần](https://binhphan77373.github.io/ai-learning-hub/bang-hoc/) để tìm theo từ khóa, lọc theo chuyên ngành và cấp độ, rồi xuất CSV. |
+| Tra cứu hoặc lên danh sách học | [Bảng học phần](https://binhphan77373.github.io/ai-learning-hub/bang-hoc/) để tìm theo từ khóa, lọc theo chuyên ngành và cấp độ, rồi tải Excel hoặc CSV. |
 | Thực hành và đọc thêm | [Dự án](https://binhphan77373.github.io/ai-learning-hub/du-an/) có đề bài, học phần cần thiết và tài liệu đi kèm. [Thư viện](https://binhphan77373.github.io/ai-learning-hub/tai-lieu/) có 810 tài liệu để tra cứu. |
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.

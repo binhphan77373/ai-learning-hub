@@ -47,7 +47,7 @@
 }
 .plan-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 12px;
 }
 .plan-stats strong {
@@ -190,8 +190,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-top: 14px;
+}
+.plan-actions > .button {
+  min-height: 44px;
 }
 @media (max-width: 760px) {
   .planner {
@@ -217,6 +221,9 @@
   .planner-controls label {
     flex-basis: 100%;
     max-width: none;
+  }
+  .plan-actions > .button {
+    width: 100%;
   }
   .plan-summary {
     padding: 12px;

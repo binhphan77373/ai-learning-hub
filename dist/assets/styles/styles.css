@@ -282,11 +282,32 @@ h3 {
   --wash: #e8f8f0;
 }
 .section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 17px;
+}
+.spreadsheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spreadsheet-actions .button {
+  min-height: 44px;
+  padding: 8px 11px;
+}
+.export-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.export-status:not(:empty) {
+  margin-block: 8px;
+}
+.board-main .export-status {
+  padding-inline: 15px;
+}
+[data-export-format][aria-busy="true"] {
+  cursor: progress;
+  background: #f0f4ff;
+  border-color: #bfcdee;
 }
 .section-heading h1 {
   font-size: 1.72rem;
@@ -439,19 +460,35 @@ h3 {
   background: #f5f7fa;
 }
 .select-field {
+  --select-arrow-size: clamp(12px, 0.75rem, 20px);
+  --select-arrow-inset: 12px;
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 .select-field::after {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-bottom: 1.5px solid #596b86;
-  border-right: 1.5px solid #596b86;
-  transform: rotate(45deg);
   position: absolute;
-  right: 11px;
-  top: 45%;
+  inset-inline-end: var(--select-arrow-inset);
+  inset-block-start: 50%;
+  inline-size: var(--select-arrow-size);
+  block-size: calc(var(--select-arrow-size) * 0.58);
+  background-color: currentColor;
+  clip-path: polygon(0 15%, 11% 0, 50% 64%, 89% 0, 100% 15%, 50% 100%);
+  transform: translateY(-50%);
   pointer-events: none;
+}
+.select-field:hover::after,
+.select-field:focus-within::after {
+  color: var(--blue);
+}
+.select-field:has(> select:open)::after {
+  color: var(--blue);
+  transform: translateY(-50%) rotate(180deg);
+}
+.select-field:has(> select:disabled)::after {
+  color: var(--muted);
+  opacity: 0.55;
 }
 .select-field select {
   appearance: none;
@@ -460,25 +497,35 @@ h3 {
   outline: none;
   color: var(--ink);
   width: 100%;
-  padding: 9px 29px 10px 10px;
+  min-width: 0;
+  padding-block: 9px 10px;
+  padding-inline: 10px calc(var(--select-arrow-inset) + var(--select-arrow-size) + 8px);
   font-size: 0.87rem;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .select-field select:disabled {
   cursor: default;
   opacity: 0.55;
+}
+@media (forced-colors: active) {
+  .select-field::after {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  .select-field:has(> select:disabled)::after {
+    background-color: GrayText;
+    opacity: 1;
+  }
 }
 @supports (appearance: base-select) and selector(::picker(select)) {
   /* Danh sách nằm trong trang để giữ trạng thái mở khi khung xem đổi kích thước. */
   .select-field select,
   .select-field select::picker(select) {
     appearance: base-select;
-  }
-
-  .select-field select {
-    overflow: hidden;
-    text-align: start;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .select-field select::picker-icon {
@@ -504,12 +551,19 @@ h3 {
   }
 }
 .board-info {
-  min-height: 36px;
-  padding: 2px 15px 10px;
+  padding: 0 15px 12px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 4px 16px;
+}
+.board-results {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
 }
 .active-filter {
   display: flex;
@@ -537,6 +591,17 @@ h3 {
 }
 .text-button:hover {
   text-decoration: underline;
+}
+.board-results .text-button {
+  min-height: 44px;
+}
+.board-results .active-filter {
+  padding-block: 7px;
+}
+@media (pointer: coarse) {
+  .search-field kbd {
+    display: none;
+  }
 }
 .sheet-scroll::-webkit-scrollbar-track {
   margin-bottom: 10px;
@@ -658,9 +723,10 @@ h3 {
   font-size: 26px;
   color: var(--blue);
 }
-.empty h3 {
+.empty :is(h2, h3) {
   margin: 5px 0;
   color: var(--ink);
+  font-size: 1.17em;
 }
 .footer {
   margin-top: 28px;
@@ -970,9 +1036,19 @@ dialog::backdrop {
   .section-heading p {
     font-size: 0.81rem;
   }
-  .section-heading .button {
-    font-size: 0.76rem;
-    padding: 7px 8px;
+  .spreadsheet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+  .spreadsheet-actions .button {
+    padding-inline: 6px;
+    font-size: 0.82rem;
+    text-align: center;
+    white-space: normal;
+  }
+  .spreadsheet-actions .button [data-icon] {
+    font-size: 16px;
   }
   .filters {
     padding: 10px;
@@ -984,8 +1060,14 @@ dialog::backdrop {
   .filters .select-field {
     flex: 1;
   }
-  .board-info {
+  .board-info,
+  .board-main .export-status {
     padding-inline: 10px;
+  }
+  .board-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    inline-size: 100%;
   }
   .sheet {
     min-width: 0;
