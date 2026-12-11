@@ -8,7 +8,6 @@ export const resourceFilterIds = {
   origin: {
     "Nguồn ban đầu": "original",
     "Bổ sung": "additional",
-    "Cần kiểm tra": "needs-review",
   },
   kind: {
     Benchmark: "benchmark",
@@ -50,13 +49,11 @@ export function resourceCountText(t, total, start = 0) {
 
 export function renderResourceCards(model, page, notes) {
   const { esc, t, sourceUrl } = model;
+  const label = t("Mở tài liệu");
   return page.map((source) => {
-    const needsReview = source.origin === "Cần kiểm tra";
-    const label = needsReview ? t("Mở liên kết gốc") : t("Mở tài liệu");
     return `<article class="card">
       <div class="resource-tags">
         <span class="source-tag">${esc(t(source.kind))}</span>
-        ${needsReview ? `<span class="source-tag source-tag-review">${esc(t(source.origin))}</span>` : ""}
       </div>
       <h2>${esc(source.name)}</h2>
       <p>${esc(notes?.get(source.id)?.note || source.note)}</p>

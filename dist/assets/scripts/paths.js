@@ -4,10 +4,10 @@ export function renderPaths(model) {
   const { esc, t, html, href, icon, paths, stages, pathSummary, moduleById } = model;
 
   function pathMeta(path) {
-    const { route, project, extra } = pathSummary(path);
+    const { route, project } = pathSummary(path);
     return path.id === "core"
       ? t`${stages.length} chặng · ${route.length} học phần · dự án ${project.id}`
-      : t`${extra.length} học phần chuyên sâu sau nền tảng · ${route.length} học phần kèm tiên quyết`;
+      : t`${path.goals.length} học phần trọng tâm · ${route.length} học phần tính cả tiên quyết`;
   }
 
   return paths
@@ -25,7 +25,7 @@ export function renderPaths(model) {
       <p>${esc(path.about)}</p><div class="detail-links path-goals">${goals}</div>
       <div class="card-footer"><a class="button primary" href="${href(`ke-hoach/?goal=${path.id}`)}" data-select-plan>Lập lộ trình</a>
         <a class="button secondary" href="${href(`bang-hoc/?path=${path.id}`)}">Mở bảng học</a>
-        <a class="button secondary" href="${href(projectHref(path.project))}" data-project="${path.project}">Dự án gợi ý</a></div>
+        <a class="button secondary" href="${href(projectHref(path.project))}" data-project="${path.project}">${t`Dự án gợi ý: ${path.project}`}</a></div>
     </article>`;
     })
     .join("");

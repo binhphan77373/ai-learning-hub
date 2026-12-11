@@ -8,7 +8,7 @@ import { createArticleViews } from "../dist/assets/scripts/article-views.js";
 import { renderMapStages } from "../dist/assets/scripts/map-views.js";
 import { createCatalogModel, createModel, escapeHtml } from "../dist/assets/scripts/model.js";
 import { renderPaths } from "../dist/assets/scripts/paths.js";
-import { orderProjects, renderProjectCards } from "../dist/assets/scripts/projects.js";
+import { renderProjectList } from "../dist/assets/scripts/projects.js";
 import { renderResourceCards, resourceCountText, resourcePageSize } from "../dist/assets/scripts/resources.js";
 import {
   createEnglishRoutes, createRoutes, localizedHref, localizedSection, routePath, topicPath,
@@ -194,7 +194,7 @@ const navParents = {
 
 function pageContent(language, path, route) {
   const { model, articles } = language;
-  const { t, html, guideById, trackById, projectById, trendById, moduleById, stages, projects, projectPlans } = model;
+  const { t, html, guideById, trackById, projectById, trendById, moduleById, stages, projects } = model;
   const { view, id, section } = route;
   const topic = route.topic && model.knowledge[id].find((entry) => entry.id === route.topic.id);
   const slots = { "early-navigation": earlyNavigation };
@@ -205,10 +205,16 @@ function pageContent(language, path, route) {
     slots["route-overview"] = articles.renderRouteOverview();
     slots["guide-index"] = articles.renderGuideIndex();
   } else if (view === "foundation") {
-    const stage = id ? stages.find((item) => item.id === id) : stages[0];
-    title = stage.title;
-    description = stage.result;
-    slots.foundation = articles.renderFoundation(id);
+    if (id) {
+      const stage = stages.find((item) => item.id === id);
+      title = stage.title;
+      description = stage.result;
+      slots.foundation = articles.renderFoundation(id);
+    } else {
+      title = t("Bắt đầu học");
+      description = t("Đi qua các chặng nền tảng theo thứ tự để chuẩn bị cho hướng học chuyên sâu.");
+      slots.foundation = articles.renderFoundationOverview();
+    }
   } else if (view === "guide") {
     const guide = guideById.get(id);
     title = topic ? topic.title : guide.title;
@@ -238,7 +244,7 @@ function pageContent(language, path, route) {
     slots["map-content"] = showsStages ? renderMapStages(model) : "";
   } else if (view === "projects") {
     slots["project-count"] = t`${projects.length} dự án`;
-    slots.projects = renderProjectCards(model, orderProjects(projects, projectPlans));
+    slots.projects = renderProjectList(model, projects);
   } else if (view === "trends") {
     const { feature, cards } = articles.renderTrends();
     slots["trends-feature"] = feature;

@@ -4,7 +4,7 @@ export function createArticleViews(model) {
   const {
     esc, t, html, href, english, icon, levels, guides, knowledge, trends, mapData, stages, reading,
     guideById, trackById, moduleById, modulesByTrack, sourceById, projectById, trendById, projectPlans, stageIndex,
-    prerequisiteLinks, sourceAnchor, sourceLinks, detailList,
+    prerequisiteLinks, sourceAnchor, sourceLinks, detailList, projectModuleSummary,
   } = model;
 
   const { research } = guides;
@@ -205,7 +205,8 @@ export function createArticleViews(model) {
           ${projectSources(project)}
         </section>
         <aside class="guide-aside" aria-label="Thông tin dự án">
-          <section><h2>Kiến thức tiên quyết</h2>
+          <section><h2>Học phần yêu cầu trực tiếp</h2>
+            <p>${esc(projectModuleSummary(project))}</p>
             ${prerequisiteLinks(project.prereq, t("Có thể bắt đầu ngay."))}
           </section>
           ${plan ? html`<section><h2>Đầu ra và cách đánh giá</h2>${detailList(projectOutcomes(project))}</section>` : ""}
@@ -420,21 +421,52 @@ export function createArticleViews(model) {
     </article>`;
   }
 
-  function renderRouteOverview() {
+  function renderRouteOverview({ includeNext = true } = {}) {
     const items = stages.map((stage) =>
       `<li><a href="${href(`bat-dau/${stage.id}/`)}">${esc(stage.title)}</a><span>${esc(stage.result)}</span></li>`,
     );
-    return html`${items.join("")}<li><a href="${href("huong-hoc/")}">Chọn hướng chuyên sâu và làm dự án</a></li>`;
+    const next = includeNext
+      ? html`<li><a href="${href("huong-hoc/")}">Chọn hướng chuyên sâu và làm dự án</a></li>`
+      : "";
+    return items.join("") + next;
+  }
+
+  function foundationBreadcrumb(stage) {
+    return html`<nav class="guide-breadcrumb" aria-label="Đường dẫn điều hướng">
+      <a href="./">Lộ trình</a> <span aria-hidden="true">/</span>
+      ${stage ? html`<a href="${href("bat-dau/")}">Bắt đầu học</a> <span aria-hidden="true">/</span>
+        <span aria-current="page">${esc(stage.title)}</span>`
+      : html`<span aria-current="page">Bắt đầu học</span>`}
+    </nav>`;
+  }
+
+  function renderFoundationOverview() {
+    return html`<article>
+      ${foundationBreadcrumb()}
+      <header class="guide-header roadmap-pet-host">
+        <div class="roadmap-pet-dock"></div>
+        <h1 id="foundation-title">Bắt đầu học</h1>
+        <p>Đi qua các chặng nền tảng theo thứ tự để chuẩn bị cho hướng học chuyên sâu.</p>
+      </header>
+      <div class="guide-layout">
+        <section class="guide-body reading-sequence" aria-labelledby="foundation-stages">
+          <h2 id="foundation-stages">Các chặng nền tảng chung</h2>
+          <ol>${renderRouteOverview({ includeNext: false })}</ol>
+          <a class="button secondary" href="${href("huong-hoc/")}">Chọn hướng học</a>
+        </section>
+      </div>
+    </article>`;
   }
 
   function renderFoundation(id) {
-    const index = id ? stages.findIndex((stage) => stage.id === id) : 0;
+    const index = stages.findIndex((stage) => stage.id === id);
     const stage = stages[index];
     const next = stages[index + 1];
     const links = stages.map(({ id, title }, position) =>
       `<li><a href="${href(`bat-dau/${id}/`)}"${position === index ? ' aria-current="step"' : ""}>${esc(title)}</a></li>`,
     ).join("");
     return html`<article>
+      ${foundationBreadcrumb(stage)}
       <header class="guide-header roadmap-pet-host">
         <div class="roadmap-pet-dock"></div>
         <h1 id="foundation-title">${esc(stage.title)}</h1>
@@ -444,13 +476,6 @@ export function createArticleViews(model) {
         <div class="guide-body">
           <h2>Sản phẩm thực hành</h2>
           <p>${esc(stage.result)}</p>
-          <h2>Thứ tự học</h2>
-          <ol class="foundation-modules">${stage.modules.map((module) => html`
-            <li class="guide-step">
-              <h3><a href="${href(moduleHref(module.id))}"><span class="lesson-id">${module.id}</span> ${esc(module.name)}</a></h3>
-              <p>${esc(module.practice)}</p>
-            </li>`).join("")}
-          </ol>
           <h2>Tài liệu nên đọc trước</h2>
           <ul class="foundation-reading">${reading.stages[stage.id].map(([sourceId, moduleId, note]) => {
             const source = sourceById.get(sourceId);
@@ -458,6 +483,13 @@ export function createArticleViews(model) {
             return html`<li>${sourceAnchor(source)}<p>${esc(note)}</p>
               <a href="${href(moduleHref(moduleId))}">${moduleId} · ${esc(module.name)}</a></li>`;
           }).join("")}</ul>
+          <h2>Thứ tự học</h2>
+          <ol class="foundation-modules">${stage.modules.map((module) => html`
+            <li class="guide-step">
+              <h3><a href="${href(moduleHref(module.id))}"><span class="lesson-id">${module.id}</span> ${esc(module.name)}</a></h3>
+              <p>${esc(module.practice)}</p>
+            </li>`).join("")}
+          </ol>
           ${next ? html`<a class="button primary" href="${href(`bat-dau/${next.id}/`)}">Chặng tiếp theo: ${esc(next.title)}</a>`
             : html`<a class="button primary" href="${href("huong-hoc/")}">Chọn hướng học</a>`}
         </div>
@@ -474,6 +506,6 @@ export function createArticleViews(model) {
   return {
     renderGuideIndex, renderGuide, renderTopic, renderProjectPage, renderTrends,
     renderTrendPage, renderModule, renderModulePage, projectOutcomes, projectSources,
-    renderRouteOverview, renderFoundation,
+    renderRouteOverview, renderFoundationOverview, renderFoundation,
   };
 }

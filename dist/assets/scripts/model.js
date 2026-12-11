@@ -97,6 +97,9 @@ export function createModel(data, catalog) {
     return [...required].map((id) => moduleById.get(id));
   }
 
+  const projectModuleSummary = ({ prereq }) =>
+    t`${prereq.length} học phần trực tiếp · ${withPrerequisites(prereq).length} tính cả tiên quyết`;
+
   const pathModules = (path) => path.id === "core"
     ? coreRoute
     : withPrerequisites(path.goals.concat(projectById.get(path.project).prereq));
@@ -112,7 +115,7 @@ export function createModel(data, catalog) {
 
   return {
     ...catalog,
-    detailList, sourceLinks, prerequisiteLinks, withPrerequisites, pathModules, pathSummary,
+    detailList, sourceLinks, prerequisiteLinks, withPrerequisites, projectModuleSummary, pathModules, pathSummary,
     modules, projects, paths, guides, guideReading, reading, mapData, knowledge, trends,
     moduleById, projectById, pathById, guideById, trendById, modulesByTrack, dependentsById,
     stages, coreIds, stageIndex,

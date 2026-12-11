@@ -273,8 +273,8 @@
           <div class="eyebrow"><span data-icon="compass"></span> Chọn mục tiêu</div>
           <h1 id="paths-title">Hướng học theo vai trò</h1>
           <p>
-            Học phần nền tảng chung, sau đó chọn một hướng và một dự án. Mỗi hướng liệt kê học phần
-            chuyên sâu kèm tiên quyết. Chọn “Lập lộ trình” để xem thứ tự học.
+            Chọn hướng học để xem các học phần trọng tâm và dự án gợi ý. Mở “Lập lộ trình” để
+            xem thứ tự học đầy đủ, gồm cả các học phần tiên quyết.
           </p>
         </div>
         <div id="path-cards" class="card-grid"><!-- slot:paths --></div>
@@ -319,7 +319,7 @@
           </label>
           <span id="project-result-count" aria-live="polite"><!-- slot:project-count --></span>
         </div>
-        <div id="project-cards" class="card-grid project-grid"><!-- slot:projects --></div>
+        <div id="project-cards" class="project-grid"><!-- slot:projects --></div>
       </section>
 
       <!-- /view -->
@@ -404,7 +404,6 @@
                   <option value="">Tất cả nguồn</option>
                   <option value="original">Nguồn ban đầu</option>
                   <option value="additional">Bổ sung</option>
-                  <option value="needs-review">Cần kiểm tra</option>
                 </select>
               </span>
             </label>

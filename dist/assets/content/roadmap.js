@@ -617,14 +617,13 @@ pi0|robot|Paper|π0: A Vision-Language-Action Flow Model for General Robot Contr
 `,
   );
   sources(
-    "Cần kiểm tra",
+    "Nguồn ban đầu",
     `
-mcpshort|agents|Khóa học|MCP with Anthropic|https://lnkd.in/geffcwdq|Liên kết rút gọn từ danh sách gốc. Chưa xác minh được đích cuối.
-pineconeshort|rag|Khóa học|Building Vector Databases with Pinecone|https://lnkd.in/gCS4sd7Y|Liên kết rút gọn từ danh sách gốc. Dùng tài liệu FAISS hoặc Qdrant ở RA01 để thực hành ngay.
-vectorclass|rag|Khóa học|Vector Databases from Embeddings to Apps|https://lnkd.in/gm9HR6_2|Liên kết rút gọn từ danh sách gốc. Chưa xác minh được đích cuối.
-memoryclass|agents|Khóa học|Agent Memory|https://lnkd.in/gNFpC542|Liên kết rút gọn từ danh sách gốc. Có thể đọc LangGraph Documentation ở AG03.
-ragevalclass|rag|Khóa học|Building and Evaluating RAG Apps|https://lnkd.in/g2qC9-mh|Liên kết rút gọn từ danh sách gốc. Có thể dùng Ragas Documentation ở RA04.
-instagram|base|Liên kết|Bài viết Instagram|https://www.instagram.com/p/DcOWjFJj1eH/|Chưa xác minh được nội dung.
+mcpshort|agents|Khóa học|MCP: Build Rich-Context AI Apps with Anthropic|https://www.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic|Tìm hiểu cách client kết nối với server MCP và dùng công cụ do server cung cấp.
+pineconeshort|rag|Khóa học|Building Applications with Vector Databases|https://www.deeplearning.ai/courses/building-applications-vector-databases|Dùng ví dụ Pinecone về tìm kiếm ngữ nghĩa và tìm kiếm lai cho bài thực hành RA01.
+vectorclass|rag|Khóa học|Vector Databases: from Embeddings to Applications|https://www.deeplearning.ai/courses/vector-databases-embeddings-applications|Đọc cách biểu diễn dữ liệu bằng embedding và chọn cơ sở dữ liệu vector theo ứng dụng.
+memoryclass|agents|Khóa học|Agent Memory: Building Memory-Aware Agents|https://www.deeplearning.ai/courses/agent-memory-building-memory-aware-agents|Xem cách lưu và truy hồi bộ nhớ cho agent, rồi so với ví dụ quản lý trạng thái ở AG03.
+ragevalclass|rag|Khóa học|Building and Evaluating Advanced RAG|https://www.deeplearning.ai/courses/building-evaluating-advanced-rag|Dùng các ví dụ truy hồi và đánh giá để đối chiếu với pipeline tự xây ở RA04.
 `,
   );
 
@@ -1884,9 +1883,9 @@ DM11|Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|Nâng c
       name: "ML Engineer",
       icon: "rocket",
       about:
-        "Xây mô hình có baseline, theo dõi thí nghiệm, đóng gói API và mô phỏng sự cố trước dự án cuối.",
-      goals: ["AP01", "AP02", "OP06", "RE02"],
-      project: "P12",
+        "Thiết kế tập dữ liệu và chọn ngưỡng dự đoán, theo dõi thí nghiệm với MLflow rồi luyện quy trình MLOps từ train đến serving. Dùng P01 để thực hành trên dữ liệu khách hàng.",
+      goals: ["ML08", "ML17", "OP01", "OP07", "OP06"],
+      project: "P01",
     },
     {
       id: "llmeng",

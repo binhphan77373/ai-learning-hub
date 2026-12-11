@@ -129,8 +129,8 @@ export function createRoutes({ roadmap, guides, mapData, knowledge, trends }) {
     routes.set(path, { view, ...options });
   };
   for (const path of Object.keys(sections)) add(path);
-  for (const [index, { id }] of mapData.stages.entries()) {
-    add(`bat-dau/${id}`, { id, canonical: index === 0 ? "bat-dau" : undefined });
+  for (const { id } of mapData.stages) {
+    add(`bat-dau/${id}`, { id });
   }
   for (const mode of ["tong-quan", "tien-quyet", "chang-nen-tang", "dong-thoi-gian", "quy-trinh"]) {
     add(`so-do/${mode}`);

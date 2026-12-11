@@ -2,7 +2,7 @@ import { createArticleViews } from "./article-views.js";
 import { projectHref } from "./routes.js";
 
 export function createDetail(model, { $, openSearch }) {
-  const { t, esc, html, href, projectById, trackById, moduleById, prerequisiteLinks, detailList } = model;
+  const { t, esc, html, href, projectById, trackById, moduleById, prerequisiteLinks, detailList, projectModuleSummary } = model;
   const { projectOutcomes, projectSources, renderModule } = createArticleViews(model);
 
   const dialog = $("#details");
@@ -42,7 +42,8 @@ export function createDetail(model, { $, openSearch }) {
   function showProject(id, options) {
     const project = projectById.get(id);
     const fields = [
-      [t("Kiến thức tiên quyết"), prerequisiteLinks(project.prereq, t("Có thể bắt đầu ngay."))],
+      [t("Học phần yêu cầu trực tiếp"),
+        `<p>${esc(projectModuleSummary(project))}</p>${prerequisiteLinks(project.prereq, t("Có thể bắt đầu ngay."))}`],
       [t("Dữ liệu hoặc môi trường"), esc(project.data)],
       ...projectOutcomes(project),
     ];

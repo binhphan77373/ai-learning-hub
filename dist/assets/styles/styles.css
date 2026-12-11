@@ -852,6 +852,12 @@ h3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
+.project-group + .project-group {
+  margin-top: 30px;
+}
+.project-group > h2 {
+  margin-bottom: 12px;
+}
 .card {
   background: white;
   border: 1px solid var(--line);
@@ -971,10 +977,6 @@ h3 {
 }
 .resource-tags .source-tag {
   margin: 0;
-}
-.source-tag-review {
-  background: #fff1ce;
-  color: #704908;
 }
 .card-grid .empty {
   grid-column: 1/-1;
