@@ -458,3 +458,10 @@
     scroll-margin-top: 116px;
   }
 }
+.trend-card .trend-updated,
+.trend-feature-copy .trend-updated,
+.trend-article-header .trend-updated {
+  margin-block: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}

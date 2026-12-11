@@ -153,13 +153,24 @@ button:disabled {
 .brand-accent {
   color: var(--blue);
 }
+.main-nav-frame {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
 .main-nav {
   display: flex;
+  flex: 1;
+  min-width: 0;
   gap: 3px;
   align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .main-nav a {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: 42px;
   padding: 6px clamp(8px, 0.95vw, 13px);

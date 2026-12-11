@@ -8,6 +8,7 @@ export function createArticleViews(model) {
   } = model;
 
   const { research } = guides;
+  const trendDateFormat = new Intl.DateTimeFormat(english ? "en-GB" : "vi-VN", { dateStyle: "long", timeZone: "UTC" });
 
   function renderGuideIndex() {
     return guides.groups
@@ -37,6 +38,18 @@ export function createArticleViews(model) {
     const guide = guideById.get(id);
     const track = trackById.get(id);
     const project = projectById.get(guide.project);
+    const optionalStart = guide.optionalFrom
+      ? guide.steps.findIndex((step) => step.modules[0] === guide.optionalFrom)
+      : guide.steps.length;
+    const renderSteps = (steps) => steps.map((step) => `
+      <li class="guide-step">
+        <h3>${esc(step.title)}</h3>
+        <p>${esc(step.body)}</p>
+        <ul class="step-sources">${step.reading.map(({ id, note }) =>
+          `<li>${esc(note)}${/[.!?]$/.test(note) ? "" : "."} ${sourceAnchor(sourceById.get(id))}</li>`,
+        ).join("")}</ul>
+        ${prerequisiteLinks(step.modules, "")}
+      </li>`).join("");
     return html`
       <p class="guide-breadcrumb"><a href="./">Lộ trình</a> / ${esc(track.name)}</p>
       <article>
@@ -48,23 +61,11 @@ export function createArticleViews(model) {
         <div class="guide-layout">
           <section class="guide-body" aria-labelledby="guide-sequence">
             <h2 id="guide-sequence">Thứ tự học</h2>
-            <ol>${guide.steps
-              .map(
-                (step) => `
-              <li class="guide-step">
-                <h3>${esc(step.title)}</h3>
-                <p>${esc(step.body)}</p>
-                <ul class="step-sources">${step.reading
-                  .map(
-                    (reading) =>
-                      `<li>${esc(reading.note)}${/[.!?]$/.test(reading.note) ? "" : "."} ${sourceAnchor(sourceById.get(reading.id))}</li>`,
-                  )
-                  .join("")}</ul>
-                ${prerequisiteLinks(step.modules, "")}
-              </li>`,
-              )
-              .join("")}
-            </ol>
+            <ol>${renderSteps(guide.steps.slice(0, optionalStart))}</ol>
+            ${optionalStart < guide.steps.length ? html`<details class="research-topic guide-optional">
+              <summary>Nâng cao, tùy chọn</summary>
+              <ol start="${optionalStart + 1}">${renderSteps(guide.steps.slice(optionalStart))}</ol>
+            </details>` : ""}
             ${research[id] ? renderGuideResearch(id) : ""}
             ${knowledgeSection(id)}
           </section>
@@ -213,6 +214,10 @@ export function createArticleViews(model) {
       </div>
     </article>`;
   }
+  function trendUpdated({ updated }) {
+    return html`<p class="trend-updated">Cập nhật <time datetime="${esc(updated)}">${trendDateFormat.format(new Date(updated))}</time></p>`;
+  }
+
   function renderTrends() {
     const featured = trendById.get("harness");
     const flow = mapData.flows.find(({ id }) => id === featured?.flow);
@@ -223,6 +228,7 @@ export function createArticleViews(model) {
     const feature = featured ? html`<section class="trend-feature" aria-labelledby="trend-feature-title">
       <div class="trend-feature-copy">
         <h2 id="trend-feature-title">${esc(featured.name)}</h2>
+        ${trendUpdated(featured)}
         <p>${esc(featured.summary)}</p>
         <a class="button trend-feature-button" href="${href(`xu-the/${featured.id}/`)}">Đọc bài về harness</a>
       </div>
@@ -250,6 +256,7 @@ export function createArticleViews(model) {
           return `<a class="trend-card tone-${track.tone}" href="${href(`xu-the/${trend.id}/`)}">
             <span class="card-icon">${icon(track.icon)}</span>
             <h3>${esc(trend.name)}</h3>
+            ${trendUpdated(trend)}
             <p>${esc(trend.summary)}</p>
           </a>`;
         }).join("");
@@ -306,6 +313,7 @@ export function createArticleViews(model) {
       <header class="trend-article-header roadmap-pet-host">
         <div class="roadmap-pet-dock"></div>
         <h1 id="trend-title" tabindex="-1">${esc(trend.name)}</h1>
+        ${trendUpdated(trend)}
         <p>${esc(trend.summary)}</p>
       </header>
       <div class="trend-article-layout">
@@ -393,9 +401,22 @@ export function createArticleViews(model) {
 
   function renderModulePage(id) {
     const module = moduleById.get(id);
+    const track = trackById.get(module.track);
+    const neighbors = modulesByTrack.get(track.id);
+    const index = neighbors.indexOf(module);
+    const previous = neighbors[index - 1];
+    const next = neighbors[index + 1];
+    const moduleLink = ({ id, name }) => html`<span><span class="lesson-id">${id}</span> ${esc(name)}</span>`;
     return html`<article>
-      <p class="guide-breadcrumb"><a href="${href("bang-hoc/")}">Bảng học phần</a> / ${id}</p>
+      <p class="guide-breadcrumb"><a href="${href(`bang-hoc/?track=${track.id}`)}">Bảng học phần</a> /
+        <a href="${href(`chuyen-nganh/${track.id}/`)}">${esc(track.name)}</a> / ${id}</p>
       <div class="guide-header roadmap-pet-host"><div class="roadmap-pet-dock"></div>${renderModule(id, true)}</div>
+      ${previous || next ? html`<nav class="module-neighbors" aria-label="Điều hướng học phần">
+        ${previous ? html`<a class="button secondary" rel="prev" href="${href(moduleHref(previous.id))}">
+          <strong>Học phần trước</strong>${moduleLink(previous)}</a>` : ""}
+        ${next ? html`<a class="button secondary" rel="next" href="${href(moduleHref(next.id))}">
+          <strong>Học phần tiếp theo</strong>${moduleLink(next)}</a>` : ""}
+      </nav>` : ""}
     </article>`;
   }
 

@@ -28,9 +28,9 @@ export function searchIndex(items, describe) {
 function relevance(key, word, item, entry) {
   const id = entry.id ??= normalized(item.id);
   if (key === id) return 0;
-  const name = entry.name ??= searchable(item.name);
-  if (name.startsWith(key)) return 1;
-  if (name.includes(word)) return 2;
+  const names = entry.names ??= [item.name, ...(item.aliases ?? [])].map(searchable);
+  if (names.some((name) => name.startsWith(key))) return 1;
+  if (names.some((name) => name.includes(word))) return 2;
   if (entry.text.startsWith(key) || entry.text.includes(word)) return 3;
   return 4;
 }

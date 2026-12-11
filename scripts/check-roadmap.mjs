@@ -110,6 +110,9 @@ for (const guide of guides) {
   if (guide.project && !projectById.has(guide.project)) {
     errors.push(`Hướng dẫn ${guide.id} trỏ tới dự án ${guide.project}`);
   }
+  if (guide.optionalFrom && guide.steps.findIndex((step) => step.modules[0] === guide.optionalFrom) < 1) {
+    errors.push(`Hướng dẫn ${guide.id} có mốc chặng tùy chọn không hợp lệ: ${guide.optionalFrom}`);
+  }
   for (const step of guide.steps) {
     step.modules.forEach((id) => needModule(id, `Hướng dẫn ${guide.id}`));
     step.reading.forEach((reading) => needSource(reading.id, `Hướng dẫn ${guide.id}`));
@@ -171,6 +174,10 @@ for (const trend of trends) {
   }
   if (![trend.name, trend.summary, trend.practice, ...trend.study.flat()].every((entry) => entry.trim())) {
     errors.push(`${where} có nội dung rỗng`);
+  }
+  const updated = new Date(trend.updated);
+  if (!Number.isFinite(updated.getTime()) || updated.toISOString().slice(0, 10) !== trend.updated) {
+    errors.push(`${where} cần ngày cập nhật theo YYYY-MM-DD`);
   }
 }
 if (errors.length) finish();

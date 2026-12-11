@@ -3,6 +3,7 @@
 window.AI_TRENDS = [
   {
     id: "tai-nguyen-ai-engineering",
+    updated: "2026-12-08",
     name: "Ba kho GitHub cho dự án AI đầu tiên",
     track: "ops",
     summary: "Tra công cụ bằng LLM Engineer Toolkit, chọn một bài toán từ 500 AI Agents Projects và dùng Shrink Anything để dọn mã sau khi bản thử nghiệm đã chạy.",
@@ -37,6 +38,7 @@ window.AI_TRENDS = [
   },
   {
     id: "harness",
+    updated: "2026-11-29",
     name: "Agent harness và harness engineering",
     track: "agents",
     summary: "Thiết kế lớp thực thi quanh mô hình để agent dùng công cụ, lưu trạng thái và tiếp tục tác vụ qua nhiều phiên.",
@@ -53,6 +55,7 @@ window.AI_TRENDS = [
   },
   {
     id: "context",
+    updated: "2026-11-29",
     name: "Context engineering và bộ nhớ agent",
     track: "agents",
     summary: "Chọn thông tin cần đưa vào mỗi lượt, nén lịch sử và lưu dữ kiện có thể đối chiếu giữa các phiên.",
@@ -67,6 +70,7 @@ window.AI_TRENDS = [
   },
   {
     id: "evals",
+    updated: "2026-11-29",
     name: "Eval harness và quan sát agent",
     track: "safety",
     summary: "Chạy lại cùng bộ tác vụ, chấm kết quả và dùng trace để tìm bước gây lỗi sau mỗi thay đổi.",
@@ -83,6 +87,7 @@ window.AI_TRENDS = [
   },
   {
     id: "interop",
+    updated: "2026-11-29",
     name: "MCP, Agent Skills và A2A",
     track: "agents",
     summary: "Kết nối agent với công cụ, nạp hướng dẫn theo tác vụ và bàn giao công việc giữa dịch vụ.",
@@ -98,6 +103,7 @@ window.AI_TRENDS = [
   },
   {
     id: "reasoning",
+    updated: "2026-11-29",
     name: "Ngân sách suy luận và hiệu năng phục vụ LLM",
     track: "sys",
     summary: "Phân bổ thêm lượt suy luận theo độ khó và đo số yêu cầu hoàn thành trong giới hạn độ trễ.",
@@ -112,6 +118,7 @@ window.AI_TRENDS = [
   },
   {
     id: "multimodal",
+    updated: "2026-11-30",
     name: "AI đa phương thức cho tài liệu và giọng nói",
     track: "gen",
     summary: "Xử lý ảnh, bố cục và âm thanh cùng văn bản, rồi đánh giá theo loại đầu vào và lỗi thực tế.",
@@ -127,6 +134,7 @@ window.AI_TRENDS = [
   },
   {
     id: "local",
+    updated: "2026-11-29",
     name: "Mô hình ngôn ngữ nhỏ và AI trên thiết bị",
     track: "sys",
     summary: "Chọn mô hình nhỏ hoặc lượng tử hóa theo giới hạn RAM, độ trễ và chất lượng trên thiết bị đích.",
@@ -141,6 +149,7 @@ window.AI_TRENDS = [
   },
   {
     id: "physical",
+    updated: "2026-11-29",
     name: "Physical AI và Vision–Language–Action",
     track: "robot",
     summary: "Học cách robot dùng quan sát và chỉ dẫn ngôn ngữ để dự đoán hành động, bắt đầu bằng đánh giá trong mô phỏng.",

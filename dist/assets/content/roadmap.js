@@ -2,31 +2,33 @@
 
 window.ROADMAP = (() => {
   const tracks = [
-    ["intro", "Nhập môn AI", "Khái niệm, lịch sử, cách đặt bài toán và đạo đức AI", "graduation", "blue"],
-    ["base", "Nền tảng", "Python, Git, Linux, SQL, API và dữ liệu", "terminal", "blue"],
-    ["math", "Toán cho AI", "Đại số tuyến tính, xác suất, thống kê, tối ưu và lý thuyết học", "math", "indigo"],
-    ["classic", "AI cổ điển", "Tìm kiếm, lập kế hoạch, trò chơi, tiến hóa và suy luận", "chess", "violet"],
-    ["ml", "Machine Learning", "Mô hình bảng, đánh giá, giải thích và bất định", "scatter", "blue"],
-    ["dl", "Deep Learning", "PyTorch, backpropagation, kiến trúc mới và huấn luyện quy mô lớn", "brain", "indigo"],
-    ["cv", "Computer Vision", "Ảnh, video, hình học 3D, NeRF và edge", "camera", "violet"],
-    ["robot", "Robotics & ROS 2", "Điều khiển, SLAM, motion planning, xe tự hành và robot learning", "robot", "mint"],
-    ["llm", "NLP & LLM", "NLP, gọi API mô hình, Transformer, fine-tuning và inference", "chat", "blue"],
-    ["rag", "Search & RAG", "Truy hồi, embedding, reranking, trích dẫn và đánh giá", "search", "mint"],
-    ["agents", "AI Agents & MCP", "Tool calling, MCP, agent trình duyệt và đánh giá", "agent", "violet"],
-    ["gen", "GenAI đa phương thức", "Diffusion, flow matching, video và vision-language", "spark", "violet"],
-    ["rl", "Reinforcement Learning", "MDP, deep RL, MCTS, đa tác tử và model-based", "game", "mint"],
-    ["applied", "AI ứng dụng", "Time series, recommender, nhân quả và tối ưu quyết định", "chart", "blue"],
-    ["ops", "AI Engineering & MLOps", "API, CI/CD, LLMOps, monitoring và Responsible AI", "rocket", "indigo"],
-    ["research", "Nghiên cứu AI", "Đọc paper, tái lập, viết bài và thiết kế benchmark", "microscope", "mint"],
-    ["data", "Data Engineering cho AI", "SQL, Parquet, pipeline, dữ liệu luồng và gán nhãn", "database", "blue"],
-    ["sys", "AI Systems & Edge", "Profiling, kernel GPU, quantization, serving và TinyML", "chip", "indigo"],
-    ["audio", "Speech & Audio AI", "Chép lời, tách người nói, tổng hợp giọng, voice agent và xử lý âm thanh", "wave", "violet"],
-    ["graph", "Graph ML & Knowledge Graph", "Mạng, GNN, đồ thị tri thức và GraphRAG", "graph", "mint"],
-    ["safety", "AI Evaluation & Safety", "Đánh giá, công bằng, alignment, diễn giải và pháp lý", "scale", "indigo"],
-    ["sec", "Bảo mật AI", "Prompt injection, adversarial ML, tấn công dữ liệu và red teaming", "shield", "indigo"],
-    ["sci", "AI cho khoa học", "PDE, phân tử, protein, thời tiết và tối ưu thí nghiệm", "dna", "mint"],
-    ["domain", "AI theo lĩnh vực", "Y tế, tài chính, thương mại, viễn thám và văn bản pháp lý", "briefcase", "blue"],
-  ].map(([id, name, description, icon, tone]) => ({ id, name, description, icon, tone }));
+    ["intro", "Nhập môn AI", "Khái niệm, lịch sử, cách đặt bài toán và đạo đức AI", "graduation", "blue", "Introduction to AI; AI fundamentals; trí tuệ nhân tạo nhập môn"],
+    ["base", "Nền tảng", "Python, Git, Linux, SQL, API và dữ liệu", "terminal", "blue", "Foundations; programming foundations; nền tảng lập trình; lập trình cơ bản"],
+    ["math", "Toán cho AI", "Đại số tuyến tính, xác suất, thống kê, tối ưu và lý thuyết học", "math", "indigo", "Mathematics for AI; AI math; toán học cho AI"],
+    ["classic", "AI cổ điển", "Tìm kiếm, lập kế hoạch, trò chơi, tiến hóa và suy luận", "chess", "violet", "Classical AI; symbolic AI; trí tuệ nhân tạo cổ điển; AI ký hiệu"],
+    ["ml", "Machine Learning", "Mô hình bảng, đánh giá, giải thích và bất định", "scatter", "blue", "ML; học máy; học máy cổ điển"],
+    ["dl", "Deep Learning", "PyTorch, backpropagation, kiến trúc mới và huấn luyện quy mô lớn", "brain", "indigo", "DL; học sâu; mạng nơ-ron; neural networks"],
+    ["cv", "Computer Vision", "Ảnh, video, hình học 3D, NeRF và edge", "camera", "violet", "CV; thị giác máy tính; machine vision"],
+    ["robot", "Robotics & ROS 2", "Điều khiển, SLAM, motion planning, xe tự hành và robot learning", "robot", "mint", "Robotics; robot học; rô-bốt; hệ điều hành robot"],
+    ["llm", "NLP & LLM", "NLP, gọi API mô hình, Transformer, fine-tuning và inference", "chat", "blue", "Natural Language Processing; Large Language Models; xử lý ngôn ngữ tự nhiên; mô hình ngôn ngữ lớn"],
+    ["rag", "Search & RAG", "Truy hồi, embedding, reranking, trích dẫn và đánh giá", "search", "mint", "Information Retrieval; Retrieval-Augmented Generation; truy hồi thông tin; sinh tăng cường truy hồi"],
+    ["agents", "AI Agents & MCP", "Tool calling, MCP, agent trình duyệt và đánh giá", "agent", "violet", "AI agents; Model Context Protocol; tác nhân AI; giao thức ngữ cảnh mô hình"],
+    ["gen", "GenAI đa phương thức", "Diffusion, flow matching, video và vision-language", "spark", "violet", "Generative AI; multimodal AI; AI tạo sinh; AI đa phương thức"],
+    ["rl", "Reinforcement Learning", "MDP, deep RL, MCTS, đa tác tử và model-based", "game", "mint", "RL; học tăng cường; học củng cố"],
+    ["applied", "AI ứng dụng", "Time series, recommender, nhân quả và tối ưu quyết định", "chart", "blue", "Applied AI; AI applications; ứng dụng AI; trí tuệ nhân tạo ứng dụng"],
+    ["ops", "AI Engineering & MLOps", "API, CI/CD, LLMOps, monitoring và Responsible AI", "rocket", "indigo", "Machine Learning Operations; quản lý vòng đời mô hình; kỹ thuật AI; vận hành mô hình"],
+    ["research", "Nghiên cứu AI", "Đọc paper, tái lập, viết bài và thiết kế benchmark", "microscope", "mint", "AI research; machine learning research; nghiên cứu trí tuệ nhân tạo"],
+    ["data", "Data Engineering cho AI", "SQL, Parquet, pipeline, dữ liệu luồng và gán nhãn", "database", "blue", "Data Engineering for AI; kỹ thuật dữ liệu; hạ tầng dữ liệu"],
+    ["sys", "AI Systems & Edge", "Profiling, kernel GPU, quantization, serving và TinyML", "chip", "indigo", "AI systems; edge computing; hệ thống AI; điện toán biên; AI biên"],
+    ["audio", "Speech & Audio AI", "Chép lời, tách người nói, tổng hợp giọng, voice agent và xử lý âm thanh", "wave", "violet", "Speech Processing; Audio Processing; xử lý tiếng nói; nhận dạng giọng nói; xử lý âm thanh"],
+    ["graph", "Graph ML & Knowledge Graph", "Mạng, GNN, đồ thị tri thức và GraphRAG", "graph", "mint", "Graph Machine Learning; Knowledge Graphs; học máy trên đồ thị; đồ thị tri thức"],
+    ["safety", "AI Evaluation & Safety", "Đánh giá, công bằng, alignment, diễn giải và pháp lý", "scale", "indigo", "AI Safety; AI Evaluation; Responsible AI; an toàn AI; đánh giá AI; AI có trách nhiệm"],
+    ["sec", "Bảo mật AI", "Prompt injection, adversarial ML, tấn công dữ liệu và red teaming", "shield", "indigo", "AI Security; adversarial machine learning; bảo mật trí tuệ nhân tạo; bảo mật mô hình"],
+    ["sci", "AI cho khoa học", "PDE, phân tử, protein, thời tiết và tối ưu thí nghiệm", "dna", "mint", "AI for Science; Scientific Machine Learning; trí tuệ nhân tạo cho khoa học; học máy khoa học"],
+    ["domain", "AI theo lĩnh vực", "Y tế, tài chính, thương mại, viễn thám và văn bản pháp lý", "briefcase", "blue", "Domain AI; Industry AI; AI by industry; AI theo ngành; AI chuyên ngành"],
+  ].map(([id, name, description, icon, tone, names]) => ({
+    id, name, description, icon, tone, aliases: [name, ...names.split("; ")],
+  }));
 
   const resources = [];
   function sources(origin, raw) {
@@ -840,7 +842,7 @@ nistkmproductlimit|domain|Hướng dẫn|NIST/SEMATECH — Kaplan–Meier Produc
 `,
   );
 
-  // Bộ học liệu Principles of Robot Autonomy (Stanford) và sách luyện Olympic AI lưu trong site.
+  // Bộ học liệu Principles of Robot Autonomy (Stanford) và nguồn AI VIET NAM.
   sources(
     "Bổ sung",
     `
@@ -848,7 +850,7 @@ porabook|robot|Sách|Principles of Robot Autonomy (PoRA)|https://porabook.com/bo
 poralectures|robot|Video|PoRA — video bài giảng Stanford AA174A và AA203|https://porabook.com/lectures/|Bản ghi đầy đủ trên YouTube. AA174A/AA274A có 21 buổi về ROS, tối ưu quỹ đạo, lập kế hoạch, thị giác, bộ lọc, EKF localization, SLAM và ra quyết định. AA203 có 19 buổi về điều khiển tối ưu, quy hoạch động, MPC và học tăng cường.
 poraex|robot|Bài tập|PoRA — bài tập Python theo chương|https://github.com/StanfordASL/pora-exercises|Notebook Jupyter đi kèm sách, mở được trên Google Colab. Chạy trên máy thì cài swig, ffmpeg và xvfb rồi tạo môi trường từ environment.yml. Chưa có notebook cho chương 5, 7, 16 và 19.
 poraslides|robot|Tài liệu|PoRA — slide giảng dạy|https://porabook.com/instructors/|Slide PDF và PPTX của AA174A và AA203, tải tự do. Đề thi, bài tập về nhà và lời giải chỉ gửi riêng cho giảng viên khi liên hệ nhóm tác giả.
-olympicai|ml|Bài tập|Sách luyện Olympic AI — AI VIET NAM|assets/docs/olympic-ai-exercise-book.pdf|PDF 720 trang với gần 1.000 câu trắc nghiệm trong 96 quiz, chia 11 module từ pandas và ML cổ điển qua Deep Learning, Computer Vision, NLP đến LLM, AI agents, VLM, GNN và point cloud. Module 11 là đề tổng hợp nâng cao. Sách chưa kèm đáp án. Số trang trong ghi chú theo số in ở chân trang, nhỏ hơn số trang của trình xem PDF 2 đơn vị.
+olympicai|ml|Bài tập|AI VIET NAM — Đơn vị biên soạn Sách luyện Olympic AI|https://aivietnam.edu.vn/|Trang chính thức của đơn vị biên soạn. Ghi chú số trang trong hướng dẫn áp dụng cho bản Sách luyện Olympic AI tháng 12/2026.
 `,
   );
 

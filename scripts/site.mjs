@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname } from "node:path";
@@ -324,6 +324,49 @@ function writeAlias(root, path, alias) {
   writeFileSync(new URL("index.html", directory), renderAlias(target, alias));
 }
 
+function renderNotFound(base, stylesheet) {
+  const panels = languages.map(({ english, model: { t } }) => {
+    const lang = english ? "en" : "vi";
+    const home = english ? "en/" : "./";
+    return `<section class="not-found-panel" lang="${lang}">
+      <h1>${t("Không tìm thấy trang")}</h1>
+      <form action="${home}" method="get">
+        <label for="not-found-search-${lang}">${t("Tìm kiếm kiến thức")}</label>
+        <div class="not-found-search">
+          <input id="not-found-search-${lang}" name="search" type="search" required>
+          <button class="button primary" type="submit">${t("Tìm kiếm")}</button>
+        </div>
+      </form>
+      <a href="${home}">${t("Về lộ trình AI")}</a>
+    </section>`;
+  }).join("");
+
+  return `<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <base href="${escapeHtml(base)}">
+    <title>404 · Không tìm thấy trang</title>
+    <link rel="stylesheet" href="${stylesheet}">
+  </head>
+  <body>
+    <main class="shell not-found">${panels}</main>
+    <script>
+      const base = new URL(document.baseURI).pathname;
+      const english = /^en(?:\\/|$)/.test(location.pathname.slice(base.length));
+      const lang = english ? "en" : "vi";
+      document.documentElement.lang = lang;
+      for (const panel of document.querySelectorAll(".not-found-panel")) {
+        panel.hidden = panel.lang !== lang;
+        if (!panel.hidden) document.title = "404 · " + panel.querySelector("h1").textContent;
+      }
+    </script>
+  </body>
+</html>`;
+}
+
 function combinedStyles(template) {
   return styleSources(template).map((path) => readFileSync(new URL(path, source), "utf8")).join("\n");
 }
@@ -344,12 +387,17 @@ function build() {
   for (const path of [runtime, "assets/content/", "assets/styles/"]) {
     mkdirSync(new URL(path, output), { recursive: true });
   }
-  for (const path of ["assets/images/", "assets/docs/"]) {
-    cpSync(new URL(path, source), new URL(path, output), { recursive: true });
+  cpSync(new URL("assets/images/", source), new URL("assets/images/", output), { recursive: true });
+  const docs = new URL("assets/docs/", source);
+  if (existsSync(docs)) {
+    cpSync(docs, new URL("assets/docs/", output), { recursive: true });
   }
   for (const [name, bytes] of scripts) writeFileSync(new URL(runtime + name, output), bytes);
   writeFileSync(new URL(stylesheet, output), css);
   writeFileSync(new URL(".nojekyll", output), "");
+  const siteUrl = process.env.SITE_URL;
+  const base = siteUrl ? new URL(siteUrl).pathname.replace(/\/?$/, "/") : "/ai-learning-hub/";
+  writeFileSync(new URL("404.html", output), renderNotFound(base, stylesheet));
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
     for (const { path, script } of language.assets) writeFileSync(new URL(path, output), script);
@@ -430,8 +478,8 @@ function serve() {
         return;
       }
     }
-    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })
-      .end(english ? "Page not found." : "Không tìm thấy trang.");
+    response.writeHead(404, { "Content-Type": types[".html"] })
+      .end(renderNotFound("/", stylesheet));
   });
   server.on("error", (error) => {
     if (error.code === "EADDRINUSE") {

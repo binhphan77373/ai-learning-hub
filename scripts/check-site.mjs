@@ -11,6 +11,7 @@ const files = new Set(readdirSync(output, { recursive: true, withFileTypes: true
   .map((entry) => relative(output, join(entry.parentPath ?? entry.path, entry.name)).split(sep).join("/")));
 const pages = [...files].filter((file) => file.endsWith("index.html"));
 if (!pages.length) throw new Error("Chạy npm run build trước khi kiểm tra bản build.");
+assert.ok(files.has("404.html"), "Bản build thiếu trang 404.");
 
 const missing = new Map();
 const outdated = new Map();
@@ -28,11 +29,11 @@ function checkLink(path, base, value) {
   }
 }
 
-for (const path of pages) {
+for (const path of [...pages, "404.html"]) {
   const markup = readFileSync(join(output, path), "utf8");
   const url = new URL(path, root);
-  const base = new URL(markup.match(/<base href="([^"]+)" \/>/)?.[1] ?? "./", url);
-  for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src)="([^"]+)"/g)) {
+  const base = path === "404.html" ? root : new URL(markup.match(/<base href="([^"]+)" \/>/)?.[1] ?? "./", url);
+  for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|action)="([^"]+)"/g)) {
     checkLink(path, base, href);
   }
   for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search)="([^"]+)"/g)) {
@@ -75,4 +76,4 @@ for (const [oldPath, newPath, section] of [
   const destination = readFileSync(join(output, newPath, "index.html"), "utf8");
   assert.ok(destination.includes(`id="${section}"`), `${newPath} thiếu mốc của bookmark.`);
 }
-console.log(`Đã kiểm tra liên kết nội bộ của ${pages.length} trang HTML.`);
+console.log(`Đã kiểm tra liên kết nội bộ của ${pages.length + 1} trang HTML.`);

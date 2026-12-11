@@ -4,7 +4,7 @@ window.AI_LOCALE = (() => {
   const placeholder = /\{X(\d+)\}/g;
   const markupToken = /<!--[^]*?-->|<[^>]*>|[^<]+/g;
   const textAttribute = /((?:^|\s)(?:aria-label|label|placeholder|title|content|alt|data-loading|data-error)=")([^"]*)(")/g;
-  const stableFields = new Set(["id", "englishId", "url", "track", "icon", "tone", "project", "flow", "stage", "kind", "origin"]);
+  const stableFields = new Set(["id", "englishId", "url", "track", "icon", "tone", "project", "flow", "stage", "kind", "origin", "aliases"]);
   const vietnamese = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
   const normalize = (text) => text.trim().replace(/\s+/g, " ");
   const escape = (text) => text.replace(/[&<>"']/g, (mark) => ({

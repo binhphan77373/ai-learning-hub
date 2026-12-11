@@ -57,15 +57,19 @@
           </button>
           <a href="en/" id="language-switch" class="language-switch" lang="en" hreflang="en" aria-label="English">EN</a>
         </div>
-        <nav class="main-nav" aria-label="Trang">
-          <a href="./" data-view="roadmap">Lộ trình</a>
-          <a href="so-do/" data-view="maps">Sơ đồ</a>
-          <a href="xu-the/" data-view="trends">Xu thế AI</a>
-          <a href="huong-hoc/" data-view="paths">Hướng học</a>
-          <a href="du-an/" data-view="projects">Dự án</a>
-          <a href="tai-lieu/" data-view="resources">Tài liệu</a>
-          <a href="bang-hoc/" data-view="table">Bảng học phần</a>
-        </nav>
+        <div class="main-nav-frame">
+          <button type="button" class="nav-scroll" data-nav-scroll="-1" aria-controls="main-nav" aria-label="Cuộn menu sang trái" hidden>‹</button>
+          <nav id="main-nav" class="main-nav" aria-label="Trang">
+            <a href="./" data-view="roadmap">Lộ trình</a>
+            <a href="so-do/" data-view="maps">Sơ đồ</a>
+            <a href="xu-the/" data-view="trends">Xu thế AI</a>
+            <a href="huong-hoc/" data-view="paths">Hướng học</a>
+            <a href="du-an/" data-view="projects">Dự án</a>
+            <a href="tai-lieu/" data-view="resources">Tài liệu</a>
+            <a href="bang-hoc/" data-view="table">Bảng học phần</a>
+          </nav>
+          <button type="button" class="nav-scroll" data-nav-scroll="1" aria-controls="main-nav" aria-label="Cuộn menu sang phải" hidden>›</button>
+        </div>
       </div>
     </header>
 

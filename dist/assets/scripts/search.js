@@ -10,7 +10,9 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
 
   const searchDialog = $("#search-dialog");
   const searchInput = $("#global-search");
-  const trackIndex = searchIndex(tracks, (track) => `${track.id} ${track.name} ${track.description}`);
+  const trackIndex = searchIndex(tracks, ({ id, name, aliases, description }) =>
+    [id, name, ...aliases, description].join(" "),
+  );
   const trendIndex = searchIndex(trends, (trend) => [trend.name, trend.summary, trend.track, ...trend.study.flat()].join(" "));
   const searchTypes = [
     { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },

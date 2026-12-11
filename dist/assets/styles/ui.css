@@ -544,6 +544,64 @@ body:has(dialog[open]) .roadmap-pet {
 .detail-actions {
   margin-bottom: 15px;
 }
+.module-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 20px 36px;
+}
+.module-neighbors a {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+  white-space: normal;
+}
+.nav-scroll {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 38px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f2f5fb;
+  color: var(--blue);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.not-found {
+  max-width: 44rem;
+  padding-block: clamp(48px, 14vh, 110px);
+}
+.not-found-panel + .not-found-panel:not([hidden]) {
+  margin-block-start: 36px;
+}
+.not-found-panel > a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.not-found-panel form {
+  margin-block: 20px;
+}
+.not-found-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.not-found-search input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
 #detail-title:focus {
   outline: none;
 }
@@ -563,24 +621,17 @@ body:has(dialog[open]) .roadmap-pet {
     justify-self: end;
     width: auto;
   }
-  /* Menu cuộn ngang và giữ vùng bấm đủ rộng khi thanh đầu trang xuống hai hàng. */
-  .main-nav {
+  .main-nav-frame {
     grid-column: 1 / -1;
     grid-row: 2;
-    min-width: 0;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .main-nav::-webkit-scrollbar {
-    display: none;
   }
   .main-nav a {
-    flex: none;
     min-height: 40px;
     padding-inline: 10px;
     font-size: 0.86rem;
+  }
+  .nav-scroll {
+    min-height: 44px;
   }
 }
 @media (max-width: 720px) {

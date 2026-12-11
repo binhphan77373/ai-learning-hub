@@ -164,12 +164,35 @@ function updateNavigationLinks() {
   skipLink.href = content.href;
 }
 
-function revealActiveNav() {
-  const active = mainNav.querySelector('[aria-current="page"]');
-  if (!active || mainNav.scrollWidth <= mainNav.clientWidth) return;
-  const tab = active.getBoundingClientRect();
-  const nav = mainNav.getBoundingClientRect();
-  mainNav.scrollLeft += tab.left - nav.left - (nav.width - tab.width) / 2;
+function initNavScroll(motion) {
+  const frame = mainNav.parentElement;
+  const [previous, next] = frame.querySelectorAll("[data-nav-scroll]");
+  const update = () => {
+    previous.disabled = mainNav.scrollLeft <= 1;
+    next.disabled = mainNav.scrollLeft + mainNav.clientWidth >= mainNav.scrollWidth - 1;
+  };
+  const resize = () => {
+    previous.hidden = next.hidden = mainNav.scrollWidth <= frame.clientWidth;
+    const active = mainNav.querySelector('[aria-current="page"]');
+    if (active && !next.hidden) {
+      const tab = active.getBoundingClientRect();
+      const nav = mainNav.getBoundingClientRect();
+      if (tab.left < nav.left || tab.right > nav.right) {
+        mainNav.scrollLeft += tab.left - nav.left - (nav.width - tab.width) / 2;
+      }
+    }
+    update();
+  };
+  for (const button of [previous, next]) {
+    button.addEventListener("click", () => mainNav.scrollBy({
+      left: Number(button.dataset.navScroll) * mainNav.clientWidth,
+      behavior: motion.matches ? "instant" : "smooth",
+    }));
+  }
+  mainNav.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(resize).observe(frame);
+  document.fonts.ready.then(resize);
+  resize();
 }
 
 function initDialogs() {
@@ -204,8 +227,7 @@ function initPageControls() {
   footerButton.addEventListener("click", top);
   window.addEventListener("scroll", update, { passive: true });
   new ResizeObserver(update).observe(document.body);
-  new ResizeObserver(revealActiveNav).observe(mainNav);
-  revealActiveNav();
+  initNavScroll(motion);
   update();
 
   const font = $("#fallback-font");
@@ -247,6 +269,11 @@ function init() {
   const searchButton = $("#open-search");
   searchButton.addEventListener("click", () => openSearch());
   searchButton.hidden = false;
+  const initialSearch = view === "roadmap" && new URLSearchParams(location.search).get("search")?.trim();
+  if (initialSearch) {
+    $("#global-search").value = initialSearch;
+    openSearch();
+  }
   skipLink.addEventListener("click", (event) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();

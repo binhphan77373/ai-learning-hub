@@ -44,7 +44,7 @@ Lập kế hoạch khi chỉ quan sát được một phần trạng thái|AI13|
 Xếp lịch sản xuất với CP-SAT và ràng buộc dùng chung máy|AI14|Mô hình hóa mỗi công đoạn bằng một khoảng có độ dài cố định và mỗi quãng bảo trì bằng một khoảng chặn trên máy. Dùng bài rất nhỏ để liệt kê và đối chiếu lịch tối ưu trước khi tăng kích thước.|ortoolsjobshop@Đọc cách mô hình hóa thứ tự, ràng buộc dùng chung máy và hàm mục tiêu makespan.
 Lập đường đi tránh xung đột cho nhiều robot trên lưới|AI15|Chốt luật chờ, bước đi và cách tính chi phí trước khi tạo bài thử. Dùng hành lang hẹp có chỗ tránh và một ca vô nghiệm trong giới hạn bước. Kiểm tra mỗi nhánh có ràng buộc riêng và bộ tìm đường xét cả ràng buộc tại ô đích sau khi robot đến.|cbspathfinding@Đọc cách CBS phối hợp tìm kiếm ở cây ràng buộc và lập đường đi ở mức từng tác tử.
 So chi phí bộ nhớ của A* và IDA*|AI16|Sinh thế cờ bằng các bước đi hợp lệ từ đích và khóa danh sách thử. Chặn chu trình trên đường tìm hiện tại của IDA* và bật đo bộ nhớ trên cùng khoảng công việc ở mỗi thuật toán.|korfidastar@Xem cách IDA* chọn ngưỡng để giữ tính tối ưu với heuristic chấp nhận được.
-@ml|Machine Learning trên dữ liệu bảng|Học sau Python, pandas, xác suất và đạo hàm cơ bản. Chọn một bộ dữ liệu nhỏ và dùng nó xuyên suốt các chặng baseline, mô hình và đánh giá.|Một pipeline dự đoán tái chạy được, có baseline, test set giữ riêng và báo cáo lỗi theo nhóm.|Chọn split theo đơn vị triển khai trước khi fit. Dùng validation để chọn mô hình, ngưỡng và calibration. Báo AUPRC khi lớp dương hiếm và giải thích chi phí của lỗi.|dl applied ops|P01
+@ml|Machine Learning trên dữ liệu bảng|Học sau Python, pandas, xác suất và đạo hàm cơ bản. Chọn một bộ dữ liệu nhỏ và dùng nó xuyên suốt các chặng baseline, mô hình và đánh giá.|Một pipeline dự đoán tái chạy được, có baseline, test set giữ riêng và báo cáo lỗi theo nhóm.|Chọn split theo đơn vị triển khai trước khi fit. Dùng validation để chọn mô hình, ngưỡng và calibration. Báo AUPRC khi lớp dương hiếm và giải thích chi phí của lỗi.|dl applied ops|P01|ML19
 Thiết kế dữ liệu và baseline|ML01 ML08|Định nghĩa lúc dự đoán, target và đơn vị split. So sánh split ngẫu nhiên với split theo người dùng hoặc thời gian khi dữ liệu có phụ thuộc.|crossval@Chọn GroupKFold hoặc TimeSeriesSplit khi giả định i.i.d. không phù hợp;pitfalls@Đọc ví dụ data leakage rồi đặt preprocessing vào Pipeline.
 Học các họ mô hình chính|ML02 ML03 ML07|So sánh tuyến tính, cây/boosting và một mô hình theo khoảng cách hoặc margin. Giữ cùng dữ liệu, metric và ngân sách tuning.|isl@Dùng bản Python, chương hồi quy, phân loại, cây và SVM;svmguide@Thử thay C và gamma trên pipeline có scaling;xgb@Đọc ví dụ XGBoost sau khi đã có mô hình cây baseline.;olympicai@Làm quiz Module 1–3 (trang 2–52) về KNN, K-Means, cây quyết định, Naive Bayes, ensemble và hồi quy tuyến tính.
 Đo chất lượng và đọc lỗi|ML04 ML05 ML06 ML09|Đi từ cross-validation đến calibration và error slicing. Với clustering, đối chiếu độ ổn định theo seed và scaling. Với test bị dịch chuyển, so sánh error rate ở cùng coverage.|calibration@Đọc reliability plots, sau đó kiểm tra ngưỡng và xác suất trên tập riêng;modelcards@Dùng mẫu báo cáo mục đích, nhóm dữ liệu và giới hạn.
@@ -334,7 +334,7 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
   const guides = [];
   let guide;
   for (const line of raw.trim().split("\n")) {
-    const [a, b, c, d, e, f, g] = line.split("|");
+    const [a, b, c, d, e, f, g, optionalFrom] = line.split("|");
     if (a.startsWith("@")) {
       guide = {
         id: a.slice(1),
@@ -344,6 +344,7 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         check: e,
         related: f.split(" "),
         project: g,
+        optionalFrom,
         steps: [],
       };
       guides.push(guide);
