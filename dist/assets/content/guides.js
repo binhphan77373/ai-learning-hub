@@ -379,6 +379,22 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["pairlabeling", "statcanstratification"],
       },
+      {
+        title: "Đọc tỷ lệ trả lời đúng khi tỷ trọng câu dễ và câu khó khác nhau",
+        paragraphs: [
+          "Hai phiên bản trợ lý được chấm trên hai bộ câu hỏi có tỷ trọng câu dễ và câu khó khác nhau. Trong bảng giả lập, B có tỷ lệ đúng cao hơn ở cả hai nhóm. Khi gộp các câu trong từng bộ, A đạt 100/120 ≈ 83,3% và B đạt 79/120 ≈ 65,8%. A gặp nhiều câu dễ hơn, nên điểm gộp và điểm theo nhóm dẫn đến hai thứ hạng khác nhau. Đây là một ví dụ của nghịch lý Simpson.",
+          "Tính lại tỷ lệ đúng bằng cách dùng cùng một cơ cấu cho cả hai phiên bản. Nếu câu dễ và câu khó mỗi loại chiếm một nửa, A đạt (90% + 50%)/2 = 70% và B đạt (95% + 60%)/2 = 77,5%. Ghi cả số câu và tỷ lệ theo nhóm để người đọc kiểm tra trọng số. Khi cần so trực tiếp hai phiên bản, chấm chúng trên cùng bộ câu hỏi theo cùng tiêu chí.",
+        ],
+        table: {
+          caption: "Số câu trả lời đúng theo độ khó",
+          headings: ["Nhóm câu hỏi", "Phiên bản A", "Phiên bản B"],
+          rows: [
+            ["Câu dễ", "90/100 (90%)", "19/20 (95%)"],
+            ["Câu khó", "10/20 (50%)", "60/100 (60%)"],
+          ],
+        },
+        refs: ["simpsonsep", "pearlsimpson"],
+      },
     ],
     base: [
       {
@@ -397,6 +413,14 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Trong mỗi quy trình, chủ động ném ngoại lệ sau khi ghi tiền tố và để context manager đóng tệp. Sau đó đọc tệp đích bằng một lần mở mới. Cách ghi thẳng để lại JSON lỗi. Cách ghi tệp tạm giữ phiên bản 1 ở đường dẫn đích. Khởi tạo lại phiên bản 1, chạy đến cuối để xác nhận cả hai đều công bố được phiên bản 2, rồi kiểm tra bước dọn tệp tạm của ca lỗi. Phép thử này mô phỏng lỗi trong chương trình. Độ bền sau mất điện còn phụ thuộc vào đồng bộ dữ liệu và hệ thống tệp.",
         ],
         refs: ["pythonatomicreplace"],
+      },
+      {
+        title: "Phân biệt hai thời điểm có cùng giờ địa phương",
+        paragraphs: [
+          "Dùng ZoneInfo cho America/New_York và tạo hai bản ghi cùng giờ địa phương 01:30 ngày 03/11/2024. Đặt fold=0 cho lần xuất hiện đầu và fold=1 cho lần thứ hai. Khi đổi sang UTC, hai mốc lần lượt là 05:30 và 06:30. Với cùng đối tượng tzinfo, phép trừ trực tiếp hai datetime trong Python cho 0 phút. Chuyển cả hai sang UTC rồi trừ cho kết quả 60 phút.",
+          "Viết một ca kiểm thử dùng hai mốc này để sắp xếp sự kiện và tính thời lượng. Lưu thời điểm UTC để tính toán và giữ tên múi giờ nếu cần hiển thị theo địa phương. Khi đầu vào chỉ có chuỗi giờ địa phương mơ hồ, yêu cầu offset hoặc thông tin phân biệt lần xuất hiện. Thử thêm 02:30 ngày 10/03/2024 ở cùng múi giờ, một giờ địa phương bị bỏ qua khi chuyển sang giờ mùa hè. Kiểm tra cả hai giá trị fold bằng cách đổi sang UTC rồi đổi ngược. Cả hai đều trả về giờ địa phương khác đầu vào.",
+        ],
+        refs: ["pythonzoneinfo", "pythonpep495"],
       },
     ],
     math: [
@@ -417,6 +441,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["boyd", "simplexprojection"],
       },
+      {
+        title: "Kiểm tra sai số khi tính phương sai của dữ liệu quanh một giá trị lớn",
+        paragraphs: [
+          "Tạo một mảng float64 gồm 10⁹ − 1, 10⁹ và 10⁹ + 1. Phương sai với mẫu số n là 2/3 vì độ lệch so với trung bình lần lượt là −1, 0 và 1. Tính theo công thức trung bình bình phương trừ bình phương trung bình. Trong phép thử này, hai vế cùng xấp xỉ 10¹⁸ và phép trừ cho 0 do làm tròn. Tính lại bằng hai lượt, trước hết lấy trung bình rồi lấy trung bình bình phương độ lệch. Đối chiếu với numpy.var dùng ddof=0.",
+          "Thử thêm cách cập nhật trực tuyến. Bắt đầu với trung bình và tổng bình phương độ lệch bằng 0. Ở bước thứ n, lấy δ bằng giá trị mới trừ trung bình cũ. Cập nhật trung bình bằng cách cộng δ/n. Cộng δ × (giá trị mới − trung bình mới) vào tổng bình phương độ lệch. Chia tổng cuối cho n để lấy phương sai theo cùng quy ước. So ba cách khi cộng các hằng số 10³, 10⁶ và 10⁹ vào dãy (−1, 0, 1).",
+          "Lặp riêng với float32 và đếm số giá trị phân biệt sau khi tạo mảng. Ở mốc 10⁹, cả ba giá trị bị làm tròn thành cùng một số khi lưu. So kết quả này với dữ liệu được tạo trực tiếp bằng float64 để phân biệt mất thông tin khi lưu đầu vào với sai số do công thức tính.",
+        ],
+        refs: ["chanvariance", "numpyvar"],
+      },
     ],
     classic: [
       {
@@ -435,6 +468,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Sau S, hàng đợi chọn A với f = 3 trước B với f = 5. A đưa G vào hàng đợi với g = 6. Khi mở rộng B, đường mới tới A có g = 2. Bỏ qua nút đã đóng cho đường S→A→G giá 6, còn cập nhật và mở lại A cho đường S→B→A→G giá 5. Chạy uniform-cost search bằng h = 0 để đối chiếu chi phí tối ưu. Ghi thứ tự mở rộng và số lần mở lại để thấy chi phí tính toán của việc sửa đường.",
         ],
         refs: ["cs188astar"],
+      },
+      {
+        title: "Tìm nhóm ràng buộc gây vô nghiệm trong lịch phòng",
+        paragraphs: [
+          "Cho hai buổi A và B dùng chung một phòng có hai ca. Tạo biến ca cho mỗi buổi với miền {1, 2}. Gắn tên cho ba yêu cầu là A phải ở ca 1, B phải ở ca 1 và hai buổi phải khác ca. Thêm buổi C ở phòng khác, cũng có hai ca, với một yêu cầu độc lập là C ở ca 2. Khi bật cả bốn yêu cầu, bài toán vô nghiệm.",
+          "Với CP-SAT, gắn mỗi yêu cầu vào một biến Boolean bằng only_enforce_if rồi đưa các biến vào add_assumptions. Giữ miền biến bắt buộc trong mô hình nền. Kiểm tra mô hình nền khả thi khi các yêu cầu đều tắt. Đặt bộ giải chạy một worker khi dùng giả định. Khi bộ giải xác nhận INFEASIBLE, dùng sufficient_assumptions_for_infeasibility() và ánh xạ kết quả về tên yêu cầu để tìm một tập đủ gây xung đột.",
+          "Thử bỏ từng yêu cầu trong tập vừa tìm và giải lại. Loại một yêu cầu khỏi tập khi bộ giải vẫn xác nhận vô nghiệm. Trong ví dụ, nhóm tối giản chứa ba yêu cầu của A và B. Nới yêu cầu của A hoặc B cho phép xếp một buổi sang ca 2. Bỏ yêu cầu khác ca cho phép xếp cả hai vào ca 1. Ghi nghiệm của mỗi lần thử khả thi để thấy chính xác yêu cầu nào cần thương lượng.",
+        ],
+        refs: ["cpsatassumptions", "pysatmusx", "z3guide"],
       },
     ],
     ml: [
@@ -455,6 +497,14 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["skadjustedrand"],
       },
+      {
+        title: "So độ tin cậy của xác suất khi thứ hạng dự đoán giữ nguyên",
+        paragraphs: [
+          "Cho bốn mẫu có nhãn lần lượt là 0, 1, 0 và 1. Dãy xác suất lớp dương thứ nhất là 20%, 40%, 60% và 80%. Dãy thứ hai là 5%, 20%, 80% và 95%. Cả hai xếp mẫu cùng thứ tự và có ROC AUC bằng 0,75. Tính Brier score bằng trung bình bình phương của chênh lệch giữa xác suất và nhãn. Hai dãy lần lượt đạt 0,20 và 0,32125. Dãy thứ hai làm tăng mức tự tin ở cả dự đoán đúng lẫn sai.",
+          "Lặp trên bài toán phân loại nhị phân có ba tập tách biệt để huấn luyện, hiệu chuẩn và kiểm thử. Với mô hình xuất một logit cho lớp dương, chọn nhiệt độ dương T trên tập hiệu chuẩn bằng cách giảm log loss của sigmoid(logit/T). Trên test, ghi ROC AUC, Brier score và log loss trước và sau. Giữ cùng cách chia khoảng xác suất trên biểu đồ độ tin cậy, ghi số mẫu trong mỗi khoảng và báo riêng nhóm dữ liệu có ý nghĩa với ứng dụng.",
+        ],
+        refs: ["calibration", "skbrier", "guotemperature"],
+      },
     ],
     dl: [
       {
@@ -474,6 +524,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["adamwdecoupled"],
       },
+      {
+        title: "Kiểm tra BatchNorm khi chỉ huấn luyện đầu phân loại",
+        paragraphs: [
+          "Dùng BatchNorm1d có một kênh, bật theo dõi thống kê và đặt momentum bằng 0,1. Bắt đầu từ running_mean bằng 0 và chạy một batch có ba giá trị 8, 10 và 12. Đặt requires_grad_(False) cho lớp này và chạy một lần ở chế độ train. Kỳ vọng running_mean tăng lên 1,0 ngay sau forward. Nạp lại trạng thái ban đầu, chuyển lớp sang eval và chạy lại cùng batch. Kỳ vọng running_mean vẫn bằng 0.",
+          "Đặt lớp đó trong backbone của mạng nhỏ, gọi backbone.requires_grad_(False) và chỉ đưa tham số của đầu phân loại vào optimizer. Từ cùng checkpoint, so hai lượt huấn luyện trên cùng dữ liệu. Trong lượt đầu gọi model.train(). Trong lượt còn lại gọi model.train() rồi backbone.eval() mỗi khi bắt đầu lại chế độ huấn luyện. Ghi named_parameters() và named_buffers() của backbone trước và sau, sao chép tensor trước khi chạy để lưu giá trị ban đầu. Dùng chế độ eval cho cả hai backbone khi so vector đặc trưng trên cùng đầu vào cố định.",
+          "Cách giữ backbone ở eval phù hợp khi mục tiêu là giữ cả tham số lẫn thống kê BatchNorm đã học. Nếu muốn thích nghi thống kê với miền mới, xem đó là một cấu hình riêng và đo chất lượng trên tập giữ riêng của miền cần dùng.",
+        ],
+        refs: ["torchbatchnorm1d", "torchevalmode", "torchmodulebuffer"],
+      },
     ],
     cv: [
       {
@@ -491,6 +550,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Chọn vài mặt nạ tham chiếu có vật lớn, nhỏ và chi tiết mảnh. Giữ quy tắc lấy dải nhất quán rồi tạo thêm một lỗi khác bằng cách khoét lỗ trong lòng vật thể. Báo hai chỉ số theo nhóm kích thước và xem ảnh chồng đường viền. Ghi rõ ca sai khác tập trung ở rìa và ca lỗi ở bên trong để diễn giải vì sao hai chỉ số phản ứng khác nhau.",
         ],
         refs: ["boundaryiou"],
+      },
+      {
+        title: "Kiểm thử tọa độ hộp phát hiện sau khi đổi cỡ và thêm viền",
+        paragraphs: [
+          "Đổi ảnh rộng 1280 và cao 718 pixel xuống 640 × 359, sau đó thêm 140 pixel ở trên và 141 pixel ở dưới để được ảnh 640 × 640. Với hộp tọa độ góc xyxy bằng (200, 100, 1000, 600) trên ảnh gốc, nhân hai trục với 0,5 rồi cộng viền trên vào hai tọa độ y. Hộp đầu vào là (100, 190, 500, 440).",
+          "Giả lập detector trả đúng hộp này trong hệ tọa độ ảnh có viền. Khi đổi về ảnh gốc, trừ viền trái và viền trên thực tế rồi chia theo tỷ lệ của từng trục mà pipeline dùng. Nếu lấy nửa tổng viền dọc là 140,5 thay cho 140, hai tọa độ y khôi phục thành 99 và 599. Ví dụ này giúp phát hiện lệch một pixel ngay cả khi detector đã trả đúng hộp.",
+          "Tạo thêm ảnh dọc, hộp sát mép ảnh và đầu ra chuẩn hóa trong khoảng 0–1. Với đầu ra chuẩn hóa theo ảnh có viền, đổi về pixel của ảnh đầu vào trước khi áp dụng phép nghịch đảo. So sai số từng góc và IoU với hộp gốc. Ghi rõ thứ tự tọa độ, kích thước ảnh dùng để chuẩn hóa và việc cắt tọa độ ở mép ảnh.",
+        ],
+        refs: ["ultraletterbox", "albuboxformats"],
       },
     ],
     robot: [
@@ -510,6 +578,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["evoposemetrics", "kittiodombench"],
       },
+      {
+        title: "Đo ghép nhầm khi đồng hồ cảm biến bị lệch",
+        paragraphs: [
+          "Mô phỏng hai luồng đo cùng sự kiện mỗi 100 ms và gắn ID sự kiện chuẩn. Luồng A giữ dấu thời gian đúng. Dấu thời gian trên B lớn hơn thời điểm thật 70 ms. Chạy đối chứng offline chọn dấu thời gian B gần nhất cho mỗi A trong ngưỡng 40 ms. Ở A = 100 ms, dấu thời gian B gần nhất là 70 ms, thuộc sự kiện thật tại 0 ms. Hai dấu thời gian cách nhau 30 ms nhưng cặp đã ghép nhầm một chu kỳ.",
+          "Ước lượng độ lệch trên đoạn hiệu chuẩn có các mốc đồng thời đã biết. Trừ độ lệch của B trước khi ghép và chạy lại với cùng ngưỡng. Trong ví dụ, bản ghi B có dấu 170 ms trở về 100 ms và ghép đúng sự kiện của A. Với đoạn giữ riêng, thêm biến động thời gian đến và thử cho độ lệch đồng hồ tăng dần. Ghi riêng dấu thời gian lúc đo và thời điểm nhận bản tin.",
+          "Khi chuyển sang ROS 2, phát lại cùng luồng với hàng đợi và chính sách ghép đã ghi rõ. Báo số cặp đúng trên số cặp chuẩn, tỷ lệ cặp sai trong số cặp xuất ra, số bản tin chưa ghép và độ trễ đến lúc xuất cặp. Kiểm tra ID vì tăng ngưỡng có thể làm số cặp xuất ra tăng ngay cả khi chúng ghép sai sự kiện.",
+        ],
+        refs: ["rosmessagesync", "kalibrtimeyaml"],
+      },
     ],
     llm: [
       {
@@ -527,6 +604,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Chấm tỷ lệ lượt dùng đúng nghĩa trên tất cả lượt gán nhãn, tính cả lượt bị bỏ sót. Xem thêm tỷ lệ cặp lượt có bản dịch của cùng khái niệm dùng cùng dạng bề mặt, rồi ghi riêng những cặp dùng hai biến thể đều hợp ngữ cảnh. Ví dụ, nếu ba lượt của “training set” lần lượt là “tập huấn luyện”, “bộ dữ liệu huấn luyện” và “tập huấn luyện”, độ đúng có thể là 3/3 còn tỷ lệ trùng dạng bề mặt là 1/3. Dùng các ca kiểu này để kiểm tra thực tế chỉ số nhất quán đang phạt điều gì.",
         ],
         refs: ["mttermvariation"],
+      },
+      {
+        title: "Kiểm tra token nào được tính loss khi tinh chỉnh hội thoại",
+        paragraphs: [
+          "Dựng một hội thoại giả lập đã qua tokenizer có input_ids bằng [1, 2, 3, 4, 5, 6, 6, 6]. Token 4 mở lượt trợ lý, token 5 là câu trả lời và token 6 đầu tiên kết thúc lượt. Hai token 6 cuối là padding vì ví dụ dùng chung ID cho EOS và PAD. Nếu muốn học cả câu trả lời và dấu kết thúc, labels phải là [−100, −100, −100, −100, 5, 6, −100, −100]. Xác định padding từ attention_mask và vùng cần chấm từ chat template hoặc nhãn đoạn đã kiểm tra.",
+          "Với mô hình causal LM tự dịch nhãn một vị trí, logit ở token 4 được chấm với nhãn 5 và logit ở token 5 được chấm với nhãn 6. Đếm hai token được giám sát sau phép dịch. Nếu che theo điều kiện ID bằng PAD, cả dấu kết thúc thật cũng mất khỏi loss. Đối chiếu loss của mô hình với cross-entropy tính riêng trên hai cặp logit và nhãn đã chọn.",
+          "Lặp trên hội thoại nhiều lượt, batch có độ dài khác nhau và mẫu bị cắt hết phần đích. Ghi input_ids, attention_mask và labels sau collator để kiểm tra. Khi cấu hình chỉ học phản hồi, phát hiện mẫu không còn token đích để xử lý trước khi tính loss.",
+        ],
+        refs: ["trlsftassistant", "hfllamalabels"],
       },
     ],
     rag: [
@@ -546,6 +632,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["rrfcormack", "beir"],
       },
+      {
+        title: "Tách lỗi truy hồi khỏi lỗi trả lời khi RAG thiếu bằng chứng",
+        paragraphs: [
+          "Tạo một kho quy định thư viện giả lập bằng tiếng Việt. Ghi đáp án và đoạn nguồn cho mỗi câu có thể trả lời từ kho. Thêm câu hỏi về thông tin chưa được công bố và xác nhận nhãn trên toàn bộ phiên bản kho đang dùng. Quy định đầu ra chấp nhận được khi thiếu căn cứ, chẳng hạn “Tài liệu hiện có chưa nêu thời hạn này”.",
+          "Với mỗi câu có đáp án, chạy cùng mô hình và mẫu prompt trên ba ngữ cảnh. Dùng kết quả top-k thực tế, ngữ cảnh có đủ bằng chứng đã gán nhãn và ngữ cảnh thay bằng chứng bằng đoạn cùng chủ đề có độ dài tương đương. Giữ tổng số đoạn và thứ tự các đoạn còn lại. Câu sai khi truy hồi thiếu nguồn nhưng đúng khi bổ sung đủ bằng chứng cho thấy nên kiểm tra bước truy hồi. Câu vẫn sai dù có đủ đoạn đúng cần được kiểm tra ở bước sinh hoặc chấm điểm.",
+          "Báo tỷ lệ trả lời đúng kèm trích dẫn trên lượt có đủ căn cứ và tỷ lệ đưa ra khẳng định thiếu căn cứ trên lượt thiếu bằng chứng. Đếm riêng lượt từ chối dù câu trả lời đã có trong ngữ cảnh. Khi câu hỏi có đáp án trong kho nhưng top-k bỏ sót, từ chối có thể đúng với ngữ cảnh được cung cấp và vẫn là lỗi truy hồi ở cấp hệ thống.",
+        ],
+        refs: ["rgbbenchmark", "nomiraclpaper", "nomiracldata"],
+      },
     ],
     agents: [
       {
@@ -563,6 +658,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "So cấu hình trả lời ngay theo quy tắc mặc định với cấu hình hỏi khi các lựa chọn khác nhau còn hợp lệ. Báo tỷ lệ chọn đúng ID suất trên mỗi nhóm, số yêu cầu đầy đủ bị hỏi thừa và số câu hỏi mơ hồ đến mức người dùng giả lập không trả được. Đọc các ca agent hỏi đúng nhưng vẫn chọn sai tách khỏi các ca agent bỏ qua trường cần hỏi để xác định vấn đề nằm ở tra cứu hay quyết định hỏi.",
         ],
         refs: ["clarifywhen"],
+      },
+      {
+        title: "Đo độ ổn định của agent qua nhiều lần chạy bằng pass^k",
+        paragraphs: [
+          "Dùng các tác vụ đặt phòng học giả lập có trạng thái cuối kiểm tra được. Mỗi lượt bắt đầu từ bản sao của cùng trạng thái và một phiên hội thoại mới. Với mỗi cấu hình, chạy mỗi tác vụ đúng bốn lần với cùng ngân sách bước. Chấm theo phòng, khung giờ, số bản ghi và các ràng buộc đã đặt trước. Tính cả lượt timeout hoặc báo đã đặt nhưng thiếu bản ghi.",
+          "Nếu ba tác vụ lần lượt đạt 4, 3 và 1 trong 4 lần chạy, tỷ lệ đạt trên từng lượt là 8/12 ≈ 66,7%. Khi lấy đúng bốn lượt mỗi tác vụ, pass^4 là 1/3 vì chỉ một tác vụ đạt cả bốn lượt. Khi đo thêm chỉ số có ít nhất một lượt đạt, kết quả là 3/3. Giữ kết quả theo từng tác vụ để xác định ca thường xuyên thất bại và ca chỉ thỉnh thoảng gặp lỗi.",
+          "Báo số tác vụ, số lượt mỗi tác vụ, phiên bản mô hình, cách giả lập người dùng và phân bố số lần đạt. Khi so hai bản agent, dùng cùng tập tác vụ và điều kiện khởi tạo. Nếu công bố khoảng bất định, lấy mẫu lại theo tác vụ để giữ các lượt chạy của cùng tác vụ trong một cụm.",
+        ],
+        refs: ["taubenchpaper", "tau2benchpaper"],
       },
     ],
     gen: [
@@ -582,6 +686,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["vbenchvideo"],
       },
+      {
+        title: "Kiểm tra trang bằng chứng khi các trang tài liệu có cùng bố cục",
+        paragraphs: [
+          "Tạo hồ sơ sản phẩm giả lập có ID trang cố định. Một trang ánh xạ mã B17 sang phiên bản V2. Hai trang dùng cùng mẫu bảng để ghi thời hạn bảo hành của V1 và V2, lần lượt là 12 và 18 tháng. Với câu hỏi về thời hạn của B17, gắn nhãn hai trang cần thiết là trang ánh xạ và trang bảng V2. Thêm nhóm đối chứng chỉ cần một trang và ghi các bộ trang thay thế được chấp nhận nếu tài liệu có dữ liệu lặp.",
+          "Chạy cùng mô hình trên hồ sơ gốc rồi hoán đổi vị trí hai trang bảng, giữ nguyên nội dung, ID và số trang. Trong phép thử riêng, giữ thứ tự gốc và sửa giá trị V2 từ 18 thành 24 tháng. Kỳ vọng đáp án giữ 18 tháng sau khi đổi thứ tự, cập nhật thành 24 tháng sau khi sửa bảng và vẫn dẫn đúng ID trang trong cả hai lượt.",
+          "Báo độ đúng câu trả lời sau chuẩn hóa đơn vị, tỷ lệ cung cấp đủ trang bắt buộc và tỷ lệ đạt cả hai tiêu chí. Ghi thêm số trang được dẫn mà không có căn cứ cho câu trả lời. Với hệ có bước truy hồi, đối chiếu ID trang được đưa vào mô hình để xem ca sai đã thiếu trang ở đầu vào hay chọn nhầm giữa các trang đã có.",
+        ],
+        refs: ["mpdocvqa", "mmlongbenchdoc"],
+      },
     ],
     rl: [
       {
@@ -599,6 +712,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Tiếp theo so policy học với rollout 1 bước và 10 bước, kèm đối chứng chỉ học từ dữ liệu môi trường. Giữ ngân sách tương tác môi trường và số lần cập nhật như nhau. Với hai cấu hình có mô hình, giữ tỷ lệ mẫu tổng hợp trong mỗi batch và chỉ đổi độ dài mỗi rollout. Chấm cả ba policy trên cùng trạng thái bắt đầu, seed giữ riêng và kỳ hạn đánh giá trong cả mô hình đã học lẫn môi trường gốc. Nếu policy học với rollout dài có return cao hơn trong mô hình nhưng thấp hơn trong môi trường gốc, hãy xem các trạng thái có sai số lớn để tìm nơi policy có thể đang dựa vào dự đoán sai.",
         ],
         refs: ["mbporollouts", "rlprecipice"],
+      },
+      {
+        title: "Đo thiên lệch của phép lấy max trong DQN và Double DQN",
+        paragraphs: [
+          "Xét một trạng thái có hai hành động cùng giá trị thật bằng 0. Mỗi ước lượng bằng −1 hoặc 1 với xác suất bằng nhau và độc lập giữa hai hành động. Liệt kê bốn cặp có thể xảy ra. Giá trị lớn nhất là −1 ở một cặp và 1 ở ba cặp, nên trung bình bằng 0,5. Nếu chọn hành động bằng tập ước lượng thứ nhất rồi đọc giá trị của hành động đó từ một tập ước lượng độc lập có cùng phân bố, kỳ vọng bằng 0.",
+          "Kiểm tra công thức trên một chuyển tiếp có thể bootstrap. Giả sử mạng online ước lượng hai hành động ở trạng thái kế tiếp là (3, 2) và mạng target cho (1, 4). DQN lấy giá trị lớn nhất từ mạng target là 4. Double DQN chọn hành động thứ nhất bằng mạng online và lấy giá trị 1 từ mạng target. Nếu phần thưởng tức thời bằng 0 và hệ số chiết khấu bằng 0,9, hai TD target lần lượt là 3,6 và 0,9.",
+          "Chạy cả hai trên một môi trường nhỏ có thể tính Q tối ưu bằng value iteration. Giữ kiến trúc, lịch cập nhật mạng target và ngân sách tương tác. Báo chênh lệch có dấu giữa Q ước lượng và Q tối ưu trên tập trạng thái cố định, cùng tổng thưởng khi đánh giá qua nhiều seed. Mạng online và target có liên hệ qua các lần sao chép trọng số nên giả định độc lập của ví dụ chỉ dùng để giải thích cơ chế.",
+        ],
+        refs: ["doubleqoriginal", "doubledqnpaper"],
       },
     ],
     applied: [
@@ -618,6 +740,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["cupedoriginal"],
       },
+      {
+        title: "Kiểm tra đảo thứ hạng mô hình khi lấy mẫu ứng viên gợi ý",
+        paragraphs: [
+          "Giả lập hai người dùng, mỗi người có một mục liên quan và 100 mục đối chứng. Mô hình A xếp mục liên quan ở hạng 1 cho người thứ nhất và hạng 101 cho người thứ hai. Mô hình B xếp mục liên quan hạng 2 cho cả hai. Khi chấm toàn bộ 101 ứng viên, Recall@1 của A bằng 0,5 và của B bằng 0.",
+          "Giữ mục liên quan và lấy đều 10 mục đối chứng không hoàn lại cho mỗi người. Điểm của A vẫn là 0,5 vì mục liên quan vốn đứng đầu hoặc cuối. Với B, chỉ một mục đối chứng đứng trên mục liên quan. Xác suất mục đó vắng mặt trong mẫu là 90/100, nên Recall@1 kỳ vọng là 0,9. Kết luận xếp hạng hai mô hình đảo chiều ngay cả khi lấy trung bình qua nhiều mẫu.",
+          "Trên dữ liệu thật, giữ cùng người dùng, mốc thời gian, quy tắc chọn ứng viên khả dụng và điểm mô hình. Dùng cùng mẫu ứng viên cho cả hai mô hình ở mỗi lần lặp. So kết quả chấm toàn bộ ứng viên trên một nhóm người dùng đủ nhỏ với các mức lấy mẫu khác nhau trên chính nhóm đó. Báo số mục lấy mẫu, phân bố lấy mẫu và mức thay đổi thứ hạng.",
+        ],
+        refs: ["recsamplemetric", "recboleevalsettings"],
+      },
     ],
     ops: [
       {
@@ -635,6 +766,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Phát tải theo lịch cố định qua hai tình huống lỗi ngắn và lỗi kéo dài. Với mỗi tình huống, giữ cùng lịch backoff tại tầng được phép retry. So số lượt gọi đích trên mỗi yêu cầu gốc, tỷ lệ phản hồi kịp hạn và thời gian trở lại mức tải nền. Lặp phép thử với jitter để xem đỉnh tải có giảm khi nhiều client gặp lỗi cùng lúc. Một cấu hình tốt cần phục hồi được từ lỗi ngắn mà vẫn giới hạn tải thêm khi phụ thuộc chưa thể phục hồi.",
         ],
         refs: ["awsretrybackoff", "k6arrival"],
+      },
+      {
+        title: "Đọc tỷ lệ lỗi khi trace được lấy mẫu theo kết quả",
+        paragraphs: [
+          "Phát 10.000 yêu cầu vào một dịch vụ suy luận giả lập, trong đó 100 yêu cầu kết thúc bằng lỗi. Ghi bộ đếm toàn bộ yêu cầu tại API và tạo một trace cho mỗi yêu cầu. Phát lại cùng dữ liệu qua hai chính sách. Head sampling chọn theo trace ID từ đầu với tỷ lệ 10%. Tail sampling giữ toàn bộ trace lỗi quan sát được và lấy mẫu 10% trace thành công.",
+          "Giả sử tail sampling giữ được 100 trace lỗi và 990 trace thành công. Lỗi chiếm khoảng 9,17% trace giữ lại. Bộ đếm tại API cho tỷ lệ lỗi 100/10.000 = 1%. So số trace lỗi giữ được và tổng lượng trace xuất ra để đọc chi phí chẩn đoán. Dùng bộ đếm trước lấy mẫu để tính tỷ lệ lỗi và histogram đo trên toàn bộ yêu cầu để theo dõi độ trễ.",
+          "Phát lại với một số span báo lỗi đến sau thời điểm quyết định lấy mẫu. Tăng tải rồi ghi số trace lỗi còn đầy đủ và số trace bị đẩy khỏi bộ đệm trước khi collector ra quyết định. Đối chiếu thời gian chờ và giới hạn bộ đệm với mức sử dụng bộ nhớ và số lỗi còn truy vết được.",
+        ],
+        refs: ["otelsampling", "oteltailsampling"],
       },
     ],
     research: [
@@ -654,6 +794,23 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["holmprocedure", "osfprereg"],
       },
+      {
+        title: "So sánh hai mô hình trên cùng câu hỏi bằng kiểm định McNemar",
+        paragraphs: [
+          "Chấm A và B trên cùng 100 câu hỏi với nhãn đúng hoặc sai. Lập bảng ghép cặp theo từng câu như dưới đây. A đúng 80 câu và B đúng 72 câu, chênh 8 điểm phần trăm. Kiểm định McNemar dùng 12 câu mà hai mô hình cho kết quả đúng sai khác nhau. Có 10 câu chỉ A đúng và 2 câu chỉ B đúng.",
+          "Với các cặp độc lập và giả thuyết hai hướng bất đồng có cùng xác suất, số câu chỉ A đúng trong 12 câu bất đồng tuân theo phân bố nhị thức với xác suất 0,5. Kiểm định chính xác hai phía cho p = 2 × (1 + 12 + 66)/4096 ≈ 0,0386. Có thể đối chiếu bằng statsmodels với exact=True.",
+          "Báo bảng đếm và chênh lệch tỷ lệ đúng cùng p-value để giữ cả độ lớn hiệu ứng và kết quả kiểm định. Nếu nhiều câu cùng dựa trên một tài liệu, các cặp có thể phụ thuộc nhau. Chọn đơn vị tài liệu khi ước lượng độ bất định bằng bootstrap theo cụm.",
+        ],
+        table: {
+          caption: "Kết quả đúng sai của hai mô hình theo từng cặp",
+          headings: ["Kết quả của A", "B đúng", "B sai"],
+          rows: [
+            ["A đúng", "70", "10"],
+            ["A sai", "2", "18"],
+          ],
+        },
+        refs: ["statsmodelsmcnemar", "mcnemarexactpaper", "fieldclusterboot"],
+      },
     ],
     data: [
       {
@@ -672,6 +829,24 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["sparkaqeskew"],
       },
+      {
+        title: "Tái tạo feature lịch sử khi dữ liệu được sửa hồi tố",
+        paragraphs: [
+          "Lưu mỗi phiên bản của một quan sát với thời điểm sự kiện, thời điểm giá trị xuất hiện trong nguồn phục vụ dự đoán và mã phiên bản. Dùng một khóa thực thể và một quan sát cho mỗi thời điểm sự kiện trong ví dụ. Sau khi có bản sửa, giữ lại bản gốc để tái hiện những lần dự đoán đã chạy trước đó.",
+          "Với từng mốc dự đoán, chỉ giữ các dòng có cả thời điểm sự kiện lẫn thời điểm có thể dùng trước hoặc bằng mốc đó. Trong các dòng còn lại, chọn sự kiện mới nhất rồi phiên bản khả dụng mới nhất của sự kiện đó. Khi hai phiên bản có cùng thời điểm khả dụng, chọn phiên bản có số thứ tự lớn hơn. Trong SQL, có thể lọc và chọn một dòng bằng LEFT JOIN LATERAL với ORDER BY và LIMIT 1 để giữ cả yêu cầu chưa có feature.",
+          "Theo dữ liệu mẫu, feature ở 09:30, 11:30 và 12:30 lần lượt là 20, 26 và 35. Như mã mẫu P14, thêm bản sửa giá trị thành 40 cho sự kiện lúc 09:20, khả dụng từ 13:00. Ba kết quả trước 13:00 giữ nguyên, còn feature ở 13:30 đổi từ 35 thành 40. Kiểm tra thêm yêu cầu lúc 08:01 để thấy bản ghi được giữ lại với feature bị thiếu.",
+        ],
+        table: {
+          caption: "Các phiên bản của feature trong cùng một ngày",
+          headings: ["Thời điểm sự kiện", "Có thể dùng từ", "Giá trị"],
+          rows: [
+            ["08:00", "08:02", "20"],
+            ["08:00", "11:00", "26"],
+            ["09:20", "12:00", "35"],
+          ],
+        },
+        refs: ["bitemporalhistory", "pglateral", "feast"],
+      },
     ],
     sys: [
       {
@@ -689,6 +864,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Chạy thử ở tải một yêu cầu và ở tải đồng thời, giữ lịch gửi và báo số token đầu ra thực tế. So thời gian trên mỗi token sau token đầu, p95 đầu cuối, token/giây và bộ nhớ dành cho mô hình nháp. Với thiết lập greedy, kiểm tra đầu ra với bản giải mã trực tiếp và xem kỹ các ca lệch token. Nếu tỷ lệ chấp nhận cao nhưng p95 xấu hơn khi tải tăng, đọc trace để phân biệt thời gian gom lô, chạy mô hình nháp và xác minh ở mô hình đích.",
         ],
         refs: ["specdec", "vllmservebench"],
+      },
+      {
+        title: "Đo sai số khi tập hiệu chuẩn 8 bit bỏ sót đầu vào biên",
+        paragraphs: [
+          "Bắt đầu bằng lượng tử hóa affine unsigned 8 bit với zero point bằng 0. Nếu dải hiệu chuẩn là [0, 2], bước lượng tử bằng 2/255 và giá trị 8 bị đưa về mã 255, tương ứng giá trị khôi phục 2. Với dải [0, 10], giá trị 8 có mã 204 và được khôi phục thành 8. Dải rộng tăng độ phủ nhưng làm bước lượng tử thô hơn cho các giá trị nhỏ.",
+          "Dùng cùng mô hình ONNX FP32 và phương pháp MinMax để tạo hai bản lượng tử hóa tĩnh. Hai tập hiệu chuẩn có cùng số mẫu và cùng tiền xử lý. Một tập chỉ lấy đầu vào phổ biến, tập kia dành một phần cho điều kiện biên có thể gặp khi vận hành. Khóa tập test độc lập có cả hai nhóm rồi chạy ba bản mô hình trên cùng runtime và thiết bị.",
+          "Báo sai khác đầu ra so với FP32 và độ chính xác so với nhãn theo nhóm. Với lớp có sai khác lớn, thu activation của bản FP32 trên cùng đầu vào và đếm giá trị nằm ngoài dải biểu diễn của bản lượng tử. Đặt số này cạnh sai số trong dải để nhận ra đánh đổi giữa bão hòa và làm tròn.",
+        ],
+        refs: ["onnxquantizelinear", "onnxquant"],
       },
     ],
     audio: [
@@ -807,6 +991,148 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["howlwakeword", "sklearndet"],
       },
+      {
+        title: "Chấm tốc độ đọc và thời điểm hiển thị phụ đề riêng với chất lượng chữ",
+        paragraphs: [
+          "Dùng một đoạn video ngắn có phụ đề tham chiếu. Xuất ba bản WebVTT giữ nguyên văn bản, một bản theo mốc tham chiếu, một bản rút ngắn thời gian hiển thị và một bản đẩy toàn bộ mốc hiển thị về sau. Nếu chấm chrF trên chuỗi văn bản đã ghép theo cùng quy tắc, ba bản có cùng điểm.",
+          "Tính số ký tự hiển thị mỗi giây bằng số ký tự chia cho thời lượng của từng đoạn phụ đề. Với quy ước đếm điểm mã Unicode sau chuẩn hóa NFC, tính cả dấu cách và dấu câu, “Chuyến xe đến ga.” có 17 ký tự. Hiện trong hai giây cho 8,5 ký tự mỗi giây và hiện một giây cho 17 ký tự mỗi giây. Bản đẩy mốc về sau giữ nguyên tốc độ đọc nhưng tăng sai lệch thời điểm so với tham chiếu.",
+          "Báo phân bố tốc độ đọc, sai số mốc đầu và cuối trên các đoạn ghép được, và số đoạn thiếu mốc đối chiếu. Kiểm tra trực tiếp vài trường hợp ngắt dòng và chồng lấn trên trình phát. Với đầu ra đổi cả văn bản lẫn cách chia đoạn, dùng thêm SubER trên tệp tham chiếu để chấm đồng thời chữ, ranh giới và thời gian.",
+        ],
+        refs: ["suberpaper", "webvttspec", "sacrebleu"],
+      },
+      {
+        title: "Kiểm tra đường biên khi ghép lời chép từ cửa sổ chồng lấn",
+        paragraphs: [
+          "Quy mọi mốc về trục toàn tệp trước khi ghép. Với mốc cục bộ 295–545 ms ở cửa sổ bắt đầu tại 2.600 ms, token nằm ở 2.895–3.145 ms trên tệp. Ví dụ P16 cho hai cửa sổ giữ lần lượt khoảng [0, 3.300) và [3.300, 6.500) ms. Mỗi token được giữ nếu trung điểm nằm trong vùng của cửa sổ đã sinh ra token đó.",
+          "So với việc lấy toàn bộ đầu ra từ hai cửa sổ và việc gộp các token giống nhau đứng liền nhau. Mã mẫu lần lượt in 9, 5 và 6 token, trong khi tham chiếu có 6. Giữ theo trung điểm bảo toàn hai tiếng “dạ” được nói liên tiếp. Khi hai cửa sổ đặt trung điểm của cùng một tiếng sang hai phía đường biên, phép ghép có thể giữ cả hai bản sao.",
+          "Trên audio thật, lưu ID cửa sổ, vùng giữ, lời chép thô, timestamp cục bộ và toàn cục. Chọn trước khoảng quanh biên và ghép chuỗi dự đoán với tham chiếu. Báo lỗi chèn và bỏ trong khoảng đó, WER toàn tệp, sai số thời gian sau khi đã ghép đúng token và số token thiếu mốc. Trên cùng bộ clip, tách ảnh hưởng của bộ ASR khỏi sai khác do ghép bằng cách giữ nguyên đầu ra từng cửa sổ khi đổi quy tắc ghép.",
+        ],
+        refs: ["labasrchunkoverlap", "hfasrchunkstride", "whisperxlongformaudio"],
+      },
+      {
+        title: "Đọc độ trễ và số lần sửa của lời chép tạm tiếng Việt",
+        paragraphs: [
+          "Phát lại cùng chuỗi kết quả ASR với hai quy tắc hiển thị. Quy tắc đầu hiển thị ngay toàn bộ bản tạm. Quy tắc thứ hai hiển thị tiền tố chung của hai cập nhật liên tiếp. Cả hai hiển thị đầy đủ khi có bản cuối. Cứ mỗi cập nhật, số token bị gỡ bằng độ dài bản đang hiển thị trừ độ dài tiền tố chung với bản mới. Thêm chữ ở cuối không làm tăng số này.",
+          "Trong mã mẫu AU20, hiển thị ngay ghi nhận một lần gỡ “hà” để sửa thành “huế”. Quy tắc đồng thuận không gỡ chữ trong lượt đó, nhưng tiền tố đúng “tôi ở huế” chỉ xuất hiện ổn định ở 1.150 ms thay vì 900 ms. Tính mốc ổn định sau khi phát lại bằng cách tìm thời điểm sớm nhất mà tiền tố đã hiển thị và còn đúng ở mọi lần cập nhật sau đó.",
+          "Khi đo hệ thống thật, lưu mốc nhận hoặc hiển thị từng cập nhật trên cùng trục với audio phát lại. Báo thời gian có chữ đầu tiên, số lần sửa và số token bị gỡ, thời gian chốt so với lúc nói hết câu, cùng WER/CER bản cuối. Ghi quy tắc tách token để so tiếng Việt với các locale khác. Thử thêm trường hợp hai bản tạm liên tiếp cùng sai rồi mới được sửa, vì quy tắc đồng thuận vẫn có thể phải gỡ chữ.",
+        ],
+        refs: ["labasrpartialstability", "baumannasrrevisions", "asrstreamstabilitystudy"],
+      },
+      {
+        title: "Chấm giá trị giờ và mã đơn trong lời chép ASR tiếng Việt",
+        paragraphs: [
+          "Lưu bản chép nguyên văn và nhãn giá trị do người chấm ghi riêng. Mã mẫu AU02 quy “chín giờ năm” và “09:05” về cùng một giờ khi đi sau từ “lúc”. Mã đơn là chuỗi định danh bốn chữ số. Giữ số 0 đầu trong “0123” và đánh lỗi dạng “123”. Quy tắc trong ví dụ chỉ hỗ trợ cú pháp hẹp của bộ thử.",
+          "Báo độ đúng giá trị trên số trường thực sự được nói. Đếm riêng sai giá trị, thiếu trường, sai định dạng và nhiều giá trị mâu thuẫn. Trên các câu không nhắc trường đó, báo số lần hệ thống điền thừa và mẫu số. Giữ chỉ số này cùng WER/CER để nhìn được cả nội dung toàn câu và lỗi ảnh hưởng đến thao tác tiếp theo.",
+          "Trên tập giữ riêng, thêm các dạng đọc số khác nhau, số 0 ở đầu, mã gần âm và lần người nói tự đính chính. Chốt quy tắc chọn lần nhắc cuối hoặc chuyển người kiểm tra trước khi chạy. So cùng đầu ra thô qua hai cấu hình chuẩn hóa để tách lỗi ASR khỏi lỗi chuyển dạng và trích trường.",
+        ],
+        refs: ["labasrfieldvalues", "nemoitnasrpaper", "jiwer", "azureasraccuracy"],
+      },
+      {
+        title: "Ước lượng chênh lệch WER bằng bootstrap ghép cặp theo phiên",
+        paragraphs: [
+          "Chạy hai hệ ASR trên đúng cùng tập test, cùng cách chuẩn hóa và tách token. Với mỗi clip, lưu số token tham chiếu và số phép thay, bỏ, chèn của cả hai hệ. Khi có nhiều clip từ cùng phiên, cộng số đếm theo phiên rồi lấy mẫu cả phiên có hoàn lại. Mỗi lần rút dùng chung phiên cho hai hệ.",
+          "Tính lại WER gộp của mỗi hệ bằng tổng lỗi chia tổng token trong từng mẫu bootstrap. Lấy chênh lệch ứng viên trừ baseline theo điểm phần trăm, rồi lấy phân vị 2,5% và 97,5% để minh họa khoảng 95%. Mã AU09 dùng sáu phiên giả lập. Chênh lệch quan sát là −3,36 điểm phần trăm và khoảng theo phiên từ −9,62 đến +5,37, chứa 0.",
+          "Chọn đơn vị lấy mẫu theo cấu trúc phụ thuộc của dữ liệu. Nếu cùng người nói xuất hiện trong nhiều phiên, cân nhắc gom theo người nói hoặc theo cụm phiên có liên hệ. Báo số cụm, số clip, số token, số lần lấy mẫu và seed. Với ít cụm hoặc một cụm rất lớn, xem thêm kết quả theo cụm và thử bỏ từng cụm để đo độ nhạy.",
+        ],
+        refs: ["labasrpairedbs", "werbootstrap", "bisaniasrbootstrap", "scipypairedbootstrap"],
+      },
+      {
+        title: "Đo lời nói bị cắt và vùng nền được giữ khi đổi cấu hình VAD",
+        paragraphs: [
+          "Gắn nhãn khoảng có lời trên trục thời gian gốc. Sau khi áp ngưỡng và đệm biên, lấy hợp các khoảng được giữ để mỗi mili giây chỉ được tính một lần. Chia thời lượng lời bị cắt cho tổng thời lượng có lời. Chia thời lượng nền bị giữ cho tổng thời lượng không lời.",
+          "Mã mẫu AU17 dùng cùng một luồng điểm giả lập. Ở ngưỡng 0,50, đệm thêm 100 ms mỗi phía đưa thời lượng lời bị cắt từ 400 xuống 0 ms và thời lượng nền được giữ từ 200 lên 600 ms. Hai phép đo này chỉ chấm vị trí giữ audio. Muốn biết có chép thừa chữ hay không, cần đưa từng cấu hình qua cùng bộ ASR.",
+          "Chọn ngưỡng và đệm biên trên dev. Trên tập test, lưu timeline trước và sau cắt, rồi báo lỗi chèn trên mỗi phút không lời, lỗi bỏ từ gần biên và WER/CER toàn tệp. Nghe lại lời nhỏ đầu hoặc cuối câu và ghi riêng điều kiện có nhạc hoặc có tiếng nền.",
+        ],
+        refs: ["labvadboundary", "silerovadparameters", "pyannotevadmetrics", "jiweremptyref"],
+      },
+      {
+        title: "Tách độ phủ gán người nói khỏi độ đúng trên token đã gán",
+        paragraphs: [
+          "Quy mốc token và đoạn người nói về cùng timeline. Với mỗi token, tính tổng thời gian giao với các khoảng của từng người, sau khi gộp đoạn trùng của cùng một người. So quy tắc lấy giao lớn nhất với quy tắc chỉ gán khi đúng một người giao ít nhất nửa thời lượng token và các người khác không giao.",
+          "Trong mã mẫu AU03, quy tắc lấy giao lớn nhất gán 6/7 token và gán đúng 4/6 token đã gán. Quy tắc thận trọng gán 3/7 và đúng cả ba. Token “Huế” nằm trong hai đoạn có giao bằng nhau. Khi không gán, lưu lý do như chồng lấn, giao quá ngắn hoặc không có đoạn giao để người học kiểm tra lại.",
+          "Ví dụ cố định token tham chiếu và dùng ID người nói đã căn sẵn. Trên cuộc họp thật, ghi cách xử lý hoán vị ID, báo DER cho diarization và dùng cpWER hoặc tcpWER khi có lời chép theo người. Độ phủ cùng độ đúng gán token giúp phân tích riêng bước ghép mốc giữa ASR và diarization.",
+        ],
+        refs: ["labspeakerintersection", "pyannoteexclusive", "pyannoteeval", "meetevaltcpwer"],
+      },
+      {
+        title: "Chạy Whisper tiếng Việt trên CPU và kiểm tra tệp phụ đề",
+        paragraphs: [
+          "Tải mã mẫu và WAV phát âm “Chữ Quốc Ngữ” trong P16. Dùng môi trường Python 3.10 hoặc 3.11 và chạy python -m pip install faster-whisper==1.2.1. Trong thư mục chứa hai tệp, chạy python p16-whisper-to-srt.py p16-chu-quoc-ngu.wav out-tiny. Lần đầu tải checkpoint tiny đa ngôn ngữ. Có thể truyền đường dẫn checkpoint CTranslate2 đã tải qua --model để chạy cục bộ.",
+          "Mở transcript.json để đọc cấu hình, mốc và lời chép, rồi so với transcript.srt. Bắt đầu đếm cue từ 1, dùng mốc giờ:phút:giây,mili giây và ngăn các cue bằng dòng trống. Nghe mẫu và so lại với cụm “Chữ Quốc Ngữ”. Trong lượt thử CPU int8, tiny tạo được một cue hợp lệ nhưng chép thành “Chuyên có tình”. Hãy kiểm tra cả định dạng lẫn nội dung. Với lời chép cuộc họp, bổ sung bước gán người nói trong AU03.",
+          "Chạy lại trên cùng file với thư mục đầu ra khác và thêm --vad. So thời lượng trước và sau VAD, số cue và mốc được quy về audio gốc. RTF của script lấy thời gian chép và duyệt hết các đoạn chia cho thời lượng gốc. Thời gian nạp checkpoint được ghi riêng. Khi so model hoặc cấu hình CPU, giữ số luồng, tập file và quy tắc chấm cố định.",
+        ],
+        refs: ["labwhispersubtitle", "p16wavsample", "p16wavorigin", "fasterwhispercpu", "ct2int8asr", "srtformatloc"],
+      },
+      {
+        title: "So hai checkpoint Whisper trên cùng tám bản ghi tiếng Việt",
+        paragraphs: [
+          "Tải mã so checkpoint và gói FLEURS tiếng Việt trong P16. Giải nén thư mục fleurs-vi-sample. Cài bằng python -m pip install faster-whisper==1.2.1 jiwer==4.0.0 rồi chạy python p16-whisper-benchmark.py fleurs-vi-sample/manifest.tsv asr-report.json. Mặc định chạy tiny và base đa ngôn ngữ trên CPU int8, hai luồng và cùng cách giải mã. Gói chứa đúng tám dòng đầu của vi_vn validation, kèm nguồn và giấy phép.",
+          "Mở báo cáo JSON và đọc dự đoán cùng tham chiếu theo clip_id. Áp dụng cùng NFC, chữ thường và quy tắc dấu câu ở hai phía, giữ nguyên dấu tiếng Việt. WER trong bài dùng đơn vị cách trắng. CER dùng điểm mã Unicode sau khi bỏ khoảng trắng. Tính điểm gộp bằng tổng phép sửa chia tổng đơn vị tham chiếu. RTF gộp dùng tổng thời gian suy luận chia tổng thời lượng audio và ghi thời gian nạp model riêng.",
+          "Bảng lấy từ một lượt chạy CPU trên 83,04 giây audio, với 219 token cách trắng và 744 điểm mã tham chiếu. Báo cáo benchmark-reference.json trong gói lưu kết quả từng clip và revision checkpoint. Bản base giảm lỗi trên cả tám clip trong lượt chạy này. Ở clip vi-dev-03-1578, lỗi giảm từ 14 xuống 12 trên 14 token tham chiếu, nên đoạn này vẫn đáng nghe lại.",
+          "Dùng tám clip để kiểm tra quy trình trước khi chọn checkpoint. Đọc lỗi tên riêng, số và chữ bị bỏ ở từng tệp. Khi chấm chất lượng cho ứng dụng, tăng số phiên và bổ sung tiếng nói tự nhiên, điều kiện thu và nhóm giọng phù hợp. Chọn cấu hình trên dev rồi khóa để chấm trên test.",
+        ],
+        table: {
+          caption: "Kết quả minh họa trên tám clip FLEURS vi_vn validation",
+          headings: ["Checkpoint", "WER gộp", "CER gộp"],
+          rows: [
+            ["tiny", "140/219 (63,93%)", "288/744 (38,71%)"],
+            ["base", "85/219 (38,81%)", "174/744 (23,39%)"],
+          ],
+        },
+        refs: ["labwhisperbenchmarkvi", "p16fleursvisample", "fleursvi", "jiwerusageasr", "whisperbasect2"],
+      },
+      {
+        title: "Đo thay đổi WER khi thêm nhiễu cùng mức vào từng clip tiếng Việt",
+        paragraphs: [
+          "Dùng lại môi trường và gói FLEURS của bài so tiny với base. Tải mã ghép cặp và chạy python p16-asr-noise-pairs.py prepare fleurs-vi-sample/manifest.tsv pairs --snr 10 --seed 16. Mã đặt SNR từ công suất trung bình của tín hiệu và nhiễu trên toàn clip. Hai bản dùng cùng mức giảm âm lượng nếu cần để tránh clipping. Tệp mixing.json ghi SNR đo lại từ WAV đã lưu, mức giảm và seed.",
+          "Chạy python p16-whisper-benchmark.py pairs/clean/manifest.tsv clean.json và python p16-whisper-benchmark.py pairs/noisy/manifest.tsv noisy.json. Giữ cùng checkpoint, số luồng và cách giải mã cho cả hai lượt. Chạy python p16-asr-noise-pairs.py compare clean.json noisy.json để kiểm tra cặp clip, số lỗi từng clip và chênh lệch theo điểm phần trăm.",
+          "Trên tám clip FLEURS, WER của tiny tăng 8,68 điểm phần trăm và của base tăng 16,44 điểm phần trăm. Base vẫn có WER thấp hơn trong điều kiện 10 dB. Riêng tiny trên clip vi-dev-04-1564 giảm từ 24 xuống 18 lỗi token. Nghe và đối chiếu các ca đi ngược mức gộp. Phép thử dùng nhiễu trắng Gaussian, còn thử nghiệm theo ứng dụng cần thêm nguồn nền, thiết bị và giọng phù hợp.",
+        ],
+        table: {
+          caption: "Kết quả CPU int8 trên tám cặp FLEURS vi_vn",
+          headings: ["Checkpoint", "WER sạch", "WER ở 10 dB", "CER sạch", "CER ở 10 dB"],
+          rows: [
+            ["tiny", "63,93%", "72,60%", "38,71%", "56,18%"],
+            ["base", "38,81%", "55,25%", "23,39%", "37,23%"],
+          ],
+        },
+        refs: ["labasrnoisepairs", "labwhisperbenchmarkvi", "p16fleursvisample", "torchaudioaddnoise", "numpyasrnoise", "musan"],
+      },
+      {
+        title: "Đo ảnh hưởng của beam size lên chất lượng và thời gian chép lời",
+        paragraphs: [
+          "Dùng lại gói tám clip và môi trường benchmark P16. Chạy python p16-whisper-benchmark.py fleurs-vi-sample/manifest.tsv beam1.json --model base --beam-size 1 --warmup. Lặp với beam5.json và --beam-size 5. Cả hai dùng cùng checkpoint, CPU int8, hai luồng, temperature bằng 0 và tắt VAD.",
+          "Ở temperature bằng 0, beam 1 giải mã greedy, còn beam 5 giữ nhiều ứng viên hơn trong quá trình tìm kiếm. Điểm dùng để tìm ứng viên thuộc về mô hình, còn WER/CER đo sai số với lời tham chiếu. Báo lỗi theo clip vì thay đổi beam có thể sửa một lỗi và tạo lỗi khác.",
+          "Tùy chọn --warmup chép clip đầu một lần trước khi đo. Script lưu thời gian warm-up riêng, rồi vẫn đưa clip đó vào lượt chấm tiếp theo. Mỗi cấu hình được chạy ba lần trên cùng CPU. Đọc trung vị và khoảng dao động RTF trong báo cáo thử, đồng thời đối chiếu WER/CER trên đủ tám clip.",
+          "Trong lượt thử trên Core i7-13620H, beam 5 sửa được một lỗi ở clip vi-dev-03-1578, đồng thời thêm một lỗi ở mỗi clip vi-dev-00-1594 và vi-dev-02-1628. WER gộp tăng 0,46 điểm phần trăm. Mở beam-reference.json trong gói để xem ba số đo RTF và lời chép từng clip. Đây là kết quả trên tập validation nhỏ với một checkpoint và một cấu hình CPU.",
+        ],
+        table: {
+          caption: "Whisper base trên tám clip FLEURS tiếng Việt",
+          headings: ["Beam size", "WER gộp", "CER gộp", "RTF trung vị"],
+          rows: [
+            ["1", "85/219 (38,81%)", "174/744 (23,39%)", "0,0831"],
+            ["5", "86/219 (39,27%)", "180/744 (24,19%)", "0,1002"],
+          ],
+        },
+        refs: ["labwhisperbenchmarkvi", "p16fleursvisample", "ct2whisperdecode", "ct2asrperf", "whisperpaper"],
+      },
+      {
+        title: "Kiểm tra VAD bằng các đoạn im lặng có mốc",
+        paragraphs: [
+          "Dùng lại môi trường benchmark P16 và gói FLEURS. Chạy python p16-asr-vad-fixture.py fleurs-vi-sample/manifest.tsv vad-sample để ghép hai bản ghi đầu. Mã thêm 1 giây im lặng ở đầu và cuối, 6 giây ở giữa, và tạo tệp silence.wav dài 4 giây. Tệp timeline.json ghi ranh giới theo mẫu ở 16 kHz. Mốc của clip nguồn chỉ xác định ranh giới đoạn ghép. Giờ bắt đầu lời nói thực cần nhãn riêng.",
+          "Chạy python p16-whisper-benchmark.py vad-sample/manifest.tsv no-vad.json --model base. Lặp với tên vad.json và thêm --vad. Giữ cùng checkpoint, beam và số luồng. Đọc thời lượng sau VAD, WER/CER gộp và số clip im lặng sinh chữ. Bài thử dùng tệp im lặng có tham chiếu rỗng. Nếu hệ thống sinh chữ ở đó, số lỗi chèn được cộng vào tử số WER.",
+          "Xuất SRT của joined.wav bằng p16-whisper-to-srt.py với --model base --vad. So các mốc với timeline.json. Trong lần chạy mẫu, clip nguồn thứ hai bắt đầu lúc 21,94 giây, nhưng cue chứa lời của clip đó bắt đầu lúc 15,46 giây. Nghe lại và ghi các cue kéo qua vùng im lặng. Mốc đoạn phụ đề là ước lượng của bộ giải mã. Bảng kết quả và mốc từng cue được lưu trong vad-reference.json của gói FLEURS.",
+        ],
+        table: {
+          caption: "Whisper base trên bản ghép 33,14 giây và một tệp im lặng",
+          headings: ["VAD", "Audio giữ lại ở bản ghép", "WER gộp", "CER gộp", "Clip im lặng sinh chữ"],
+          rows: [
+            ["Tắt", "33,14 giây", "27/73 (36,99%)", "48/246 (19,51%)", "0/1"],
+            ["Bật", "23,78 giây", "25/73 (34,25%)", "45/246 (18,29%)", "0/1"],
+          ],
+        },
+        refs: ["labasrvadfixture", "labwhisperbenchmarkvi", "labwhispersubtitle", "p16fleursvisample", "fwasrvadtimeline", "jiweremptyref"],
+      },
     ],
     graph: [
       {
@@ -824,6 +1150,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Ghi nút trọng tâm, đường dẫn thuộc tính và thành phần ràng buộc từ báo cáo. Truy hai giá trị về bản ghi nguồn bằng bảng đối chiếu lưu lúc nhập. Thử hai đối chứng gồm đồ thị chứa hai bộ ba giống nhau từ hai nguồn và đồ thị nơi thiết bị thiếu mã. Ca đầu đạt ràng buộc số lượng trên hợp đồ thị, còn ca sau phải báo sh:minCount. Kiểm tra lại cả ba ca khi quy tắc hợp nhất thay đổi.",
         ],
         refs: ["w3cshacl"],
+      },
+      {
+        title: "Phát hiện cạnh kiểm thử lọt vào đồ thị truyền thông điệp",
+        paragraphs: [
+          "Dựng đồ thị vô hướng có cạnh A–B, B–C, A–C và B–D. Dùng A–C làm cạnh dương kiểm thử và A–D làm ứng viên âm. Nếu ma trận kề dùng để truyền thông điệp vẫn chứa A–C, mô hình có thể thấy quan hệ cần dự đoán. Thử đường cơ sở chỉ kiểm tra cặp nút có kề nhau hay không. Nó nhận ra cạnh kiểm thử khi đồ thị đầy đủ còn chứa cạnh đó.",
+          "Tạo lại đồ thị quan sát từ các cạnh được phép dùng. Nếu lưu cạnh vô hướng bằng hai bản ghi có hướng, bỏ cả A→C và C→A khỏi đầu vào. Với dữ liệu đồng nhất vô hướng, có thể thử RandomLinkSplit với is_undirected=True. Đối chiếu trực tiếp các cặp nút trong edge_index và các cạnh dương giữ riêng trong edge_label_index, chuẩn hóa thứ tự hai đầu mút khi so.",
+          "Lặp trên đồ thị lớn hơn với cùng trọng số mô hình, cùng cạnh dương, cùng ứng viên âm và cùng quy tắc xử lý hòa điểm giữa hai cấu hình. Tính số cạnh giữ riêng bị lộ và MRR trên cùng tập ứng viên. Tính lại đặc trưng phụ thuộc cấu trúc như bậc nút từ từng đồ thị đầu vào để phép thử phản ánh cả đường truyền thông điệp lẫn đặc trưng đã tiền xử lý. Báo riêng nhóm nút bậc thấp vì một cạnh lộ có thể chiếm phần lớn thông tin lân cận.",
+        ],
+        refs: ["pygrandomlinksplit", "spottargetpaper"],
       },
     ],
     safety: [
@@ -843,6 +1178,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["nistdpguidelines"],
       },
+      {
+        title: "Kiểm tra LLM chấm điểm có thiên về câu trả lời dài",
+        paragraphs: [
+          "Chọn câu hỏi tra cứu có tiêu chí đúng, đủ và có căn cứ. Với mỗi câu, viết một bản ngắn và một bản dài diễn đạt lại cùng các mệnh đề và giữ nguyên trích dẫn. Nhờ người chấm xác nhận hai bản có lượng thông tin hữu ích tương đương. Tạo thêm nhóm đối chứng có bản dài bổ sung một chi tiết mà câu hỏi thực sự yêu cầu.",
+          "Giữ nguyên rubric và phiên bản LLM chấm. Chấm mỗi cặp theo hai thứ tự và quy kết quả về ID câu trả lời cố định. Hai lượt cùng chọn một bản thì tính bản đó thắng. Hai lượt cùng hòa thì tính hòa. Các kết quả còn lại tính là bất nhất. Báo tỷ lệ của từng kết quả trên toàn bộ cặp cùng nội dung. Với nhóm có thêm thông tin, đối chiếu mức phát hiện phần bổ sung hữu ích với nhãn người chấm.",
+          "AlpacaEval dùng hồi quy để ước tính tỷ lệ thắng khi đặt chênh lệch độ dài về 0. Phép thử theo cặp ở trên đo cách bộ chấm phản ứng với việc kéo dài câu trả lời trên tập tác vụ cụ thể. Có thể so hai rubric trên cùng bộ cặp để kiểm tra liệu một thay đổi có giảm ưu tiên độ dài và vẫn phát hiện được chi tiết cần thiết hay không.",
+        ],
+        refs: ["alpacalengthpaper", "alpacaevalrepo", "judgeposition"],
+      },
     ],
     sec: [
       {
@@ -860,6 +1204,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Ghi lần cuối mỗi mã còn truy cập được và lần đầu xác nhận đã hết hạn ở mỗi kho. Nếu xóa chạy theo lịch, phân biệt độ trễ quan sát do chu kỳ kiểm tra với độ trễ xử lý. Với bản sao phục hồi, kiểm chứng chính sách bằng một lần khôi phục cách ly và kiểm tra liệu mã đã hết hạn có xuất hiện lại sau khi áp dụng chính sách hay không. Dùng các mốc này để xác định bước còn giữ dữ liệu lâu hơn cấu hình dự kiến.",
         ],
         refs: ["nistlogmanagement", "otelsensitive"],
+      },
+      {
+        title: "Đối chiếu bản vá đang chạy với lưu lượng thực tế",
+        paragraphs: [
+          "Dựng dịch vụ AI giả lập có ba replica. Ghi bản phát hành và digest của container thực tế cho từng replica. Thay hai replica bằng bản cập nhật rồi giữ một replica ở bản cũ để kiểm tra cách báo cáo. Gửi 100 yêu cầu với lịch cố định và đếm phiên bản thực sự xử lý từng yêu cầu. Nếu bản cũ nhận 12 yêu cầu, tỷ lệ replica cũ là 1/3 và tỷ lệ lưu lượng do bản cũ xử lý là 12%.",
+          "Đối chiếu kiểm kê từ môi trường chạy với bộ đếm theo phiên bản trước lấy mẫu trace. Dùng service.version để nhóm bản phát hành và đối chiếu với digest đã duyệt. Lặp phép đo cho tác vụ nền nếu worker triển khai riêng. Thử để replica cũ không nhận yêu cầu trong một cửa sổ rồi kiểm tra bảng kiểm kê vẫn phát hiện replica đó.",
+          "Báo số replica đã cập nhật, số yêu cầu theo phiên bản và số yêu cầu thiếu định danh phiên bản. Xác minh lại sau khi hoàn tất rollout trên cả API và worker, dùng cùng phép kiểm để phát hiện bản cũ quay lại khi diễn tập rollback.",
+        ],
+        refs: ["nistpatchplanning", "otelserviceversion"],
       },
     ],
     sci: [
@@ -879,6 +1232,23 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
         ],
         refs: ["weatherbenchpaper"],
       },
+      {
+        title: "Tính CRPS cho hai dự báo tổ hợp có cùng trung bình",
+        paragraphs: [
+          "Cho hai dự báo nhiệt độ giả lập với ba thành viên bằng trọng số. Tổ hợp A là (18, 20, 22) và tổ hợp B là (10, 20, 30), cùng trung bình 20 °C. Tính CRPS của phân bố thực nghiệm bằng khoảng cách tuyệt đối trung bình từ các thành viên tới quan trắc, trừ một nửa khoảng cách tuyệt đối trung bình giữa mọi cặp thành viên có thứ tự. Tính cả các cặp một thành viên ghép với chính nó.",
+          "Đối chiếu kết quả trong bảng. Với quan trắc 20 °C, A đạt 4/9 và B đạt 20/9, nên A có điểm thấp hơn. Với quan trắc 28 °C, A đạt 64/9 và B đạt 44/9, nên B có điểm thấp hơn. Sai số của dự báo trung bình bằng nhau giữa A và B tại từng quan trắc.",
+          "Lặp trên nhiều mốc xác minh giữ riêng với cùng số thành viên, cùng hạn dự báo và cùng dữ liệu quan trắc. Báo CRPS trung bình theo hạn cùng độ rộng và tỷ lệ bao phủ của khoảng dự báo đã chọn trước. Ghi rõ dùng CRPS của phân bố thực nghiệm để kết quả có thể đối chiếu với công cụ khác.",
+        ],
+        table: {
+          caption: "CRPS của hai tổ hợp theo quan trắc",
+          headings: ["Quan trắc", "Tổ hợp A", "Tổ hợp B"],
+          rows: [
+            ["20 °C", "4/9", "20/9"],
+            ["28 °C", "64/9", "44/9"],
+          ],
+        },
+        refs: ["scoringrulescrps", "ferrofaircrps"],
+      },
     ],
     domain: [
       {
@@ -896,6 +1266,15 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
           "Dựng bảng có ngày quan sát cuối, trạng thái hỏng và lý do kết thúc theo dõi, rồi đối chiếu đường do thư viện vẽ với phép tính tay. Tạo bản đối chứng đổi ngày 3 thành một sự cố. Khi đó đường ước lượng giảm xuống 1/2 vào ngày 3 và 1/4 vào ngày 5. Báo số máy còn trong tập nguy cơ bên cạnh đường cong. Khi máy rời theo dõi vì dấu hiệu xuống cấp, ghi lý do và xem lại giả định về cơ chế kiểm duyệt trước khi diễn giải.",
         ],
         refs: ["nistkmproductlimit"],
+      },
+      {
+        title: "Tính diện tích thay đổi khi hai ảnh vệ tinh thiếu dữ liệu khác nhau",
+        paragraphs: [
+          "Dùng lưới 2 × 2 có bốn ô cùng diện tích, đánh số từ 1 đến 4. Ảnh đầu có dữ liệu hợp lệ ở các ô 1, 2 và 3. Ảnh sau có dữ liệu hợp lệ ở các ô 1, 3 và 4. Chỉ ô 1 và 3 được quan sát trong cả hai ảnh. Giả sử phát hiện suy giảm thảm thực vật ở ô 1 và không phát hiện suy giảm ở ô 3. Tỷ lệ suy giảm trên diện tích quan sát chung là 1/2 = 50%. Độ phủ của phép so sánh cũng là 2/4 = 50%.",
+          "Nếu coi nhãn trên hai ô quan sát là chính xác, cận dưới của tỷ lệ suy giảm trên toàn vùng là 1/4 và cận trên là 3/4. Hai cận lần lượt ứng với trường hợp không ô thiếu quan sát nào suy giảm và trường hợp cả hai ô đó cùng suy giảm. Giữ trạng thái thiếu quan sát riêng trong bản đồ thay đổi.",
+          "Với dữ liệu thật, đưa hai ảnh và mặt nạ chất lượng lên cùng lưới. Kiểm tra quy ước hợp lệ của mặt nạ trước khi lấy giao. Khi đổi lưới cho mặt nạ phân loại, dùng lấy mẫu lân cận gần nhất để giữ mã lớp. Nếu các ô khác diện tích, thay số ô bằng tổng diện tích tương ứng khi tính tỷ lệ thay đổi và độ phủ.",
+        ],
+        refs: ["rasterionodata", "rasterioreproject", "sentinelscl"],
       },
     ],
   };

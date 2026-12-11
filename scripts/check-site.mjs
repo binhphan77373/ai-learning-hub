@@ -4,13 +4,14 @@ import { relative, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { legacyPath, localizedHref, routePath } from "../dist/assets/scripts/routes.js";
 
-const output = fileURLToPath(new URL("../pages-build/", import.meta.url));
+const directory = process.argv[2] === "sites" ? "build" : "pages-build";
+const output = fileURLToPath(new URL(`../${directory}/`, import.meta.url));
 const root = new URL("https://roadmap.invalid/preview/");
 const files = new Set(readdirSync(output, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(output, join(entry.parentPath ?? entry.path, entry.name)).split(sep).join("/")));
 const pages = [...files].filter((file) => file.endsWith("index.html"));
-if (!pages.length) throw new Error("Chạy npm run build trước khi kiểm tra bản build.");
+if (!pages.length) throw new Error(`Bản build không có trang HTML trong ${directory}/.`);
 assert.ok(files.has("404.html"), "Bản build thiếu trang 404.");
 
 const missing = new Map();

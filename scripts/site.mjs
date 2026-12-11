@@ -378,7 +378,9 @@ function combinedStyles(template) {
 }
 
 function build() {
-  const output = new URL("../pages-build/", import.meta.url);
+  const sites = process.argv[3] === "sites";
+  const directory = sites ? "build" : "pages-build";
+  const output = new URL(`../${directory}/`, import.meta.url);
   const template = sourceHtml();
   const scripts = readdirSync(new URL("assets/scripts/", source))
     .filter((file) => file.endsWith(".js"))
@@ -402,7 +404,7 @@ function build() {
   writeFileSync(new URL(stylesheet, output), css);
   writeFileSync(new URL(".nojekyll", output), "");
   const siteUrl = process.env.SITE_URL;
-  const base = siteUrl ? new URL(siteUrl).pathname.replace(/\/?$/, "/") : "/ai-learning-hub/";
+  const base = siteUrl ? new URL(siteUrl).pathname.replace(/\/?$/, "/") : sites ? "/" : "/ai-learning-hub/";
   writeFileSync(new URL("404.html", output), renderNotFound(base, stylesheet));
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
@@ -418,7 +420,7 @@ function build() {
     }
   }
   writeAlias(output, previewPath, findAlias(previewPath, false));
-  console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh và ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng trong pages-build/.`);
+  console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh và ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng trong ${directory}/.`);
 }
 
 function serve() {

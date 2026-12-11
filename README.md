@@ -7,8 +7,9 @@
 <p align="center">Lộ trình tự học AI bằng tiếng Việt và tiếng Anh, từ Python và toán đến học máy, LLM, agent và triển khai hệ thống.</p>
 
 <p align="center">
-  <a href="https://binhphan77373.github.io/ai-learning-hub/"><strong>Mở website</strong></a> ·
-  <a href="https://binhphan77373.github.io/ai-learning-hub/en/">English site</a> ·
+  <a href="https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/"><strong>ChatGPT Sites</strong></a> ·
+  <a href="https://binhphan77373.github.io/ai-learning-hub/">GitHub Pages</a> ·
+  <a href="https://binhphan77373.github.io/ai-learning-hub/en/">English (GitHub Pages)</a> ·
   <a href="#chạy-cục-bộ">Chạy cục bộ</a>
 </p>
 
@@ -24,7 +25,7 @@
 | Biết cần học gì trước một học phần | [Sơ đồ lộ trình](https://binhphan77373.github.io/ai-learning-hub/so-do/) để lần theo các học phần tiên quyết. |
 | Học theo một vai trò như ML Engineer | [Hướng học](https://binhphan77373.github.io/ai-learning-hub/huong-hoc/) để chọn mục tiêu, xem các chặng và lập lộ trình cá nhân. |
 | Tra cứu hoặc lên danh sách học | [Bảng học phần](https://binhphan77373.github.io/ai-learning-hub/bang-hoc/) để tìm theo từ khóa, lọc theo chuyên ngành và cấp độ, rồi tải Excel hoặc CSV. |
-| Thực hành và đọc thêm | [Dự án](https://binhphan77373.github.io/ai-learning-hub/du-an/) có đề bài, học phần cần thiết và tài liệu đi kèm. [Thư viện](https://binhphan77373.github.io/ai-learning-hub/tai-lieu/) có 810 tài liệu để tra cứu. |
+| Thực hành và đọc thêm | [Dự án trên GitHub Pages](https://binhphan77373.github.io/ai-learning-hub/du-an/) có đề bài và học phần cần thiết. Tra cứu tài liệu trên [ChatGPT Sites](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/tai-lieu/) hoặc [GitHub Pages](https://binhphan77373.github.io/ai-learning-hub/tai-lieu/). |
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.
 
@@ -56,6 +57,8 @@ npm run check:build
 ```
 
 `check` kiểm tra dữ liệu lộ trình. `build` sinh website tĩnh vào `pages-build/` và `check:build` kiểm tra liên kết nội bộ sau khi tạo trang. GitHub Actions chạy các bước này và triển khai bản dựng từ nhánh mặc định. [Workflow build](.github/workflows/build.yml)
+
+Lệnh `npm run build:sites` tạo bản dựng cho ChatGPT Sites trong `build/` và kiểm tra liên kết nội bộ.
 
 ## Cấu trúc dự án
 
