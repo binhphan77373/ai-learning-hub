@@ -9,7 +9,7 @@
 // - LangGraph: permalink 1f1d032, commit cuối trước khi notebook rời docs/docs/tutorials ngày 08/07/2025.
 // - AI Health Assistant: permalink e437c73, trước khi repo đổi tên và thành framework octochains.
 // - Ba repo đổi chủ sở hữu hoặc tên được trỏ thẳng tới địa chỉ mới; trang FSM của AutoGen trỏ thẳng bản 0.2.
-window.AI_AGENT_PROJECTS = (() => {
+(window.AI_CODE_CATALOGS ||= []).push((() => {
   const repo = "https://github.com/ashishpatel26/500-AI-Agents-Projects";
 
   const groups = [
@@ -18,44 +18,51 @@ window.AI_AGENT_PROJECTS = (() => {
       name: "Agent chạy được trong repo",
       about:
         "Mỗi thư mục trong agents/ có agent.py, requirements.txt và .env.example. Cài thư viện, điền khóa API vào .env rồi chạy python agent.py.",
+      tracks: ["agents"],
     },
     {
       id: "course",
       name: "Khóa CrewAI và MCP",
       about: "Ba bài học nối agent CrewAI với máy chủ FastMCP, từ một agent đơn lẻ đến quy trình nhiều agent.",
+      tracks: ["agents"],
     },
     {
       id: "industry",
       name: "Dự án theo ngành",
       about:
         "Dự án độc lập của cộng đồng. Mã nằm ở repo riêng của từng tác giả nên mức hoàn thiện và giấy phép khác nhau.",
+      tracks: ["agents"],
     },
     {
       id: "crewai",
       name: "Ví dụ CrewAI",
       about: "Crew chia vai trò và flow tự động hóa nghiệp vụ trong kho crewAI-examples chính thức.",
+      tracks: ["agents"],
     },
     {
       id: "autogen",
       name: "Notebook AutoGen",
       about:
         "Notebook AutoGen 0.2 về sinh và chạy mã, chat nhóm, chat nối tiếp và lồng nhau, công cụ, agent đa phương thức và đánh giá. Tài liệu 0.2 đã được lưu trữ, API khác với các bản AutoGen mới.",
+      tracks: ["agents"],
     },
     {
       id: "agno",
       name: "Agent mẫu Agno",
       about:
         "Agent đơn dùng công cụ trong cookbook của Agno. Cookbook đã được sắp xếp lại vào tháng 12/2025 nên liên kết trỏ tới bản trước đợt thay đổi đó.",
+      tracks: ["agents"],
     },
     {
       id: "langgraph",
       name: "Hướng dẫn LangGraph",
       about:
         "Notebook về RAG, hệ nhiều agent, reflection và plan-and-execute. Tài liệu LangGraph đã chuyển sang docs.langchain.com nên liên kết trỏ tới notebook trước khi chuyển.",
+      tracks: ["agents"],
     },
   ];
 
-  const domains = [
+  const domains = new Map([
     ["software", "Phát triển phần mềm"],
     ["data", "Dữ liệu, SQL và RAG"],
     ["patterns", "Mẫu thiết kế agent"],
@@ -74,7 +81,7 @@ window.AI_AGENT_PROJECTS = (() => {
     ["logistics", "Vận tải và chuỗi cung ứng"],
     ["industry", "Sản xuất, năng lượng và nông nghiệp"],
     ["multimodal", "Âm thanh và hình ảnh"],
-  ].map(([id, name]) => ({ id, name }));
+  ]);
 
   // id|nhóm|lĩnh vực|framework|cấp độ|tên|mô tả|liên kết mã
   const items = `
@@ -219,9 +226,20 @@ A136|langgraph|data|LangGraph||Self-RAG (Local)|Self-RAG dùng mô hình và ngu
     .split("\n")
     .map((line) => {
       const [id, group, domain, framework, stage, name, note, url] = line.split("|");
-      return { id, group, domain, framework, stage, name, note, url };
+      const tags = framework ? [framework] : [];
+      return { id, group, name, note, meta: domains.get(domain), tags, stage, links: [{ kind: "code", url }] };
     });
 
-  // Mọi dự án trong kho thuộc chuyên ngành AI Agents & MCP của bộ lọc trang Dự án thực hành.
-  return { source: "agentprojects500", track: "agents", repo, revision: "e48f78c", updated: "2026-11-06", groups, domains, items };
-})();
+  return {
+    id: "agents",
+    order: 1,
+    name: "500 AI Agents Projects",
+    short: "AI Agents",
+    icon: "agent",
+    revision: "e48f78c",
+    updated: "2026-11-06",
+    repo,
+    groups,
+    items,
+  };
+})());

@@ -8,7 +8,8 @@ import { createArticleViews } from "../dist/assets/scripts/article-views.js";
 import { renderMapStages } from "../dist/assets/scripts/map-views.js";
 import { createCatalogModel, createModel, escapeHtml } from "../dist/assets/scripts/model.js";
 import { renderPaths } from "../dist/assets/scripts/paths.js";
-import { renderAgentCatalog, renderProjectList } from "../dist/assets/scripts/projects.js";
+import { codeMatches, compactCatalogs, renderCodeCatalogs } from "../dist/assets/scripts/code-catalogs.js";
+import { renderProjectList } from "../dist/assets/scripts/projects.js";
 import { renderResourceCards, resourceCountText, resourcePageSize } from "../dist/assets/scripts/resources.js";
 import {
   createEnglishRoutes, createRoutes, interactiveViews, localizedHref, localizedSection, routePath, topicPath,
@@ -26,17 +27,20 @@ const contentFiles = {
   projectPlans: ["project-plans", "AI_PROJECT_PLANS"],
   reading: ["reading", "AI_READING"],
   trends: ["trends", "AI_TRENDS"],
-  agentProjects: ["agent-projects", "AI_AGENT_PROJECTS"],
 };
+// Mỗi kho dự án có mã nguồn là một tệp code-*.js tự đăng ký vào window.AI_CODE_CATALOGS.
+const codeFiles = readdirSync(new URL("assets/content/", source))
+  .filter((file) => /^code-[\w-]+\.js$/.test(file)).map((file) => file.slice(0, -3));
 const window = globalThis.window = {};
 await Promise.all([
-  ...[...Object.values(contentFiles).map(([file]) => file), "ui-en", "content-en"]
+  ...[...Object.values(contentFiles).map(([file]) => file), ...codeFiles, "ui-en", "content-en"]
     .map((file) => import(new URL(`assets/content/${file}.js`, source))),
   ...["locale", "icons"].map((file) => import(new URL(`assets/scripts/${file}.js`, source))),
 ]);
-const data = Object.fromEntries(
-  Object.entries(contentFiles).map(([key, [, global]]) => [key, window[global]]),
-);
+const data = {
+  ...Object.fromEntries(Object.entries(contentFiles).map(([key, [, global]]) => [key, window[global]])),
+  codeCatalogs: window.AI_CODE_CATALOGS.toSorted((left, right) => left.order - right.order),
+};
 const routes = createRoutes(data);
 const englishRoutes = createEnglishRoutes(routes);
 const vietnamesePages = new Map([...routes].map(([path, route]) => [path, { path, route }]));
@@ -167,18 +171,13 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
   };
 }
 
-function buildSearch({ knowledge, trends, agentProjects }, english) {
-  const groupName = new Map(agentProjects.groups.map(({ id, name }) => [id, name]));
-  const domainName = new Map(agentProjects.domains.map(({ id, name }) => [id, name]));
+function buildSearch({ knowledge, trends }, english) {
   return {
     topics: Object.entries(knowledge).flatMap(([track, topics]) => topics.map((topic) => ({
       id: `${track}-${topic.id}`, name: topic.title, track, items: topic.items,
       href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
     }))),
     trends: trends.map(({ id, track, name, summary, study }) => ({ id, track, name, summary, study })),
-    agents: agentProjects.items.map(({ id, group, domain, framework, name, note, url }) => ({
-      id, name, note, url, framework, detail: `${groupName.get(group)} · ${domainName.get(domain)}`,
-    })),
   };
 }
 
@@ -188,14 +187,15 @@ function prepareLanguage(english) {
   const catalog = localize(data);
   const model = createModel(catalog, createCatalogModel(catalog, { t, html, icons: window.AI_ICONS, english }));
   const languageCode = english ? "en" : "vi";
-  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english) }).map(([name, data]) => {
+  const codes = compactCatalogs(catalog.codeCatalogs, { t });
+  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english), codes }).map(([name, data]) => {
     const script = `export default ${JSON.stringify(data)};\n`;
     return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
   });
   const assetAttributes = assets.map(({ name, path }) => ` data-${name}="${english ? "../" : ""}${path}"`).join("");
   return {
     english, messages, model, assets, assetAttributes, articles: createArticleViews(model),
-    agentProjects: catalog.agentProjects,
+    codeCatalogs: codes,
     pages: english ? englishRoutes.pages : vietnamesePages,
   };
 }
@@ -284,10 +284,16 @@ function pageContent(language, path, route) {
     const showsStages = path === "so-do/chang-nen-tang" || path === "so-do/dong-thoi-gian";
     slots["map-content"] = showsStages ? renderMapStages(model) : "";
   } else if (view === "projects") {
-    slots["project-count"] = t`${projects.length + language.agentProjects.items.length} dự án`;
+    const { codeCatalogs } = language;
+    const codeTotal = codeCatalogs.reduce((total, { items }) => total + items.length, 0);
+    const codeTracks = [...new Set(codeCatalogs.flatMap(({ groups }) => groups.flatMap(({ tracks }) => tracks)))];
+    slots["project-count"] = t`${projects.length + codeTotal} dự án`;
     slots.projects = renderProjectList(model, projects);
-    slots["agent-link"] = html`<a href="${model.href("du-an/#agent-projects")}">Xem kho ${language.agentProjects.items.length} dự án AI Agent có mã nguồn</a>`;
-    slots["agent-projects"] = renderAgentCatalog(model, language.agentProjects);
+    const codeLinks = codeCatalogs.map(({ id, short, items }) =>
+      `<a href="${model.href(`du-an/#catalog-${id}`)}">${escapeHtml(short)}</a> (${items.length})`).join(", ");
+    slots["code-link"] = html`Kèm ${codeTotal} dự án có mã nguồn từ các kho: ${codeLinks}`;
+    slots["code-catalogs"] = `<div id="code-catalogs" class="code-catalogs" data-total="${codeTotal}" data-tracks="${codeTracks.join(" ")}">${
+      renderCodeCatalogs(model, codeMatches(codeCatalogs))}</div>`;
   } else if (view === "trends") {
     const { feature, cards } = articles.renderTrends();
     slots["trends-feature"] = feature;

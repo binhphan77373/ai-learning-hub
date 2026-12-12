@@ -1633,7 +1633,7 @@ dialog::backdrop {
   }
 }
 
-/* Kho dự án AI Agent cuối trang Dự án thực hành */
+/* Các kho dự án có mã nguồn cuối trang Dự án thực hành */
 .intro-link {
   margin-top: 12px;
   font-weight: 700;
@@ -1641,22 +1641,40 @@ dialog::backdrop {
 .intro-link a:hover {
   text-decoration: underline;
 }
-.agent-catalog {
+.code-catalogs {
   margin-top: 44px;
   padding-top: 30px;
   border-top: 1px solid var(--line);
+  transition: opacity 0.15s;
+}
+/* Kết quả cũ trong lúc chờ tải dữ liệu các kho. */
+.code-catalogs[aria-busy="true"] {
+  opacity: 0.45;
+}
+.code-catalog {
   scroll-margin-top: 88px;
 }
-.agent-group + .agent-group {
+.code-catalog + .code-catalog,
+.code-group + .code-group {
   margin-top: 30px;
 }
-.agent-group > h2 {
+.code-group > h2 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   margin-bottom: 4px;
 }
-.agent-group-count {
+.code-source {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding: 2px 7px;
+}
+.code-group-count {
   border-radius: 999px;
   background: #edf2ff;
   color: var(--blue);
@@ -1665,33 +1683,54 @@ dialog::backdrop {
   letter-spacing: 0;
   padding: 2px 8px;
 }
-.agent-group-about {
+.code-group-about {
   max-width: 760px;
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.55;
   margin-bottom: 12px;
 }
-.agent-card {
-  scroll-margin-top: 96px;
-}
-.agent-card h3 {
+.code-card h3 {
   font-size: 1.02rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.agent-card .card-footer {
+.code-card .card-meta {
+  overflow-wrap: anywhere;
+}
+.code-card .card-footer {
   inline-size: 100%;
   justify-content: space-between;
 }
-.agent-host {
+.code-host {
   min-width: 0;
   color: var(--soft);
   font-size: 0.76rem;
   overflow-wrap: anywhere;
 }
+.code-alt {
+  color: var(--blue);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.code-alt:hover {
+  text-decoration: underline;
+}
+.code-more {
+  margin-top: 14px;
+}
+/* Không có JavaScript thì nút xem thêm không làm gì được. */
+html:not(.js) .code-more {
+  display: none;
+}
+/* Từ 920px trở xuống, thanh điều hướng xuống dòng nên đầu trang cao hơn. */
+@media (max-width: 920px) {
+  .code-catalog {
+    scroll-margin-top: 108px;
+  }
+}
 @media (max-width: 570px) {
-  .agent-catalog {
+  .code-catalogs {
     margin-top: 32px;
     padding-top: 22px;
   }

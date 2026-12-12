@@ -1,7 +1,7 @@
 import { moduleHref, projectHref } from "./routes.js";
 import { matches, rankMatches, searchable, searchIndex, searchTerms } from "./search-utils.js";
 
-export function createSearch(model, { $, onModule }, { topics, trends, agents = [] }) {
+export function createSearch(model, { $, onModule }, { topics, trends }) {
   const { t, esc, href, icon, tracks, modules, projects, resources, trackById, moduleIndex, projectIndex, resourceIndex, sourceUrl } = model;
   const topicList = topics;
   const topicIndex = searchIndex(topicList,
@@ -14,14 +14,16 @@ export function createSearch(model, { $, onModule }, { topics, trends, agents = 
     [id, name, ...aliases, description].join(" "),
   );
   const trendIndex = searchIndex(trends, (trend) => [trend.name, trend.summary, trend.track, ...trend.study.flat()].join(" "));
-  const agentIndex = searchIndex(agents, (agent) => [agent.id, agent.name, agent.note, agent.framework, agent.detail].join(" "));
+  // Dự án trong các kho mã nguồn ở cuối trang Dự án thực hành; kết quả mở thẳng liên kết đầu của dự án.
+  // Dữ liệu này đến sau qua addCodes() để ô tìm kiếm mở được ngay.
+  const codeType = { kind: "code", title: t("Dự án có mã nguồn"), items: [], index: () => new Map(), limit: 4 };
   const searchTypes = [
     { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },
     { kind: "module", title: t("Học phần"), items: modules, index: moduleIndex, limit: 8 },
     { kind: "topic", title: t("Chủ đề"), items: topicList, index: topicIndex, limit: 5 },
     { kind: "project", title: t("Dự án"), items: projects, index: projectIndex, limit: 4 },
     { kind: "trend", title: t("Xu thế AI"), items: trends, index: trendIndex, limit: 4 },
-    { kind: "agent", title: t("Dự án AI Agent"), items: agents, index: agentIndex, limit: 4 },
+    codeType,
     { kind: "resource", title: t("Tài liệu"), items: resources, index: resourceIndex, limit: 6 },
   ];
   const searchFilters = $("#search-filters");
@@ -76,9 +78,8 @@ export function createSearch(model, { $, onModule }, { topics, trends, agents = 
       const destination = module ? moduleHref(item.id) : projectHref(item.id);
       return `<a ${attributes} data-search-${kind}="${item.id}" href="${href(destination)}">${content}</a>`;
     }
-    if (kind === "agent") {
-      const detail = [item.framework, item.detail].filter(Boolean).join(" · ");
-      return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("agent")}</span>${text(code(item.id, item.name), detail)}${icon("external")}</a>`;
+    if (kind === "code") {
+      return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon(item.icon)}</span>${text(code(item.id, item.name), item.detail)}${icon("external")}</a>`;
     }
     return `<a ${attributes} href="${esc(sourceUrl(item.url))}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
   }
@@ -208,5 +209,18 @@ export function createSearch(model, { $, onModule }, { topics, trends, agents = 
     if (event.button === 1 && event.target.closest(".search-option")) focusSearch();
   });
 
-  return { open };
+  function addCodes(codeCatalogs) {
+    codeType.items = codeCatalogs.flatMap(({ short, icon: codeIcon, groups, items }) => {
+      const groupName = new Map(groups.map(({ id, name }) => [id, name]));
+      return items.map(({ id, group, name, note, meta, tags, links }) => ({
+        id, name, url: links[0].url, icon: codeIcon,
+        detail: [short, groupName.get(group), ...tags].join(" · "),
+        text: [id, name, note, meta, ...tags].join(" "),
+      }));
+    });
+    codeType.index = searchIndex(codeType.items, (code) => `${code.text} ${code.detail}`);
+    if (searchDialog.open && searchKey) renderSearch();
+  }
+
+  return { open, addCodes };
 }

@@ -311,7 +311,12 @@ window.AI_UI_EN = {
   "Đọc học phần": "Read module",
   "đã gồm đủ tiên quyết": "includes all prerequisites",
   "đóng": "close",
-  "Xem kho {X0} dự án AI Agent có mã nguồn": "Browse {X0} AI agent projects with source code",
+  "Kèm {X0} dự án có mã nguồn từ các kho: {X1}": "Plus {X0} projects with source code from these repositories: {X1}",
   "Xem mã nguồn": "View source code",
-  "Dự án AI Agent": "AI agent projects"
+  "Mã nguồn": "Source code",
+  "Mở Colab": "Open in Colab",
+  "Đọc bài viết": "Read the article",
+  "Xem thêm {X0} dự án": "Show {X0} more projects",
+  "Thu gọn": "Show less",
+  "Dự án có mã nguồn": "Projects with source code"
 };

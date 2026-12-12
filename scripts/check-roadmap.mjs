@@ -18,7 +18,8 @@ for (const file of [
   "content/project-plans.js",
   "content/reading.js",
   "content/trends.js",
-  "content/agent-projects.js",
+  // Mỗi kho dự án có mã nguồn là một tệp code-*.js tự đăng ký vào window.AI_CODE_CATALOGS.
+  ...readdirSync(new URL("content/", root)).filter((file) => /^code-[\w-]+\.js$/.test(file)).map((file) => `content/${file}`),
   "scripts/locale.js",
 ]) {
   runInThisContext(readFileSync(new URL(file, root), "utf8"), { filename: file });
@@ -120,28 +121,61 @@ for (const guide of guides) {
   }
 }
 const englishContent = window.AI_CONTENT_EN;
-// Kho dự án AI Agent: mã liên tiếp, nhóm và lĩnh vực hợp lệ, liên kết mã là URL https.
-const agentCatalog = window.AI_AGENT_PROJECTS;
-needSource(agentCatalog.source, "Kho dự án AI Agent");
-needTrack(agentCatalog.track, "Kho dự án AI Agent");
-const agentGroups = new Set(agentCatalog.groups.map((group) => group.id));
-const agentDomains = new Set(agentCatalog.domains.map((domain) => domain.id));
-agentCatalog.items.forEach((item, index) => {
-  const where = `Dự án AI Agent ${item.id}`;
-  if (item.id !== `A${String(index + 1).padStart(3, "0")}`) errors.push(`${where} sai thứ tự mã`);
-  if (!agentGroups.has(item.group)) errors.push(`${where} thuộc nhóm không có: ${item.group}`);
-  if (!agentDomains.has(item.domain)) errors.push(`${where} thuộc lĩnh vực không có: ${item.domain}`);
-  if (item.stage && !LEVELS.includes(item.stage)) errors.push(`${where} có cấp độ lạ: ${item.stage}`);
-  if (!item.name?.trim() || !item.note?.trim()) errors.push(`${where} thiếu tên hoặc mô tả`);
-  if (!URL.canParse(item.url) || new URL(item.url).protocol !== "https:") errors.push(`${where} có liên kết lạ: ${item.url}`);
-});
-for (const { id } of [...agentCatalog.groups, ...agentCatalog.domains]) {
-  if (!agentCatalog.items.some((item) => item.group === id || item.domain === id)) {
-    errors.push(`Nhóm hoặc lĩnh vực ${id} của kho dự án AI Agent không có dự án`);
+// Các kho dự án có mã nguồn: mỗi kho có tiền tố mã riêng và mã liên tiếp, nhóm trỏ tới chuyên ngành có thật,
+// mọi liên kết là URL https thuộc loại trang hiển thị được.
+const codeCatalogs = (window.AI_CODE_CATALOGS ?? []).toSorted((left, right) => left.order - right.order);
+const LINK_KINDS = new Set(["code", "colab", "post"]);
+const codeCatalogIds = new Set();
+const codeOrders = new Set();
+const codePrefixes = new Set();
+const isHttps = (url) => URL.canParse(url) && new URL(url).protocol === "https:";
+const isText = (value) => typeof value === "string" && value === value.trim();
+for (const catalog of codeCatalogs) {
+  const label = `Kho mã nguồn ${catalog.id}`;
+  if (!/^[a-z][a-z0-9-]*$/.test(catalog.id) || codeCatalogIds.has(catalog.id)) errors.push(`${label} có mã lạ hoặc trùng`);
+  codeCatalogIds.add(catalog.id);
+  if (!Number.isInteger(catalog.order) || codeOrders.has(catalog.order)) errors.push(`${label} có thứ tự lạ hoặc trùng: ${catalog.order}`);
+  codeOrders.add(catalog.order);
+  if (!ICONS.has(catalog.icon)) errors.push(`${label} dùng icon không có: ${catalog.icon}`);
+  for (const field of ["name", "short", "revision"]) {
+    if (!isText(catalog[field]) || !catalog[field]) errors.push(`${label} thiếu ${field}`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(catalog.updated)) errors.push(`${label} có ngày cập nhật lạ: ${catalog.updated}`);
+  if (!isHttps(catalog.repo)) errors.push(`${label} có địa chỉ repo lạ: ${catalog.repo}`);
+  const groupIds = new Set();
+  for (const group of catalog.groups) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(group.id) || groupIds.has(group.id)) errors.push(`${label} có nhóm lạ hoặc trùng: ${group.id}`);
+    groupIds.add(group.id);
+    if (!isText(group.name) || !group.name || !isText(group.about) || !group.about) errors.push(`${label} nhóm ${group.id} thiếu tên hoặc mô tả`);
+    if (!group.tracks?.length) errors.push(`${label} nhóm ${group.id} chưa gắn chuyên ngành`);
+    group.tracks?.forEach((track) => needTrack(track, `${label} nhóm ${group.id}`));
+    if (!catalog.items.some((item) => item.group === group.id)) errors.push(`${label} nhóm ${group.id} không có dự án`);
+  }
+  // Mã dự án dùng làm khóa trong ô tìm kiếm Ctrl+K nên không được trùng giữa các kho.
+  const prefix = catalog.items[0]?.id.match(/^[A-Z]+/)?.[0];
+  if (!prefix || codePrefixes.has(prefix)) errors.push(`${label} có tiền tố mã lạ hoặc trùng kho khác: ${prefix}`);
+  codePrefixes.add(prefix);
+  catalog.items.forEach((item, index) => {
+    const where = `Dự án ${item.id} trong ${label}`;
+    if (item.id !== `${prefix}${String(index + 1).padStart(3, "0")}`) errors.push(`${where} sai thứ tự mã`);
+    if (!groupIds.has(item.group)) errors.push(`${where} thuộc nhóm không có: ${item.group}`);
+    if (item.stage && !LEVELS.includes(item.stage)) errors.push(`${where} có cấp độ lạ: ${item.stage}`);
+    if (!isText(item.name) || !item.name) errors.push(`${where} thiếu tên`);
+    if (!isText(item.note) || !isText(item.meta)) errors.push(`${where} có mô tả hoặc thông tin phụ không hợp lệ`);
+    if (!Array.isArray(item.tags) || item.tags.some((tag) => !isText(tag) || !tag)) errors.push(`${where} có tag lạ`);
+    const kinds = item.links?.map((link) => link.kind) ?? [];
+    if (!kinds.length || new Set(kinds).size !== kinds.length) errors.push(`${where} thiếu liên kết hoặc có hai liên kết cùng loại`);
+    for (const { kind, url } of item.links ?? []) {
+      if (!LINK_KINDS.has(kind) || !isHttps(url)) errors.push(`${where} có liên kết lạ: ${kind} ${url}`);
+    }
+  });
+  // Mã kho và mã nhóm nằm trong id phần tử HTML, bản dịch không được đổi chúng.
+  for (const id of [catalog.id, ...groupIds]) {
+    if (Object.hasOwn(englishContent, id)) errors.push(`${label}: mã ${id} trùng một khóa trong content-en.js nên sẽ bị dịch`);
   }
 }
 for (const key of window.AI_LOCALE.contentStrings([
-  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, agentCatalog,
+  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, codeCatalogs,
 ])) {
   if (typeof englishContent[key] !== "string" || !englishContent[key].trim()) {
     errors.push(`Thiếu bản dịch tiếng Anh: ${key}`);
@@ -344,7 +378,8 @@ const researchTotal = Object.values(research).reduce((sum, sections) => sum + se
 console.log(`Nghiên cứu chuyên sâu: ${researchTotal} chủ đề trên ${Object.keys(research).length} chuyên ngành`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);
 console.log(`Xu thế AI: ${trends.length} bài`);
-console.log(`Kho dự án AI Agent: ${agentCatalog.items.length} dự án trong ${agentCatalog.groups.length} nhóm`);
+console.log(`Kho dự án có mã nguồn: ${codeCatalogs.map(({ id, items }) => `${id} ${items.length}`).join(", ")} · tổng ${
+  codeCatalogs.reduce((total, { items }) => total + items.length, 0)} dự án`);
 for (const track of tracks) {
   const own = modules.filter((module) => module.track === track.id);
   const levels = LEVELS.map((level) => own.filter((module) => module.stage === level).length);

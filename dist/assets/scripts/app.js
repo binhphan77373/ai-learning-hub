@@ -108,9 +108,12 @@ async function openSearch(resume = false) {
     loadCatalogModel(),
     fetchModule(document.body.dataset.search),
     import("./search.js"),
-  ]).then(([data, { default: supplement }, { createSearch }]) =>
-    createSearch(data, { $, onModule: (id, href) => showDetail("showModule", id, { fromSearch: true }, href) }, supplement),
-  );
+  ]).then(([data, { default: supplement }, { createSearch }]) => {
+    const controller = createSearch(data, { $, onModule: (id, href) => showDetail("showModule", id, { fromSearch: true }, href) }, supplement);
+    // Dự án trong các kho mã nguồn tải sau khi ô tìm kiếm đã dùng được, để lần mở đầu không phải chờ.
+    fetchModule(document.body.dataset.codes).then(({ default: codes }) => controller.addCodes(codes), console.error);
+    return controller;
+  });
   try {
     searchController = await search;
     searchController.open(resume);
@@ -341,6 +344,11 @@ function init() {
     const section = document.getElementById(`${view}-view`);
     const loading = section.querySelector("[data-view-loading]");
     if (loading) loading.hidden = false;
+    // Trang Dự án mở bằng link có bộ lọc cần ngay dữ liệu các kho mã nguồn: tải song song với catalog.
+    const query = new URLSearchParams(location.search);
+    if (view === "projects" && ["track", "content", "q"].some((name) => query.get(name))) {
+      fetchModule(document.body.dataset.codes).catch(() => {});
+    }
     Promise.all([loadModel(), loaders[view]()])
       .then(([data, start]) => {
         start(data, context);
