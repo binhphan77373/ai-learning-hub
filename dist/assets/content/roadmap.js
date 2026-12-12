@@ -272,6 +272,9 @@ visionnotes|cv|Khóa học|Stanford CS231n — Course Notes|https://cs231n.githu
 cs231a|cv|Khóa học|Stanford CS231A — 3D Vision|https://web.stanford.edu/class/cs231a/syllabus.html|Xếp thứ tự camera models, calibration, epipolar geometry và reconstruction.
 gazros|robot|Hướng dẫn|Gazebo Harmonic — Installing Gazebo with ROS|https://gazebosim.org/docs/harmonic/ros_installation/|Kiểm tra cặp phiên bản Gazebo/ROS và cài bridge tương ứng.
 navsetup|robot|Hướng dẫn|Nav2 — First-Time Robot Setup|https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/|Chuẩn bị TF, odometry, sensor và footprint trước khi cấu hình planner.
+nav2quickstart|robot|Hướng dẫn|Nav2 Quickstart (ROS 2 Jazzy)|https://docs.nav2.org/jazzy/getting_started/quickstart/quickstart/|Cài gói Nav2 và mô phỏng TurtleBot 3 rồi chạy ros2 launch nav2_bringup tb3_simulation_launch.py. Đặt pose ban đầu trong RViz và gửi một điểm đích.
+nav2bringup|robot|Repo|Nav2 Bringup (ROS 2 Jazzy)|https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_bringup|Dùng tb3_simulation_launch.py và nav2_params.yaml làm mẫu cho launch và cấu hình điều hướng của P04.
+nav2turtlebot|robot|Repo|Gazebo Harmonic — Nav2 Minimal TurtleBot Simulation (Jazzy)|https://github.com/ros-navigation/nav2_minimal_turtlebot_simulation/tree/jazzy|Mở nav2_minimal_tb3_sim để lấy model TurtleBot 3, world và cấu hình bridge. Chạy world mẫu trước khi dựng hai bố cục kho cho P04.
 tokquick|llm|Hướng dẫn|Hugging Face Tokenizers — Quicktour|https://huggingface.co/docs/tokenizers/quicktour|Thực hành train BPE, normalize, tokenize và xem offset.
 pyserini|rag|Repo|Pyserini — Sparse & Dense Retrieval|https://github.com/castorini/pyserini|Tái lập baseline BM25 và dense retrieval với cùng dữ liệu.
 ragmetrics|rag|Hướng dẫn|Ragas — Danh mục metric|https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/|Chọn metric theo tầng retrieval hoặc generation rồi kiểm tra với nhãn người.
@@ -899,6 +902,7 @@ aresragpaper|rag|Paper|ARES: An Automated Evaluation Framework for Retrieval-Aug
 lucenebm25|rag|Tài liệu|Apache Lucene — BM25Similarity|https://lucene.apache.org/core/9_12_1/core/org/apache/lucene/search/similarities/BM25Similarity.html|Tra công thức IDF và vai trò của tần suất từ cùng độ dài tài liệu trong BM25.
 elasticngram|rag|Tài liệu|Elasticsearch — N-gram tokenizer|https://www.elastic.co/docs/reference/text-analysis/analysis-ngram-tokenizer|Xem cách tạo các dãy ký tự liên tiếp theo độ dài và cách chọn loại ký tự giữ lại.
 labchurnthreshold|ml|Bài tập|P01 — Mã mẫu chọn ngưỡng cảnh báo churn|assets/docs/p01-churn-threshold.py|Chạy bằng Python 3.10 trở lên. So ngưỡng cố định với giới hạn số cảnh báo và đọc kết quả theo nhóm.
+ibmtelcochurn|ml|Dataset|IBM Telco Customer Churn (CSV)|https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv|Tệp gốc của IBM có 7.043 khách hàng giả lập, với cột Churn làm nhãn và customerID làm mã định danh.
 labweeklybacktest|applied|Bài tập|P11 — Mã mẫu rolling backtest theo tuần|assets/docs/p11-rolling-backtest.py|Chạy bằng Python 3.10 trở lên. Đối chiếu MAE từng hạn với bản cố ý nhìn trước dữ liệu.
 skdecisionthreshold|ml|Hướng dẫn|scikit-learn — Tuning the decision threshold|https://scikit-learn.org/stable/modules/classification_threshold.html|Đọc cách chọn ngưỡng riêng với quá trình fit mô hình và kiểm tra trên tập giữ riêng.
 skprecisionrecallapi|ml|Tài liệu|scikit-learn — precision_recall_curve|https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html|Tra định nghĩa precision và recall theo ngưỡng cùng cách tính điểm ở hai đầu đường cong.
@@ -1003,7 +1007,7 @@ porabook|robot|Sách|Principles of Robot Autonomy (PoRA)|https://porabook.com/bo
 poralectures|robot|Video|PoRA — video bài giảng Stanford AA174A và AA203|https://porabook.com/lectures/|Bản ghi đầy đủ trên YouTube. AA174A/AA274A có 21 buổi về ROS, tối ưu quỹ đạo, lập kế hoạch, thị giác, bộ lọc, EKF localization, SLAM và ra quyết định. AA203 có 19 buổi về điều khiển tối ưu, quy hoạch động, MPC và học tăng cường.
 poraex|robot|Bài tập|PoRA — bài tập Python theo chương|https://github.com/StanfordASL/pora-exercises|Notebook Jupyter đi kèm sách, mở được trên Google Colab. Chạy trên máy thì cài swig, ffmpeg và xvfb rồi tạo môi trường từ environment.yml. Chưa có notebook cho chương 5, 7, 16 và 19.
 poraslides|robot|Tài liệu|PoRA — slide giảng dạy|https://porabook.com/instructors/|Slide PDF và PPTX của AA174A và AA203, tải tự do. Đề thi, bài tập về nhà và lời giải chỉ gửi riêng cho giảng viên khi liên hệ nhóm tác giả.
-olympicai|ml|Bài tập|AI VIET NAM — Đơn vị biên soạn Sách luyện Olympic AI|https://aivietnam.edu.vn/|Trang chính thức của đơn vị biên soạn. Ghi chú số trang trong hướng dẫn áp dụng cho bản Sách luyện Olympic AI tháng 12/2026.
+olympicai|ml|Bài tập|Sách luyện Olympic AI — AI VIET NAM (12/2026)|https://drive.google.com/file/d/1ttNl68P8Hp9A6K-ENFxKqSw46hFliIQ5/view|Mở đúng bản PDF tháng 12/2026 trên Google Drive. Số trang trong hướng dẫn theo số in trong sách.
 `,
   );
 
@@ -1588,11 +1592,11 @@ DM11|Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|Nâng c
       "Dự báo rời bỏ khách hàng",
       "ml",
       "ML06 OP01",
-      "Dữ liệu bảng công khai có nhãn churn.",
+      "IBM Telco Customer Churn, bộ dữ liệu mẫu gồm 7.043 khách hàng viễn thông giả lập với nhãn Churn.",
       "Logistic baseline, gradient boosting, pipeline và model card.",
       "PR-AUC, calibration, metric theo nhóm, không rò dữ liệu.",
       "isl sklearn skdecisionthreshold skprecisionrecallapi",
-      "labchurnthreshold practicepr",
+      "ibmtelcochurn labchurnthreshold practicepr",
     ],
     [
       "P02",
@@ -1623,8 +1627,8 @@ DM11|Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|Nâng c
       "Gazebo với 2 bố cục kho mô phỏng.",
       "ROS 2 launch, map, Nav2 config, rosbag và video 10 nhiệm vụ.",
       "Tỷ lệ đến đích, sai số vị trí, thời gian và va chạm mô phỏng.",
-      "ros nav2 pyrobot",
-      "labekfdocs",
+      "nav2quickstart ros nav2 pyrobot",
+      "nav2bringup nav2turtlebot labekfdocs",
     ],
     [
       "P05",

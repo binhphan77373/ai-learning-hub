@@ -2,7 +2,7 @@ import { guideSectionId, moduleHref, projectHref, topicPath } from "./routes.js"
 
 export function createArticleViews(model) {
   const {
-    esc, t, html, href, english, icon, levels, guides, knowledge, trends, mapData, stages, reading,
+    esc, t, html, href, english, icon, levels, guides, knowledge, trends, mapData, stages, reading, projects,
     guideById, trackById, moduleById, modulesByTrack, sourceById, projectById, trendById, projectPlans, stageIndex,
     prerequisiteLinks, sourceAnchor, sourceLinks, detailList, projectModuleSummary,
   } = model;
@@ -58,17 +58,7 @@ export function createArticleViews(model) {
           <h1 id="guide-title" tabindex="-1">${esc(guide.title)}</h1>
           <p>${esc(guide.start)}</p>
         </header>
-        <div class="guide-layout">
-          <section class="guide-body" aria-labelledby="guide-sequence">
-            <h2 id="guide-sequence">Thứ tự học</h2>
-            <ol>${renderSteps(guide.steps.slice(0, optionalStart))}</ol>
-            ${optionalStart < guide.steps.length ? html`<details class="research-topic guide-optional">
-              <summary>Nâng cao, tùy chọn</summary>
-              <ol start="${optionalStart + 1}">${renderSteps(guide.steps.slice(optionalStart))}</ol>
-            </details>` : ""}
-            ${research[id] ? renderGuideResearch(id) : ""}
-            ${knowledgeSection(id)}
-          </section>
+        <div class="guide-layout specialization-layout">
           <aside class="guide-aside">
             <nav class="guide-resources" aria-labelledby="${id}-guide-resources">
               <h2 id="${id}-guide-resources">Tài nguyên chuyên ngành</h2>
@@ -92,6 +82,16 @@ export function createArticleViews(model) {
               )
               .join("")}</ul></section>
           </aside>
+          <section class="guide-body" aria-labelledby="guide-sequence">
+            <h2 id="guide-sequence">Thứ tự học</h2>
+            <ol>${renderSteps(guide.steps.slice(0, optionalStart))}</ol>
+            ${optionalStart < guide.steps.length ? html`<details class="research-topic guide-optional">
+              <summary>Nâng cao, tùy chọn</summary>
+              <ol start="${optionalStart + 1}">${renderSteps(guide.steps.slice(optionalStart))}</ol>
+            </details>` : ""}
+            ${research[id] ? renderGuideResearch(id) : ""}
+            ${knowledgeSection(id)}
+          </section>
         </div>
       </article>`;
   }
@@ -173,6 +173,10 @@ export function createArticleViews(model) {
   function renderProjectPage(id) {
     const project = projectById.get(id);
     const track = trackById.get(project.track);
+    const index = projects.indexOf(project);
+    const previous = projects[index - 1];
+    const next = projects[index + 1];
+    const projectLink = ({ id, name }) => `<span><span class="lesson-id">${id}</span> ${esc(name)}</span>`;
     const plan = projectPlans[id];
     const steps = plan
       ? [
@@ -213,6 +217,12 @@ export function createArticleViews(model) {
           <a class="button secondary" href="${href(`chuyen-nganh/${track.id}/`)}">Xem lộ trình ${esc(track.name)}</a>
         </aside>
       </div>
+      ${previous || next ? html`<nav class="project-neighbors" aria-label="Điều hướng dự án">
+        ${previous ? html`<a class="button secondary" rel="prev" href="${href(projectHref(previous.id))}">
+          <strong>Dự án trước</strong>${projectLink(previous)}</a>` : ""}
+        ${next ? html`<a class="button secondary" rel="next" href="${href(projectHref(next.id))}">
+          <strong>Dự án tiếp theo</strong>${projectLink(next)}</a>` : ""}
+      </nav>` : ""}
     </article>`;
   }
   function trendUpdated({ updated }) {
@@ -366,7 +376,7 @@ export function createArticleViews(model) {
         <a class="button secondary" href="${href(`so-do/tien-quyet/${module.id}/`)}" data-close-detail>${icon("network")} Xem sơ đồ tiên quyết</a>
         <a class="button secondary" href="${href(`chuyen-nganh/${track.id}/`)}" data-close-detail>${icon("book")} Hướng dẫn chuyên ngành</a>
       </div>
-      ${detailList(fields)}${sourceLinks(module.refs)}
+      ${detailList(fields)}${sourceLinks(module.refs, undefined, standalone ? 2 : 3)}
     `;
   }
 

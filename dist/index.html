@@ -15,10 +15,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      id="fallback-font"
-      href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=optional"
       rel="stylesheet"
       media="print"
+      onload="this.media = 'all'"
     />
     <link rel="stylesheet" href="assets/styles/styles.css" />
     <link rel="stylesheet" href="assets/styles/diagrams.css" />
@@ -473,7 +473,7 @@
     </button>
     <button type="button" class="roadmap-pet" aria-label="Cho Cú La Bàn nhảy" title="Cho Cú La Bàn nhảy" hidden>
       <span class="roadmap-pet-frame" aria-hidden="true">
-        <img src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
+        <img data-src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
       </span>
     </button>
     <p id="detail-status" class="detail-status" role="status" data-loading="Đang mở học phần…"></p>

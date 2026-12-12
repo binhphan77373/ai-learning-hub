@@ -11,10 +11,12 @@ import { renderPaths } from "../dist/assets/scripts/paths.js";
 import { renderProjectList } from "../dist/assets/scripts/projects.js";
 import { renderResourceCards, resourceCountText, resourcePageSize } from "../dist/assets/scripts/resources.js";
 import {
-  createEnglishRoutes, createRoutes, localizedHref, localizedSection, routePath, topicPath,
+  createEnglishRoutes, createRoutes, interactiveViews, localizedHref, localizedSection, routePath, topicPath,
 } from "../dist/assets/scripts/routes.js";
+import { siteUrlFor } from "./site-config.mjs";
 
 const source = new URL("../dist/", import.meta.url);
+const scriptsDirectory = new URL("assets/scripts/", source);
 const templatePath = new URL("index.html", source);
 const contentFiles = {
   roadmap: ["roadmap", "ROADMAP"],
@@ -49,6 +51,8 @@ const styleSources = (template) => {
 const version = (content) => createHash("sha256").update(content).digest("hex").slice(0, 16);
 const pathHref = (path) => path ? `${path}/` : "./";
 const earlyNavigation = `<script>
+      // CSS giữ chỗ cho các điều khiển chờ JavaScript để bố cục không bị đẩy khi chúng hiện ra.
+      document.documentElement.classList.add("js");
       const skipBeforeMain = (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
             !event.target.closest(".skip-link") || document.getElementById("main")) return;
@@ -89,6 +93,36 @@ const earlyNavigation = `<script>
         observer.observe(document.documentElement, { childList: true, subtree: true });
       }
     </script>`;
+
+const staticImport = /^import\s+(?:[\w*{}\s,]+?\s+from\s+)?["']\.\/([\w-]+\.js)["']/gm;
+
+// Import tĩnh giữa các script trình duyệt. Trình duyệt chỉ phát hiện import của một module sau khi tải xong
+// module đó, nên cây import sâu ba tầng tốn ba lượt khứ hồi mạng nếu không được báo trước bằng modulepreload.
+function readScriptGraph() {
+  return new Map(readdirSync(scriptsDirectory).filter((file) => file.endsWith(".js")).map((file) => [
+    file,
+    [...readFileSync(new URL(file, scriptsDirectory), "utf8").matchAll(staticImport)].map(([, dependency]) => dependency),
+  ]));
+}
+
+// Module app.js nạp ngay trên mọi trang, cùng các module nó import động cho trang hiện tại.
+function modulePreloads(scriptGraph, { view, english, loadsView, loadsKnowledge }) {
+  const entries = ["app.js"];
+  // Trang tương tác nạp `${view}.js` (xem `loaders` trong app.js), bản dịch giao diện và biểu tượng.
+  if (loadsView) entries.push(`${view}.js`, "locale.js", "icons.js");
+  if (loadsKnowledge) entries.push("guide-controls.js", "locale.js");
+  const files = new Set();
+  const visit = (file) => {
+    if (files.has(file)) return;
+    if (!scriptGraph.has(file)) throw new Error(`Không tìm thấy dist/assets/scripts/${file} để tải trước.`);
+    files.add(file);
+    scriptGraph.get(file).forEach(visit);
+  };
+  entries.forEach(visit);
+  files.delete("app.js");
+  if (english && files.has("locale.js")) files.add("ui-en.js");
+  return [...files];
+}
 
 function findAlias(path, english) {
   const destination = english ? englishRoutes.aliases.get(path) : path === previewPath ? previewTarget : undefined;
@@ -261,7 +295,26 @@ function pageContent(language, path, route) {
   return { title, description, slots };
 }
 
-function renderPage(template, localPath, { path, route }, language, search = "") {
+// Thẻ xem trước khi chia sẻ liên kết. Mạng xã hội chỉ nhận URL tuyệt đối.
+function socialTags({ t, english, title, description, url, siteUrl }) {
+  const image = new URL(`assets/images/social-${english ? "en" : "vi"}.png`, siteUrl).href;
+  return [
+    ["og:type", "website"],
+    ["og:site_name", t("Lộ trình AI")],
+    ["og:locale", english ? "en_US" : "vi_VN"],
+    ["og:locale:alternate", english ? "vi_VN" : "en_US"],
+    ["og:title", title],
+    ["og:url", url],
+    ["og:image", image],
+    ["og:image:width", "1200"],
+    ["og:image:height", "630"],
+    ["og:image:alt", t("Cú La Bàn bên cạnh tiêu đề Lộ trình tự học AI")],
+  ].map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}" />`)
+    .concat(`<meta property="og:description" content="${description}" />`,
+      '<meta name="twitter:card" content="summary_large_image" />');
+}
+
+function renderPage(template, localPath, { path, route }, language, { search = "", siteUrl, scriptGraph } = {}) {
   const { english, model, assetAttributes } = language;
   const { t } = model;
   const { title, description, slots } = pageContent(language, path, route);
@@ -271,22 +324,28 @@ function renderPage(template, localPath, { path, route }, language, search = "")
   const canonical = route.canonical ?? path;
   const section = localizedSection(route, english);
   const counterpart = english ? path : englishRoutes.paths.get(path);
-  const siteUrl = process.env.SITE_URL;
   const localUrl = (isEnglish) => {
     const relative = pathHref(isEnglish ? englishRoutes.paths.get(canonical) : canonical);
-    if (siteUrl) return new URL(`${isEnglish ? "en/" : ""}${relative}`, siteUrl.replace(/\/?$/, "/")).href;
+    if (siteUrl) return new URL(`${isEnglish ? "en/" : ""}${relative}`, siteUrl).href;
     return `${isEnglish === english ? "" : english ? "../" : "en/"}${relative}`;
   };
-  const headLinks = [
+  // Mô tả đã thoát HTML: của riêng trang, hoặc mô tả mặc định trong mẫu.
+  const metaDescription = description
+    ? escapeHtml(description)
+    : template.match(/<meta\s+name="description"\s+content="([^"]*)"/)[1];
+  const headTags = [
     `<link rel="canonical" href="${escapeHtml(localUrl(english))}" />`,
     ...["vi", "en"].map((lang) =>
       `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(lang === "en"))}" />`),
+    ...(siteUrl
+      ? socialTags({ t, english, title, description: metaDescription, url: localUrl(english), siteUrl })
+      : []),
   ].join("\n    ");
   if (slots["map-content"]) {
     template = template.replace('data-map-mode="chang-nen-tang">', 'data-map-mode="chang-nen-tang" aria-current="page">');
   }
 
-  return template
+  const markup = template
     .replace(/<!-- view:([\w-]+) -->([\s\S]*?)<!-- \/view -->/g, (_, name, markup) => name === route.view ? markup : "")
     .replace(/<!-- slot:([\w-]+) -->/g, (_, name) => {
       if (!Object.hasOwn(slots, name)) throw new Error(`Thiếu nội dung ${path}: ${name}`);
@@ -294,14 +353,24 @@ function renderPage(template, localPath, { path, route }, language, search = "")
     })
     .replace('<base href="./" />', `<base href="${base}" />`)
     .replace('<body>', `<body data-view="${route.view}"${assetAttributes}${section ? ` data-section="${escapeHtml(section)}"` : ""}>`)
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(pageTitle)}</title>\n    ${headLinks}`)
-    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, (tag, opening, closing) =>
-      description ? `${opening}${escapeHtml(description)}${closing}` : tag)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(pageTitle)}</title>\n    ${headTags}`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, (_, opening, closing) =>
+      `${opening}${metaDescription}${closing}`)
     .replace('href="en/" id="language-switch"', () =>
       `href="${english ? "../" : "en/"}${pathHref(counterpart)}${escapeHtml(search)}" id="language-switch"`)
     .replace(`data-view="${active}">`, `data-view="${active}" aria-current="page">`)
     .replace('class="skip-link" href="#main"', () =>
       `class="skip-link" href="${pathHref(localPath)}${escapeHtml(search)}#main"`);
+  if (!scriptGraph) return markup;
+  const preloads = modulePreloads(scriptGraph, {
+    view: route.view,
+    english,
+    // Khớp điều kiện nạp dữ liệu trong init() của app.js.
+    loadsView: interactiveViews.has(route.view) && !slots["map-content"],
+    loadsKnowledge: /\sclass="(?:[^"]*\s)?knowledge(?:\s[^"]*)?"/.test(markup),
+  });
+  return markup.replace(/<script type="module" src="([^"]*)app\.js"><\/script>/, (tag, runtime) =>
+    [tag, ...preloads.map((file) => `<link rel="modulepreload" href="${runtime}${file}" />`)].join("\n    "));
 }
 
 function renderAlias(target, { legacyFragments, fragment }, search = "") {
@@ -403,24 +472,38 @@ function build() {
   for (const [name, bytes] of scripts) writeFileSync(new URL(runtime + name, output), bytes);
   writeFileSync(new URL(stylesheet, output), css);
   writeFileSync(new URL(".nojekyll", output), "");
-  const siteUrl = process.env.SITE_URL;
-  const base = siteUrl ? new URL(siteUrl).pathname.replace(/\/?$/, "/") : sites ? "/" : "/ai-learning-hub/";
+  const siteUrl = siteUrlFor(directory);
+  const base = new URL(siteUrl).pathname;
+  const scriptGraph = readScriptGraph();
+  const sitemap = [];
   writeFileSync(new URL("404.html", output), renderNotFound(base, stylesheet));
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
     for (const { path, script } of language.assets) writeFileSync(new URL(path, output), script);
     const prepared = prepareTemplate(template, language, runtime, stylesheet);
-    for (const [path, route] of language.pages) {
-      const directory = path ? new URL(`${path}/`, root) : root;
-      mkdirSync(directory, { recursive: true });
-      writeFileSync(new URL("index.html", directory), renderPage(prepared, path, route, language));
+    for (const [path, page] of language.pages) {
+      const pageDirectory = path ? new URL(`${path}/`, root) : root;
+      mkdirSync(pageDirectory, { recursive: true });
+      writeFileSync(new URL("index.html", pageDirectory), renderPage(prepared, path, page, language, { siteUrl, scriptGraph }));
+      // Trang có canonical trỏ sang trang khác là bản trùng nội dung, không đưa vào sitemap.
+      if (!page.route.canonical) sitemap.push(new URL(`${language.english ? "en/" : ""}${pathHref(path)}`, siteUrl).href);
     }
     if (language.english) {
       for (const path of englishRoutes.aliases.keys()) writeAlias(root, path, findAlias(path, true));
     }
   }
   writeAlias(output, previewPath, findAlias(previewPath, false));
-  console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh và ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng trong ${directory}/.`);
+  writeFileSync(new URL("sitemap.xml", output), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}
+</urlset>
+`);
+  // Trình thu thập chỉ đọc robots.txt ở gốc tên miền. Bản nằm trong thư mục con (GitHub Pages của dự án)
+  // cần khai báo sitemap trong Google Search Console.
+  if (base === "/") {
+    writeFileSync(new URL("robots.txt", output), `User-agent: *\nAllow: /\n\nSitemap: ${new URL("sitemap.xml", siteUrl).href}\n`);
+  }
+  console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.length} URL cho ${siteUrl} trong ${directory}/.`);
 }
 
 function serve() {
@@ -462,7 +545,8 @@ function serve() {
           return;
         }
         const template = prepareTemplate(sourceHtml(), language, runtime, stylesheet);
-        response.writeHead(200, { "Content-Type": types[".html"] }).end(renderPage(template, path, route, language, url.search));
+        const page = renderPage(template, path, route, language, { search: url.search, scriptGraph: readScriptGraph() });
+        response.writeHead(200, { "Content-Type": types[".html"] }).end(page);
         return;
       }
       if (requestPath === stylesheet || contentAssets.has(requestPath)) {

@@ -75,8 +75,9 @@ export function createModel(data, catalog) {
 
   const detailList = (fields) => `<dl class="detail-list">${fields
     .map(([term, definition]) => `<div><dt>${term}</dt><dd>${definition}</dd></div>`).join("")}</dl>`;
-  const sourceLinks = (ids, title = t("Tài liệu học")) =>
-    `<div class="detail-resources"><h3>${esc(title)}</h3><ul>${ids.map((id) => {
+  // Cấp tiêu đề theo ngữ cảnh: h3 dưới tiêu đề h2 của hộp thoại, h2 dưới tiêu đề h1 của trang riêng.
+  const sourceLinks = (ids, title = t("Tài liệu học"), level = 3) =>
+    `<div class="detail-resources"><h${level}>${esc(title)}</h${level}><ul>${ids.map((id) => {
       const source = sourceById.get(id);
       return `<li>${sourceAnchor(source)}. ${esc(source.note)}</li>`;
     }).join("")}</ul></div>`;

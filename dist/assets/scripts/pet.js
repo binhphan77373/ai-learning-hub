@@ -107,6 +107,10 @@
     });
   }
 
-  if (sprite.complete && sprite.naturalWidth) start();
-  else sprite.addEventListener("load", start, { once: true });
+  // Linh vật chỉ để trang trí: tải ảnh (khoảng 110 KB) sau khi app.js báo nội dung chính đã sẵn sàng
+  // để không tranh băng thông với dữ liệu trang trên mạng chậm.
+  document.addEventListener("roadmap-content-ready", () => {
+    sprite.addEventListener("load", start, { once: true });
+    sprite.src = sprite.dataset.src;
+  }, { once: true });
 })();

@@ -544,13 +544,14 @@ body:has(dialog[open]) .roadmap-pet {
 .detail-actions {
   margin-bottom: 15px;
 }
-.module-neighbors {
+.module-neighbors,
+.project-neighbors {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-block: 20px 36px;
 }
-.module-neighbors a {
+:is(.module-neighbors, .project-neighbors) a {
   display: flex;
   flex: 1 1 260px;
   flex-direction: column;

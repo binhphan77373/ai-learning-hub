@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { relative, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { legacyPath, localizedHref, routePath } from "../dist/assets/scripts/routes.js";
+import { siteUrlFor } from "./site-config.mjs";
 
 const directory = process.argv[2] === "sites" ? "build" : "pages-build";
 const output = fileURLToPath(new URL(`../${directory}/`, import.meta.url));
 const root = new URL("https://roadmap.invalid/preview/");
+const siteUrl = siteUrlFor(directory);
 const files = new Set(readdirSync(output, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(output, join(entry.parentPath ?? entry.path, entry.name)).split(sep).join("/")));
@@ -17,7 +19,9 @@ assert.ok(files.has("404.html"), "Bản build thiếu trang 404.");
 const missing = new Map();
 const outdated = new Map();
 function checkLink(path, base, value) {
-  const url = new URL(value.replaceAll("&amp;", "&"), base);
+  let url = new URL(value.replaceAll("&amp;", "&"), base);
+  // URL tuyệt đối của chính site (canonical, hreflang, Open Graph) được kiểm tra như liên kết nội bộ.
+  if (url.href.startsWith(siteUrl)) url = new URL(url.href.slice(siteUrl.length), root);
   if (url.origin !== root.origin) return;
   const relativePath = decodeURIComponent(url.pathname.slice(root.pathname.length));
   const target = url.pathname.endsWith("/") ? `${relativePath}index.html` : relativePath;
@@ -30,16 +34,35 @@ function checkLink(path, base, value) {
   }
 }
 
+const selfCanonical = new Set();
 for (const path of [...pages, "404.html"]) {
   const markup = readFileSync(join(output, path), "utf8");
   const url = new URL(path, root);
   const base = path === "404.html" ? root : new URL(markup.match(/<base href="([^"]+)" \/>/)?.[1] ?? "./", url);
-  for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|action)="([^"]+)"/g)) {
+  for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|data-src|action)="([^"]+)"/g)) {
     checkLink(path, base, href);
   }
   for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search)="([^"]+)"/g)) {
     checkLink(path, base, asset);
   }
+  for (const [, link] of markup.matchAll(/<meta property="og:(?:url|image)" content="([^"]+)"/g)) {
+    assert.ok(link.startsWith(siteUrl), `${path} có URL Open Graph không tuyệt đối: ${link}`);
+    checkLink(path, base, link);
+  }
+  const canonical = markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const ownUrl = siteUrl + path.replace(/index\.html$/, "");
+  if (canonical === ownUrl) selfCanonical.add(ownUrl);
+  else if (canonical?.includes("://")) assert.ok(canonical.startsWith(siteUrl), `${path} có canonical ngoài site: ${canonical}`);
+}
+
+// Sitemap gồm đúng các trang tự trỏ canonical về chính mình.
+const sitemap = [...readFileSync(join(output, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(([, loc]) => loc.replaceAll("&amp;", "&"));
+assert.equal(new Set(sitemap).size, sitemap.length, "sitemap.xml có URL trùng.");
+for (const loc of sitemap) assert.ok(selfCanonical.has(loc), `sitemap.xml có URL không phải canonical: ${loc}`);
+assert.equal(sitemap.length, selfCanonical.size, "sitemap.xml thiếu trang có canonical.");
+if (new URL(siteUrl).pathname === "/") {
+  assert.ok(readFileSync(join(output, "robots.txt"), "utf8").includes(`Sitemap: ${siteUrl}sitemap.xml`), "robots.txt thiếu sitemap.");
 }
 
 if (outdated.size) {
@@ -77,4 +100,4 @@ for (const [oldPath, newPath, section] of [
   const destination = readFileSync(join(output, newPath, "index.html"), "utf8");
   assert.ok(destination.includes(`id="${section}"`), `${newPath} thiếu mốc của bookmark.`);
 }
-console.log(`Đã kiểm tra liên kết nội bộ của ${pages.length + 1} trang HTML.`);
+console.log(`Đã kiểm tra liên kết nội bộ của ${pages.length + 1} trang HTML và ${sitemap.length} URL trong sitemap.`);

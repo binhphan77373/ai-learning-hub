@@ -8,7 +8,8 @@
   --bg: #f7f9fd;
   --white: #fff;
   --radius: 16px;
-  /* Times New Roman; Liberation Serif và Tinos có cùng số đo cho máy không cài sẵn. */
+  /* Times New Roman; Liberation Serif và Tinos có cùng số đo cho máy không cài sẵn. Tinos (dist/index.html) tải
+     không chặn hiển thị với display=optional: chữ đã hiện thì không đổi phông, tránh dàn lại trang ở lần xem đầu. */
   --font-text: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
   font-family: var(--font-text);
 }
@@ -77,6 +78,19 @@ button:disabled {
 }
 [hidden] {
   display: none !important;
+}
+/* Khi JavaScript bật, điều khiển chờ script vẫn giữ chỗ để nội dung bên dưới không bị đẩy lúc chúng hiện ra. */
+.js .search-trigger[hidden] {
+  display: inline-flex !important;
+  visibility: hidden;
+}
+.js .library-filters[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
+.js .resource-filters[hidden] {
+  display: grid !important;
+  visibility: hidden;
 }
 .sr-only {
   position: absolute;
@@ -874,7 +888,7 @@ h3 {
   font-size: 22px;
   margin-bottom: 10px;
 }
-.card h3 {
+.card :is(h2, h3) {
   font-size: 1.12rem;
   line-height: 1.45;
   margin-bottom: 6px;
@@ -1043,7 +1057,7 @@ dialog::backdrop {
   gap: 13px;
 }
 .detail-list dt,
-.detail-resources h3 {
+.detail-resources :is(h2, h3) {
   font-size: 0.9rem;
   font-weight: 800;
   margin-bottom: 4px;
@@ -1419,6 +1433,15 @@ dialog::backdrop {
   margin-top: 22px;
   align-items: start;
 }
+.specialization-layout {
+  grid-template-areas: "body aside";
+}
+.specialization-layout > .guide-body {
+  grid-area: body;
+}
+.specialization-layout > .guide-aside {
+  grid-area: aside;
+}
 .guide-body {
   min-width: 0;
   background: #fff;
@@ -1578,6 +1601,9 @@ dialog::backdrop {
   .editorial-hero,
   .guide-layout {
     grid-template-columns: 1fr;
+  }
+  .specialization-layout {
+    grid-template-areas: "aside" "body";
   }
   .editorial-hero {
     margin-top: 17px;

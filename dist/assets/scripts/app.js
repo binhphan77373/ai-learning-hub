@@ -230,9 +230,6 @@ function initPageControls() {
   initNavScroll(motion);
   update();
 
-  const font = $("#fallback-font");
-  if (font.sheet) font.media = "all";
-  else font.addEventListener("load", () => { font.media = "all"; }, { once: true });
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $("#search-shortcut").textContent = "⌘ K";
 }
 
@@ -359,8 +356,16 @@ function init() {
         if (loading) loading.hidden = true;
         $("#page-status").hidden = false;
         console.error(error);
-      });
+      })
+      .finally(contentReady);
+  } else {
+    contentReady();
   }
+}
+
+// Báo cho phần trang trí (linh vật) rằng nội dung chính đã xong và có thể tải thêm ảnh.
+function contentReady() {
+  document.dispatchEvent(new Event("roadmap-content-ready"));
 }
 
 const legacy = legacyPath(location.hash);

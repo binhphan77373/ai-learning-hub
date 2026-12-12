@@ -20,7 +20,7 @@ export function renderPaths(model) {
         .join("");
       return html`<article class="card">
       <div class="card-icon tone-blue">${icon(path.icon)}</div>
-      <h3>${esc(path.name)}</h3>
+      <h2>${esc(path.name)}</h2>
       <div class="card-meta">${esc(pathMeta(path))}</div>
       <p>${esc(path.about)}</p><div class="detail-links path-goals">${goals}</div>
       <div class="card-footer"><a class="button primary" href="${href(`ke-hoach/?goal=${path.id}`)}" data-select-plan>Lập lộ trình</a>

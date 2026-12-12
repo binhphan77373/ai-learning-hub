@@ -18,19 +18,20 @@ export function renderProjectList(model, shown, { group = true } = {}) {
   if (!shown.length) {
     return html`<div class="empty"><h3>Không tìm thấy dự án</h3><p>Thử từ khóa hoặc chuyên ngành khác.</p></div>`;
   }
-  const cards = (items) => `<div class="card-grid">${items.map((project) => {
+  // Thẻ nằm dưới tiêu đề nhóm h2; khi tìm kiếm, danh sách không chia nhóm nên thẻ dùng h2.
+  const cards = (items, level = 3) => `<div class="card-grid">${items.map((project) => {
     const track = trackById.get(project.track);
     const buttonLabel = t(projectGroups[projectGroup(model, project)][2]);
     return html`<article class="card">
         <div class="card-icon tone-${track.tone}">${icon(track.icon)}</div>
         <div class="card-meta"><span class="lesson-id">${project.id}</span> · ${esc(track.name)}</div>
-        <h3>${esc(project.name)}</h3><p>${esc(project.deliver)}</p>
+        <h${level}>${esc(project.name)}</h${level}><p>${esc(project.deliver)}</p>
         <div class="card-meta">${esc(projectModuleSummary(project))}</div>
         <div class="card-footer"><a class="button secondary" href="${href(projectHref(project.id))}" aria-label="${buttonLabel} ${esc(project.name)}">${buttonLabel}</a></div>
       </article>`;
   }).join("")}</div>`;
 
-  if (!group) return cards(shown);
+  if (!group) return cards(shown, 2);
   const grouped = projectGroups.map(() => []);
   for (const project of shown) grouped[projectGroup(model, project)].push(project);
   return projectGroups.map(([id, title], index) => grouped[index].length

@@ -60,6 +60,8 @@ npm run check:build
 
 Lệnh `npm run build:sites` tạo bản dựng cho ChatGPT Sites trong `build/` và kiểm tra liên kết nội bộ.
 
+Bản dựng dùng URL tuyệt đối cho canonical, hreflang, thẻ Open Graph và `sitemap.xml`. Địa chỉ mặc định của hai nơi triển khai nằm trong [`scripts/site-config.mjs`](scripts/site-config.mjs); khi triển khai ở địa chỉ khác, đặt biến môi trường `SITE_URL`, ví dụ `SITE_URL=https://example.com/ai/ npm run build`.
+
 ## Cấu trúc dự án
 
 | Vị trí | Nội dung |
