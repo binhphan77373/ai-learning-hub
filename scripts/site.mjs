@@ -8,7 +8,7 @@ import { createArticleViews } from "../dist/assets/scripts/article-views.js";
 import { renderMapStages } from "../dist/assets/scripts/map-views.js";
 import { createCatalogModel, createModel, escapeHtml } from "../dist/assets/scripts/model.js";
 import { renderPaths } from "../dist/assets/scripts/paths.js";
-import { renderProjectList } from "../dist/assets/scripts/projects.js";
+import { renderAgentCatalog, renderProjectList } from "../dist/assets/scripts/projects.js";
 import { renderResourceCards, resourceCountText, resourcePageSize } from "../dist/assets/scripts/resources.js";
 import {
   createEnglishRoutes, createRoutes, interactiveViews, localizedHref, localizedSection, routePath, topicPath,
@@ -26,6 +26,7 @@ const contentFiles = {
   projectPlans: ["project-plans", "AI_PROJECT_PLANS"],
   reading: ["reading", "AI_READING"],
   trends: ["trends", "AI_TRENDS"],
+  agentProjects: ["agent-projects", "AI_AGENT_PROJECTS"],
 };
 const window = globalThis.window = {};
 await Promise.all([
@@ -166,13 +167,18 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
   };
 }
 
-function buildSearch({ knowledge, trends }, english) {
+function buildSearch({ knowledge, trends, agentProjects }, english) {
+  const groupName = new Map(agentProjects.groups.map(({ id, name }) => [id, name]));
+  const domainName = new Map(agentProjects.domains.map(({ id, name }) => [id, name]));
   return {
     topics: Object.entries(knowledge).flatMap(([track, topics]) => topics.map((topic) => ({
       id: `${track}-${topic.id}`, name: topic.title, track, items: topic.items,
       href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
     }))),
     trends: trends.map(({ id, track, name, summary, study }) => ({ id, track, name, summary, study })),
+    agents: agentProjects.items.map(({ id, group, domain, framework, name, note, url }) => ({
+      id, name, note, url, framework, detail: `${groupName.get(group)} · ${domainName.get(domain)}`,
+    })),
   };
 }
 
@@ -189,6 +195,7 @@ function prepareLanguage(english) {
   const assetAttributes = assets.map(({ name, path }) => ` data-${name}="${english ? "../" : ""}${path}"`).join("");
   return {
     english, messages, model, assets, assetAttributes, articles: createArticleViews(model),
+    agentProjects: catalog.agentProjects,
     pages: english ? englishRoutes.pages : vietnamesePages,
   };
 }
@@ -277,8 +284,10 @@ function pageContent(language, path, route) {
     const showsStages = path === "so-do/chang-nen-tang" || path === "so-do/dong-thoi-gian";
     slots["map-content"] = showsStages ? renderMapStages(model) : "";
   } else if (view === "projects") {
-    slots["project-count"] = t`${projects.length} dự án`;
+    slots["project-count"] = t`${projects.length + language.agentProjects.items.length} dự án`;
     slots.projects = renderProjectList(model, projects);
+    slots["agent-link"] = html`<a href="${model.href("du-an/#agent-projects")}">Xem kho ${language.agentProjects.items.length} dự án AI Agent có mã nguồn</a>`;
+    slots["agent-projects"] = renderAgentCatalog(model, language.agentProjects);
   } else if (view === "trends") {
     const { feature, cards } = articles.renderTrends();
     slots["trends-feature"] = feature;

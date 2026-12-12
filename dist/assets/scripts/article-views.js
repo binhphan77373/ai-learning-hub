@@ -126,31 +126,42 @@ export function createArticleViews(model) {
     </section>`;
   }
 
-  // Bản đồ kiến thức: chủ đề → các mục cần nắm, kèm học phần liên quan.
+  // Bản đồ kiến thức: chủ đề → các mục cần nắm, kèm học phần liên quan. Không có JavaScript, mục lục là
+  // các liên kết neo và mọi chủ đề hiện đầy đủ; guide-controls.js chuyển thành mục lục cạnh khung chi tiết
+  // khi đủ rộng, hoặc danh sách mở từng chủ đề trên màn hình hẹp.
+  const knowledgeTopicId = (id, topic) => `${id}-${english ? topic.englishId : topic.id}`;
+  const knowledgeAnchor = (id, topic) => href(`chuyen-nganh/${id}/#${knowledgeTopicId(id, topic)}`);
+  const knowledgeLabel = (topic, index) =>
+    html`<span class="knowledge-number">${String(index + 1).padStart(2, "0")}</span><span class="knowledge-name">${esc(topic.title)}</span><span class="knowledge-count">${topic.items.length} mục</span>`;
+
   function knowledgeSection(id) {
     const topics = knowledge[id] ?? [];
     if (!topics.length) return "";
     const itemCount = topics.reduce((sum, topic) => sum + topic.items.length, 0);
+    const moduleCount = new Set(topics.flatMap((topic) => topic.modules)).size;
     return html`<section class="knowledge" id="${guideSectionId(id, "kien-thuc", english)}" aria-labelledby="${id}-kien-thuc-title">
       <header class="roadmap-pet-subheading">
         <h2 id="${id}-kien-thuc-title">Bản đồ kiến thức</h2>
         <div class="roadmap-pet-dock"></div>
       </header>
-      <p class="knowledge-intro">${topics.length} chủ đề với ${itemCount} mục kiến thức cần nắm. Học phần liên quan nằm dưới mỗi chủ đề.</p>
+      <p class="knowledge-intro">${topics.length} chủ đề · ${itemCount} mục kiến thức · ${moduleCount} học phần liên quan. Chọn một chủ đề để xem các mục cần nắm.</p>
       <div class="knowledge-controls" hidden>
         <label class="search-field">${icon("search")}
           <input type="search" data-knowledge-search aria-label="Tìm trong bản đồ kiến thức" aria-controls="${id}-kien-thuc-list" placeholder="Tìm chủ đề, khái niệm, mã học phần…" />
         </label>
-        <button type="button" class="button secondary" data-knowledge-toggle aria-controls="${id}-kien-thuc-list">Mở tất cả</button>
       </div>
       <p class="knowledge-status" role="status" data-knowledge-status></p>
-      <ol class="knowledge-topics" id="${id}-kien-thuc-list">${topics
-        .map(
-          (topic) => `<li class="knowledge-topic" id="${id}-${english ? topic.englishId : topic.id}">
-          <details><summary>${esc(topic.title)}</summary>${knowledgeDetail(id, topic)}</details>
-        </li>`,
-        )
-        .join("")}</ol>
+      <div class="knowledge-explorer">
+        <nav class="knowledge-toc" aria-label="Danh sách chủ đề"><ol>${topics
+          .map((topic, index) => `<li><a href="${knowledgeAnchor(id, topic)}" data-knowledge-target="${knowledgeTopicId(id, topic)}">${knowledgeLabel(topic, index)}</a></li>`)
+          .join("")}</ol></nav>
+        <ol class="knowledge-topics" id="${id}-kien-thuc-list">${topics
+          .map((topic, index) => `<li class="knowledge-topic${index ? "" : " is-open"}" id="${knowledgeTopicId(id, topic)}">
+          <h3 class="knowledge-heading"><button type="button" class="knowledge-trigger" disabled>${knowledgeLabel(topic, index)}</button></h3>
+          ${knowledgeDetail(id, topic, topics[index - 1], topics[index + 1])}
+        </li>`)
+          .join("")}</ol>
+      </div>
     </section>`;
   }
 
@@ -380,11 +391,19 @@ export function createArticleViews(model) {
     `;
   }
 
-  function knowledgeDetail(id, topic) {
-    return html`<div class="knowledge-detail">
+  function knowledgeDetail(id, topic, previous, next) {
+    const step = (target, direction) => target
+      ? html`<a class="button secondary knowledge-step" rel="${direction < 0 ? "prev" : "next"}" href="${knowledgeAnchor(id, target)}" data-knowledge-step="${direction}">${direction < 0 ? html`<span aria-hidden="true">←</span> Chủ đề trước` : html`Chủ đề sau <span aria-hidden="true">→</span>`}</a>`
+      : "";
+    return html`<div class="knowledge-detail" id="${knowledgeTopicId(id, topic)}-chi-tiet">
       <ul class="knowledge-items">${topic.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+      <p class="knowledge-label">Học phần liên quan</p>
       ${prerequisiteLinks(topic.modules)}
-      <a class="knowledge-link" href="${href(`chuyen-nganh/${id}/${topicPath(topic, english)}/`)}">Liên kết chủ đề</a>
+      <div class="knowledge-actions">
+        ${step(previous, -1)}
+        <a class="knowledge-link" href="${href(`chuyen-nganh/${id}/${topicPath(topic, english)}/`)}">Mở trang chủ đề</a>
+        ${step(next, 1)}
+      </div>
     </div>`;
   }
 

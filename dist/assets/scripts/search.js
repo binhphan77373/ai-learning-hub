@@ -1,7 +1,7 @@
 import { moduleHref, projectHref } from "./routes.js";
 import { matches, rankMatches, searchable, searchIndex, searchTerms } from "./search-utils.js";
 
-export function createSearch(model, { $, onModule }, { topics, trends }) {
+export function createSearch(model, { $, onModule }, { topics, trends, agents = [] }) {
   const { t, esc, href, icon, tracks, modules, projects, resources, trackById, moduleIndex, projectIndex, resourceIndex, sourceUrl } = model;
   const topicList = topics;
   const topicIndex = searchIndex(topicList,
@@ -14,12 +14,14 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
     [id, name, ...aliases, description].join(" "),
   );
   const trendIndex = searchIndex(trends, (trend) => [trend.name, trend.summary, trend.track, ...trend.study.flat()].join(" "));
+  const agentIndex = searchIndex(agents, (agent) => [agent.id, agent.name, agent.note, agent.framework, agent.detail].join(" "));
   const searchTypes = [
     { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },
     { kind: "module", title: t("Học phần"), items: modules, index: moduleIndex, limit: 8 },
     { kind: "topic", title: t("Chủ đề"), items: topicList, index: topicIndex, limit: 5 },
     { kind: "project", title: t("Dự án"), items: projects, index: projectIndex, limit: 4 },
     { kind: "trend", title: t("Xu thế AI"), items: trends, index: trendIndex, limit: 4 },
+    { kind: "agent", title: t("Dự án AI Agent"), items: agents, index: agentIndex, limit: 4 },
     { kind: "resource", title: t("Tài liệu"), items: resources, index: resourceIndex, limit: 6 },
   ];
   const searchFilters = $("#search-filters");
@@ -73,6 +75,10 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
       const content = `<span class="search-option-icon tone-${track.tone}">${icon(module ? track.icon : "flask")}</span>${text(code(item.id, item.name), detail)}`;
       const destination = module ? moduleHref(item.id) : projectHref(item.id);
       return `<a ${attributes} data-search-${kind}="${item.id}" href="${href(destination)}">${content}</a>`;
+    }
+    if (kind === "agent") {
+      const detail = [item.framework, item.detail].filter(Boolean).join(" · ");
+      return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("agent")}</span>${text(code(item.id, item.name), detail)}${icon("external")}</a>`;
     }
     return `<a ${attributes} href="${esc(sourceUrl(item.url))}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
   }

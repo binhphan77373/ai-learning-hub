@@ -18,6 +18,7 @@ for (const file of [
   "content/project-plans.js",
   "content/reading.js",
   "content/trends.js",
+  "content/agent-projects.js",
   "scripts/locale.js",
 ]) {
   runInThisContext(readFileSync(new URL(file, root), "utf8"), { filename: file });
@@ -119,8 +120,28 @@ for (const guide of guides) {
   }
 }
 const englishContent = window.AI_CONTENT_EN;
+// Kho dự án AI Agent: mã liên tiếp, nhóm và lĩnh vực hợp lệ, liên kết mã là URL https.
+const agentCatalog = window.AI_AGENT_PROJECTS;
+needSource(agentCatalog.source, "Kho dự án AI Agent");
+needTrack(agentCatalog.track, "Kho dự án AI Agent");
+const agentGroups = new Set(agentCatalog.groups.map((group) => group.id));
+const agentDomains = new Set(agentCatalog.domains.map((domain) => domain.id));
+agentCatalog.items.forEach((item, index) => {
+  const where = `Dự án AI Agent ${item.id}`;
+  if (item.id !== `A${String(index + 1).padStart(3, "0")}`) errors.push(`${where} sai thứ tự mã`);
+  if (!agentGroups.has(item.group)) errors.push(`${where} thuộc nhóm không có: ${item.group}`);
+  if (!agentDomains.has(item.domain)) errors.push(`${where} thuộc lĩnh vực không có: ${item.domain}`);
+  if (item.stage && !LEVELS.includes(item.stage)) errors.push(`${where} có cấp độ lạ: ${item.stage}`);
+  if (!item.name?.trim() || !item.note?.trim()) errors.push(`${where} thiếu tên hoặc mô tả`);
+  if (!URL.canParse(item.url) || new URL(item.url).protocol !== "https:") errors.push(`${where} có liên kết lạ: ${item.url}`);
+});
+for (const { id } of [...agentCatalog.groups, ...agentCatalog.domains]) {
+  if (!agentCatalog.items.some((item) => item.group === id || item.domain === id)) {
+    errors.push(`Nhóm hoặc lĩnh vực ${id} của kho dự án AI Agent không có dự án`);
+  }
+}
 for (const key of window.AI_LOCALE.contentStrings([
-  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading,
+  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, agentCatalog,
 ])) {
   if (typeof englishContent[key] !== "string" || !englishContent[key].trim()) {
     errors.push(`Thiếu bản dịch tiếng Anh: ${key}`);
@@ -323,6 +344,7 @@ const researchTotal = Object.values(research).reduce((sum, sections) => sum + se
 console.log(`Nghiên cứu chuyên sâu: ${researchTotal} chủ đề trên ${Object.keys(research).length} chuyên ngành`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);
 console.log(`Xu thế AI: ${trends.length} bài`);
+console.log(`Kho dự án AI Agent: ${agentCatalog.items.length} dự án trong ${agentCatalog.groups.length} nhóm`);
 for (const track of tracks) {
   const own = modules.filter((module) => module.track === track.id);
   const levels = LEVELS.map((level) => own.filter((module) => module.stage === level).length);

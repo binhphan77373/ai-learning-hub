@@ -1,6 +1,73 @@
 import { projectHref } from "./routes.js";
-import { rankMatches, searchable } from "./search-utils.js";
+import { matches, rankMatches, searchable, searchTerms } from "./search-utils.js";
 import { readFilterQuery, restoreControls, writeQuery } from "./url-state.js";
+
+// Nơi đặt mã: owner/repo trên GitHub, hoặc tên miền kèm thư mục đầu (microsoft.github.io/autogen).
+function codeHost(url) {
+  const { hostname, pathname } = new URL(url);
+  const [first, second] = pathname.split("/").filter(Boolean);
+  return hostname === "github.com" ? `${first}/${second}` : `${hostname}/${first}`;
+}
+
+// Kho dự án AI Agent nối tiếp các nhóm dự án ở trên, nên tên nhóm là h2 và tên dự án là h3.
+export function renderAgentCatalog({ esc, t }, { track, groups, domains, items }) {
+  const domainName = new Map(domains.map(({ id, name }) => [id, name]));
+  const label = t("Xem mã nguồn");
+  // 136 thẻ nằm sẵn trong HTML nên giữ thẻ gọn: không xuống dòng thừa, không icon SVG lặp lại trên nút.
+  const card = (item) => {
+    const tags = [item.framework, item.stage && t(item.stage)].filter(Boolean)
+      .map((tag) => `<span class="source-tag">${esc(tag)}</span>`).join("");
+    return `<article class="card agent-card" id="agent-${item.id.toLowerCase()}">${
+      tags ? `<div class="resource-tags">${tags}</div>` : ""}<h3>${esc(item.name)}</h3><p>${esc(item.note)}</p>` +
+      `<div class="card-meta"><span class="lesson-id">${item.id}</span> · ${esc(domainName.get(item.domain))}</div>` +
+      `<div class="card-footer"><a class="button secondary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" ` +
+      `aria-label="${esc(`${label}: ${item.name}`)}">${esc(label)}</a><span class="agent-host">${esc(codeHost(item.url))}</span></div></article>`;
+  };
+  const sections = groups.map(({ id, name, about }) => {
+    const members = items.filter((item) => item.group === id);
+    return `<section class="agent-group" aria-labelledby="agent-group-${id}">
+        <h2 id="agent-group-${id}">${esc(name)} <span class="agent-group-count">${members.length}</span></h2>
+        <p class="agent-group-about">${esc(about)}</p>
+        <div class="card-grid">${members.map(card).join("")}</div>
+      </section>`;
+  }).join("");
+  return `<div id="agent-projects" class="agent-catalog" data-track="${track}">${sections}</div>`;
+}
+
+// Mọi dự án trong kho thuộc chuyên ngành ở data-track và đều có mã nguồn, nên dùng chung bộ lọc với dự án ở trên:
+// hiện khi chọn "Có mã mẫu", ẩn khi chọn "Có kế hoạch thực hành". Thẻ đã có trong HTML, bộ lọc chỉ ẩn hoặc hiện.
+function agentCatalogFilter(root) {
+  if (!root) return () => 0;
+  const fields = ".resource-tags, h3, p, .card-meta, .agent-host";
+  const groups = [...root.querySelectorAll(".agent-group")].map((section) => {
+    const heading = section.querySelector("h2").firstChild.textContent;
+    return {
+      section,
+      count: section.querySelector(".agent-group-count"),
+      cards: [...section.querySelectorAll(".agent-card")].map((card) => ({
+        card,
+        text: searchable([heading, ...[...card.querySelectorAll(fields)].map((part) => part.textContent)].join(" ")),
+      })),
+    };
+  });
+  return ({ track, contents, query }) => {
+    const included = (!track || track === root.dataset.track) && contents !== "plans";
+    const terms = searchTerms(query);
+    let total = 0;
+    for (const { section, count, cards } of groups) {
+      let visible = 0;
+      for (const { card, text } of cards) {
+        card.hidden = !(included && matches(terms, text));
+        if (!card.hidden) visible++;
+      }
+      section.hidden = !visible;
+      count.textContent = visible;
+      total += visible;
+    }
+    root.hidden = !total;
+    return total;
+  };
+}
 
 const projectGroups = [
   ["plans", "Có kế hoạch thực hành", "Xem kế hoạch thực hành"],
@@ -45,6 +112,7 @@ export function renderProjectList(model, shown, { group = true } = {}) {
 export function initProjects(model, { $ }) {
   const { t, projects, tracks, projectPlans, projectIndex } = model;
   const fields = { track: $("#project-track"), content: $("#project-contents"), q: $("#project-search") };
+  const filterAgents = agentCatalogFilter($("#agent-projects"));
   for (const track of tracks) {
     if (projects.some((project) => project.track === track.id)) fields.track.add(new Option(track.name, track.id));
   }
@@ -58,8 +126,10 @@ export function initProjects(model, { $ }) {
       return (!trackFilter || project.track === trackFilter) && meetsContents;
     });
     const shown = query ? rankMatches(available, projectIndex(), query).items : available;
-    $("#project-result-count").textContent = t`${shown.length} dự án`;
-    $("#project-cards").innerHTML = renderProjectList(model, shown, { group: !query });
+    const agentCount = filterAgents({ track: trackFilter, contents, query });
+    $("#project-result-count").textContent = t`${shown.length + agentCount} dự án`;
+    // Chỉ báo "không tìm thấy" khi cả kho dự án AI Agent bên dưới cũng không còn dự án nào.
+    $("#project-cards").innerHTML = shown.length || !agentCount ? renderProjectList(model, shown, { group: !query }) : "";
   }
 
   for (const [name, field] of Object.entries(fields)) {
