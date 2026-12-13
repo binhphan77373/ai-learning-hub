@@ -11,7 +11,7 @@ window.ROADMAP = (() => {
     ["cv", "Computer Vision", "Ảnh, video, hình học 3D, NeRF và edge", "camera", "violet", "CV; thị giác máy tính; machine vision"],
     ["robot", "Robotics & ROS 2", "Điều khiển, SLAM, motion planning, xe tự hành và robot learning", "robot", "mint", "Robotics; robot học; rô-bốt; hệ điều hành robot"],
     ["llm", "NLP & LLM", "NLP, gọi API mô hình, Transformer, fine-tuning và inference", "chat", "blue", "Natural Language Processing; Large Language Models; xử lý ngôn ngữ tự nhiên; mô hình ngôn ngữ lớn"],
-    ["rag", "Search & RAG", "Truy hồi, embedding, reranking, trích dẫn và đánh giá", "search", "mint", "Information Retrieval; Retrieval-Augmented Generation; truy hồi thông tin; sinh tăng cường truy hồi"],
+    ["rag", "Search & RAG", "Truy hồi, embedding, reranking, trích dẫn và đánh giá", "retrieval", "mint", "Information Retrieval; Retrieval-Augmented Generation; truy hồi thông tin; sinh tăng cường truy hồi"],
     ["agents", "AI Agents & MCP", "Tool calling, MCP, agent trình duyệt và đánh giá", "agent", "violet", "AI agents; Model Context Protocol; tác nhân AI; giao thức ngữ cảnh mô hình"],
     ["gen", "GenAI đa phương thức", "Diffusion, flow matching, video và vision-language", "spark", "violet", "Generative AI; multimodal AI; AI tạo sinh; AI đa phương thức"],
     ["rl", "Reinforcement Learning", "MDP, deep RL, MCTS, đa tác tử và model-based", "game", "mint", "RL; học tăng cường; học củng cố"],
@@ -2089,7 +2089,7 @@ DM11|Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|Nâng c
     {
       id: "perception",
       name: "Robotics Perception Engineer",
-      icon: "camera",
+      icon: "radar",
       about:
         "Hiệu chuẩn và hợp nhất camera, LiDAR, IMU, radar; nhận thức 2D và 3D; tăng tốc suy luận bằng TensorRT và Isaac ROS trên ROS 2; dùng LLM và VLM làm bộ não robot.",
       goals: ["RB13", "RB14", "CV16", "RB15", "RB16", "RB17"],

@@ -14,14 +14,14 @@
   min-height: 40px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 22px;
+  background: var(--blue-tint);
   color: var(--blue);
   font-size: 0.875rem;
   font-weight: 700;
 }
 .language-switch:hover {
-  background: #eaf0ff;
+  background: var(--blue-selected);
 }
 .search-trigger {
   justify-self: start;
@@ -32,22 +32,23 @@
   width: min(100%, 256px);
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid #dce4ef;
-  border-radius: 10px;
-  background: #f7f9fd;
-  color: #5b6b85;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--blue-tint);
+  color: var(--muted);
   font-size: 0.86rem;
   transition:
     border-color 0.15s,
     background 0.15s;
 }
 .search-trigger:hover {
-  border-color: #b9c7ea;
+  border-color: var(--blue-outline);
   background: #fff;
   color: var(--ink);
 }
 .search-trigger > [data-icon] {
-  font-size: 17px;
+  color: var(--blue);
+  font-size: 19px;
 }
 .search-trigger-text {
   flex: 1;
@@ -59,10 +60,10 @@
 .search-trigger kbd,
 .search-hint kbd {
   padding: 1px 6px;
-  border: 1px solid #dfe5ef;
+  border: 1px solid var(--line);
   border-radius: 5px;
   background: #fff;
-  color: #5b6b85;
+  color: var(--soft);
   font:
     600 0.7rem ui-monospace,
     monospace;
@@ -78,13 +79,16 @@
 }
 .card:hover,
 .guide-card:hover {
-  border-color: #bccaeb;
-  box-shadow: 0 8px 22px #1c2f5c12;
+  border-color: var(--blue-outline);
+  box-shadow: 0 8px 22px #0b57d014;
   transform: translateY(-1px);
+}
+.guide-card:is(:hover, :focus-visible) strong {
+  color: var(--blue);
 }
 .guide-card .guide-count {
   grid-column: 2;
-  color: #4a5d7c;
+  color: var(--blue-strong);
   font-size: 0.76rem;
   font-weight: 700;
 }
@@ -170,22 +174,22 @@
   text-align: start;
 }
 .knowledge-toc a:hover {
-  background: #f3f6fd;
+  background: var(--blue-tint);
 }
 .knowledge-toc a[aria-current="true"] {
-  background: #eaf0ff;
-  color: #2742a8;
+  background: var(--blue-selected);
+  color: var(--blue-strong);
   font-weight: 700;
 }
 .knowledge-number {
-  color: #5b6e91;
+  color: var(--soft);
   font:
     700 0.73rem ui-monospace,
     monospace;
 }
 .knowledge-toc a[aria-current="true"] .knowledge-number,
 .js .knowledge-topic.is-open .knowledge-number {
-  color: #2742a8;
+  color: var(--blue-strong);
 }
 .knowledge-name {
   font-size: 0.93rem;
@@ -198,7 +202,7 @@
   white-space: nowrap;
 }
 .knowledge-topic {
-  border: 1px solid #e3e9f5;
+  border: 1px solid var(--line);
   border-radius: 11px;
   background: #fbfcff;
   scroll-margin-top: 92px;
@@ -285,13 +289,13 @@
   align-self: center;
   width: 7px;
   height: 7px;
-  border: solid #5b6b85;
+  border: solid var(--soft);
   border-width: 0 2px 2px 0;
   transform: rotate(-45deg);
   transition: transform 0.15s;
 }
 .js .knowledge-topic.is-open .knowledge-trigger {
-  color: #2742a8;
+  color: var(--blue-strong);
 }
 .js .knowledge-topic.is-open .knowledge-trigger::after {
   transform: rotate(45deg);
@@ -373,7 +377,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  color: #44597d;
+  color: var(--muted);
   font-weight: 700;
 }
 .footer-nav a:hover,
@@ -405,7 +409,7 @@
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: #44597d;
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -419,7 +423,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #d5def0;
+  border: 1px solid var(--blue-line);
   border-radius: 50%;
   background: #fff;
   color: var(--blue);
@@ -427,7 +431,7 @@
   box-shadow: 0 8px 22px #1c2f5c24;
 }
 .to-top:hover {
-  background: #edf2ff;
+  background: var(--blue-tint);
 }
 
 .roadmap-pet {
@@ -496,7 +500,7 @@ body:has(dialog[open]) .roadmap-pet {
   margin-top: 9vh;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #dae2f0;
+  border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 20px 65px #12234755;
   background: #fff;
@@ -522,6 +526,7 @@ body:has(dialog[open]) .roadmap-pet {
   gap: 8px;
   padding: 8px 10px 8px 16px;
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 .search-box {
   flex: 1;
@@ -529,9 +534,10 @@ body:has(dialog[open]) .roadmap-pet {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  color: #5b6b85;
+  color: var(--soft);
 }
 .search-box > [data-icon] {
+  color: var(--blue);
   font-size: 19px;
 }
 .search-box input {
@@ -553,14 +559,14 @@ body:has(dialog[open]) .roadmap-pet {
   padding: 4px 8px;
   border: 0;
   border-radius: 6px;
-  background: #eef3fd;
-  color: #3554a0;
+  background: var(--blue-tint);
+  color: var(--blue-strong);
   font-size: 0.85rem;
   font-weight: 700;
 }
 .search-clear:hover,
 .detail-back:hover {
-  background: #e0e9fb;
+  background: var(--blue-selected);
 }
 .search-filters {
   flex: none;
@@ -572,18 +578,20 @@ body:has(dialog[open]) .roadmap-pet {
 .search-filters button {
   min-height: 34px;
   padding: 4px 9px;
-  border: 1px solid #dce5f4;
-  border-radius: 7px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
   background: #fff;
-  color: #415472;
+  color: var(--muted);
   font-size: 0.84rem;
   white-space: nowrap;
 }
-.search-filters button:hover,
+.search-filters button:hover {
+  background: var(--blue-tint);
+}
 .search-filters button[aria-pressed="true"] {
-  border-color: #b7c8ef;
-  background: #eaf0ff;
-  color: #294990;
+  border-color: var(--blue-outline);
+  background: var(--blue-selected);
+  color: var(--blue-strong);
 }
 .search-status {
   flex: none;
@@ -621,17 +629,13 @@ body:has(dialog[open]) .roadmap-pet {
   text-align: left;
 }
 .search-option[aria-selected="true"] {
-  background: #edf2ff;
+  background: var(--blue-tint);
 }
 .search-option-icon {
-  display: grid;
-  place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: var(--wash, #edf2ff);
-  color: var(--tone, #3559d7);
-  font-size: 17px;
+  border-radius: 10px;
+  font-size: 20px;
 }
 .search-option-text {
   min-width: 0;
@@ -728,10 +732,9 @@ body:has(dialog[open]) .roadmap-pet {
   min-height: 42px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #f2f5fb;
+  background: var(--blue-tint);
   color: var(--blue);
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 18px;
 }
 .not-found {
   max-width: 44rem;

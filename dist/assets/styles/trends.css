@@ -42,7 +42,7 @@
   gap: clamp(24px, 5vw, 78px);
   padding: clamp(22px, 4vw, 52px);
   border-radius: 20px;
-  background: linear-gradient(120deg, #172545, #272557);
+  background: var(--feature);
   color: white;
 }
 
@@ -61,7 +61,7 @@
 .trend-feature-copy p {
   max-width: 50ch;
   margin: 15px 0 23px;
-  color: #e2e7ff;
+  color: var(--blue-tint);
   line-height: 1.6;
 }
 
@@ -69,16 +69,16 @@
   min-height: 44px;
   padding-inline: 16px;
   border-color: transparent;
-  color: #1c2548;
-  background: #f3f4ff;
+  color: var(--blue-strong);
+  background: var(--bg);
 }
 
 .trend-feature-button:hover {
-  background: #e1e5ff;
+  background: var(--blue-selected);
 }
 
 .trend-feature :focus-visible {
-  outline-color: #c1cbff;
+  outline-color: var(--blue-selected);
 }
 
 .trend-preview {
@@ -101,7 +101,7 @@
 }
 
 .trend-preview a {
-  color: #f1f3ff;
+  color: var(--bg);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -110,7 +110,7 @@
   list-style: none;
   margin: 6px 0 0;
   padding: 0;
-  color: #e1e5fc;
+  color: var(--blue-tint);
 }
 
 .trend-preview li {
@@ -129,7 +129,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #b9c5ff;
+  background: var(--blue-line);
   content: "";
 }
 
@@ -138,7 +138,7 @@
   top: 50%;
   left: 7px;
   height: 100%;
-  border-left: 2px solid #8391d0;
+  border-left: 2px solid var(--blue-outline);
   content: "";
 }
 
@@ -151,7 +151,7 @@
   grid-template-columns: minmax(142px, 0.19fr) minmax(0, 1fr);
   gap: 18px;
   padding-block: 20px;
-  border-top: 1px solid #dce4f3;
+  border-top: 1px solid var(--line);
 }
 
 .trend-group > h2 {
@@ -170,7 +170,7 @@
 .trend-card {
   display: block;
   padding: 16px 18px;
-  border: 1px solid #dce4f3;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: white;
   color: var(--ink);
@@ -179,13 +179,14 @@
 
 .trend-card:hover,
 .trend-card:focus-visible {
-  border-color: #aebfe8;
-  background: #fcfdff;
+  border-color: var(--blue-outline);
+  background: var(--bg);
 }
 
 .trend-card .card-icon {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
   margin-bottom: 10px;
 }
 
@@ -226,7 +227,7 @@
 
 .trend-article-header {
   padding-bottom: clamp(20px, 3vw, 32px);
-  border-bottom: 1px solid #dce4f3;
+  border-bottom: 1px solid var(--line);
 }
 
 .trend-article-header h1 {
@@ -248,7 +249,7 @@
   position: sticky;
   top: 94px;
   padding: 14px 16px;
-  border: 1px solid #dce4f3;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: white;
 }
@@ -278,8 +279,8 @@
 
 .trend-toc a:hover,
 .trend-toc a[aria-current="location"] {
-  color: #293b82;
-  background: #eef1ff;
+  color: var(--blue-strong);
+  background: var(--blue-tint);
 }
 
 .trend-body {
@@ -302,7 +303,7 @@
 
 .trend-body h2:focus {
   outline: none;
-  color: #364ba0;
+  color: var(--blue);
 }
 
 .trend-body p {
@@ -328,10 +329,10 @@
 
 .trend-practice {
   padding: clamp(16px, 3vw, 25px);
-  border: 1px solid #d5def7;
-  border-left: 4px solid #6376d8;
+  border: 1px solid var(--blue-line);
+  border-left: 4px solid var(--blue);
   border-radius: 11px;
-  background: #edf2fe;
+  background: var(--blue-tint);
 }
 
 .trend-project-links {
@@ -347,10 +348,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 11px;
-  border: 1px solid #d6dff4;
+  border: 1px solid var(--blue-line);
   border-radius: 7px;
   background: white;
-  color: #2c3f87;
+  color: var(--blue-strong);
   font-weight: 700;
 }
 
@@ -373,7 +374,7 @@
 .trend-modules .detail-links :is(a, button) {
   min-height: 44px;
   padding: 8px 11px;
-  border-color: #dce4f3;
+  border-color: var(--line);
   background: white;
   font-size: 0.92rem;
   line-height: 1.35;
@@ -381,13 +382,13 @@
 }
 
 .trend-modules .detail-links :is(a, button):hover {
-  border-color: #aebfe8;
-  background: #f1f4ff;
+  border-color: var(--blue-outline);
+  background: var(--blue-tint);
 }
 
 .trend-reading li {
   padding-block: 10px;
-  border-bottom: 1px solid #dce4f3;
+  border-bottom: 1px solid var(--line);
 }
 
 .trend-reading a {
@@ -462,6 +463,5 @@
 .trend-feature-copy .trend-updated,
 .trend-article-header .trend-updated {
   margin-block: 0;
-  color: var(--muted);
   font-size: 0.88rem;
 }

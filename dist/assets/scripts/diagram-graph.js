@@ -15,6 +15,10 @@ window.AI_DEPENDENCY_GRAPH = (() => {
   function connect(graph) {
     const canvas = graph.querySelector("canvas");
     const context = canvas.getContext("2d");
+    const theme = getComputedStyle(graph);
+    const edgeColor = theme.getPropertyValue("--blue-outline");
+    const activeColor = theme.getPropertyValue("--blue");
+    const dimmedColor = theme.getPropertyValue("--line");
     const nodes = [...graph.querySelectorAll("[data-graph-node]")];
     const edges = nodes.flatMap((target) =>
       target.dataset.prerequisites
@@ -54,7 +58,7 @@ window.AI_DEPENDENCY_GRAPH = (() => {
         const x2 = to.left - frame.left - 3;
         const y1 = from.top + from.height / 2 - frame.top;
         const y2 = to.top + to.height / 2 - frame.top;
-        context.strokeStyle = emphasized ? "#325acb" : active ? "#d7dfed" : "#a0b3da";
+        context.strokeStyle = emphasized ? activeColor : active ? dimmedColor : edgeColor;
         context.lineWidth = emphasized ? 2.4 : 1.25;
         context.beginPath();
         context.moveTo(x1, y1);

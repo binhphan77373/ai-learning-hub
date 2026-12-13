@@ -21,8 +21,8 @@ export function createCatalogModel({ roadmap, projectPlans }, { t, html, icons, 
 
   const esc = escapeHtml;
   const href = (path) => localizedHref(path, english);
-  const svgIcon = (name) => `<svg viewBox="0 0 24 24" focusable="false"><path d="${icons[name] ?? ""}"/></svg>`;
-  const icon = (name) => `<span data-icon="${name}" aria-hidden="true">${svgIcon(name)}</span>`;
+  const svgIcon = (name) => `<svg viewBox="0 0 24 24" focusable="false">${icons[name] ?? ""}</svg>`;
+  const icon = (name) => `<span data-icon="${esc(name)}" aria-hidden="true">${svgIcon(name)}</span>`;
   const sourceUrl = (url) => english && url.startsWith("assets/") ? `../${url}` : url;
   const sourceAnchor = (source) => `<a href="${esc(sourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a>`;
   const moduleIndex = searchIndex(modules, (module) => [

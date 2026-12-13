@@ -30,9 +30,9 @@
   gap: 5px;
   margin-bottom: 16px;
   padding: 5px;
-  border: 1px solid #dce4f3;
+  border: 1px solid var(--line);
   border-radius: 13px;
-  background: #eaf0fa;
+  background: var(--blue-tint);
 }
 
 .map-tabs a {
@@ -51,19 +51,19 @@
 }
 
 .map-tabs a:hover {
-  background: #f6f8ff;
-  color: #273f8c;
+  background: var(--bg);
+  color: var(--blue-strong);
 }
 
 .map-tabs a[aria-current="page"] {
-  border-color: #253964;
-  background: #253964;
+  border-color: var(--blue);
+  background: var(--blue);
   color: #fff;
 }
 
 .map-panel {
   padding: clamp(12px, 2.2vw, 26px);
-  border: 1px solid #dce4f3;
+  border: 1px solid var(--line);
   border-radius: 16px;
   background: white;
 }
@@ -104,7 +104,7 @@
   display: grid;
   gap: 5px;
   min-width: 0;
-  color: #3d5071;
+  color: var(--muted);
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -118,7 +118,7 @@
   position: relative;
   padding: clamp(13px, 2.1vw, 25px);
   border-radius: 12px;
-  background: linear-gradient(115deg, #192846, #272954);
+  background: var(--feature);
   color: white;
 }
 
@@ -127,12 +127,16 @@
   font-size: 1.19rem;
 }
 
+.branch-foundations :focus-visible {
+  outline-color: var(--blue-selected);
+}
+
 .branch-foundations::after {
   position: absolute;
   top: 100%;
   left: 50%;
   height: 14px;
-  border-left: 1px solid #a4b4de;
+  border-left: 1px solid var(--blue-outline);
   content: "";
 }
 
@@ -150,10 +154,10 @@
   width: fit-content;
   margin: 14px auto 12px;
   padding: 5px 10px;
-  border: 1px solid #dce5f7;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: #f1f4fe;
-  color: #334b7a;
+  background: var(--blue-tint);
+  color: var(--blue-strong);
   font-size: 0.88rem;
 }
 
@@ -168,9 +172,9 @@
   gap: 5px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #e0e6f3;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #f6f8fc;
+  background: var(--bg);
 }
 
 .branch-column h4 {
@@ -186,7 +190,7 @@
   min-width: 0;
   min-height: 41px;
   padding: 7px 9px;
-  border: 1px solid #dee6f3;
+  border: 1px solid var(--line);
   border-radius: 7px;
   background: white;
   color: #273a61;
@@ -198,7 +202,7 @@
 
 .branch-link [data-icon] {
   font-size: 1.01rem;
-  color: var(--tone, #3559d7);
+  color: var(--tone);
 }
 
 .branch-link small {
@@ -210,12 +214,12 @@
 }
 
 .branch-link[data-relation="goal"] {
-  border-color: #9dadde;
-  background: var(--wash, #edf2ff);
+  border-color: var(--blue-outline);
+  background: var(--wash);
 }
 
 .branch-link[data-relation="planned"] {
-  border-color: #9eafd8;
+  border-color: var(--blue-line);
 }
 
 .branch-link[data-relation="outside"] {
@@ -225,17 +229,17 @@
 
 .branch-link:hover,
 .dependency-link:hover {
-  border-color: #a5b8e2;
-  background: var(--wash, #f0f4ff);
-  color: #2c4b9f;
+  border-color: var(--blue-outline);
+  background: var(--wash);
+  color: var(--blue-strong);
 }
 
 .role-summary {
   margin-bottom: 14px;
   padding: clamp(12px, 1.8vw, 19px);
-  border: 1px solid #d7e0f7;
+  border: 1px solid var(--blue-line);
   border-radius: 10px;
-  background: #f2f5ff;
+  background: var(--blue-tint);
 }
 
 .role-summary h3 {
@@ -245,7 +249,7 @@
 
 .role-summary p,
 .route-counts {
-  color: #435773;
+  color: var(--muted);
   line-height: 1.55;
 }
 
@@ -261,14 +265,14 @@
   gap: 3px;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #dce5f7;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
   font-size: 0.87rem;
 }
 
 .route-counts strong {
-  color: #283c67;
+  color: var(--blue-strong);
   font-size: 0.97rem;
 }
 
@@ -289,10 +293,10 @@
   gap: 7px;
   min-width: 0;
   padding: 7px 9px;
-  border: 1px solid #dce5f5;
+  border: 1px solid var(--line);
   border-radius: 7px;
   background: white;
-  color: #2c4479;
+  color: var(--blue-strong);
   font-size: 0.89rem;
   font-weight: 700;
   line-height: 1.4;
@@ -306,8 +310,8 @@
 .goal-module:hover,
 .map-search-match:hover,
 .map-lesson:hover {
-  border-color: #aebfea;
-  background: #ebf1ff;
+  border-color: var(--blue-outline);
+  background: var(--blue-tint);
 }
 
 /* Quan hệ tiên quyết */
@@ -318,9 +322,9 @@
   align-items: end;
   margin-bottom: 16px;
   padding: 12px;
-  border: 1px solid #e0e6f3;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #f5f7fc;
+  background: var(--bg);
 }
 
 .map-controls .search-field,
@@ -332,7 +336,7 @@
 #map-search-results {
   grid-column: 1 / -1;
   padding: 10px;
-  border: 1px solid #dce5f3;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
 }
@@ -375,15 +379,15 @@
   position: relative;
   min-width: 0;
   padding: clamp(11px, 1.55vw, 18px);
-  border: 1px solid #dce5f3;
+  border: 1px solid var(--line);
   border-radius: 11px;
 }
 
 .dependency-current {
   grid-area: current;
-  border-color: #bbc9ed;
-  border-top: 3px solid var(--tone, #3559d7);
-  background: var(--wash, #edf2ff);
+  border-color: var(--blue-line);
+  border-top: 3px solid var(--tone);
+  background: var(--wash);
 }
 
 .dependency-current::before,
@@ -391,7 +395,7 @@
   position: absolute;
   top: 25px;
   width: calc(var(--dependency-gap) + 1px);
-  border-top: 1px solid #a8b9e2;
+  border-top: 1px solid var(--blue-outline);
   content: "";
 }
 
@@ -404,7 +408,7 @@
 }
 
 .dependency-column {
-  background: #f7f9fd;
+  background: var(--bg);
 }
 
 .dependency-before {
@@ -437,7 +441,7 @@
   gap: 3px;
   min-width: 0;
   padding: 8px 10px;
-  border: 1px solid #dce5f3;
+  border: 1px solid var(--line);
   border-radius: 7px;
   background: white;
   color: #273b62;
@@ -478,9 +482,9 @@
 .prerequisite-chain {
   margin-top: 16px;
   padding: 12px;
-  border: 1px solid #dce5f5;
+  border: 1px solid var(--line);
   border-radius: 11px;
-  background: #f4f7fd;
+  background: var(--bg);
 }
 
 .prerequisite-chain summary,
@@ -521,7 +525,7 @@
 
 .prerequisite-chain summary span,
 .map-stage-count {
-  color: #4c6285;
+  color: var(--muted);
   font-size: 0.86rem;
 }
 
@@ -544,10 +548,10 @@
 
 .graph-viewport {
   overflow: auto;
-  border: 1px solid #d6e1f6;
+  border: 1px solid var(--blue-line);
   border-radius: 9px;
-  background-color: #eaf0fc;
-  background-image: radial-gradient(#b7c6e0 1px, transparent 1px);
+  background-color: var(--blue-tint);
+  background-image: radial-gradient(var(--blue-line) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
@@ -586,16 +590,16 @@
   align-content: start;
   width: 205px;
   padding: 8px;
-  border: 1px solid #d9e3f7;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #f7f9ff;
+  background: var(--bg);
 }
 
 .graph-rank h4 {
   position: relative;
   z-index: 2;
   margin: 1px 0 8px;
-  color: #395277;
+  color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.4;
 }
@@ -620,13 +624,13 @@
 }
 
 .graph-prerequisites {
-  color: #435c84;
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
 .graph-goal {
-  border-color: #8299da;
-  background: var(--wash, #edf2ff);
+  border-color: var(--blue-outline);
+  background: var(--wash);
 }
 
 /* Chặng nền tảng và quy trình dự án */
@@ -651,7 +655,7 @@
   top: 15px;
   left: calc(var(--marker-size) / 2 - 1px);
   height: calc(100% + var(--sequence-gap));
-  border-left: 2px solid #d1dcf4;
+  border-left: 2px solid var(--blue-line);
   content: "";
 }
 
@@ -663,7 +667,7 @@
   height: var(--marker-size);
   border: 2px solid white;
   border-radius: 50%;
-  background: #30497d;
+  background: var(--blue);
   color: white;
   font-size: 0.88rem;
   font-weight: 800;
@@ -672,9 +676,9 @@
 .map-stage,
 .flow-step {
   min-width: 0;
-  border: 1px solid #dce5f4;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #f7f9fd;
+  background: var(--bg);
 }
 
 .map-stage summary,
@@ -690,19 +694,19 @@
 }
 
 .map-stage summary:hover {
-  background: #ecf1fc;
+  background: var(--blue-tint);
   border-radius: 9px;
 }
 
 .map-stage[open] summary {
-  border-bottom: 1px solid #e2e9f6;
+  border-bottom: 1px solid var(--line);
 }
 
 .map-stage-outcome,
 .flow-step p {
   display: block;
   margin: 3px 0 0;
-  color: #435672;
+  color: var(--muted);
   line-height: 1.5;
 }
 

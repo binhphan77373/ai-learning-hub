@@ -1,7 +1,7 @@
 import { moduleHref, projectHref } from "./routes.js";
 
 export function renderPaths(model) {
-  const { esc, t, html, href, icon, paths, stages, pathSummary, moduleById } = model;
+  const { esc, t, html, href, icon, paths, tracks, stages, pathSummary, moduleById } = model;
 
   function pathMeta(path) {
     const { route, project } = pathSummary(path);
@@ -12,6 +12,7 @@ export function renderPaths(model) {
 
   return paths
     .map((path) => {
+      const tone = tracks.find((track) => track.icon === path.icon)?.tone ?? "blue";
       const goals = path.goals
         .map(
           (id) =>
@@ -19,7 +20,7 @@ export function renderPaths(model) {
         )
         .join("");
       return html`<article class="card">
-      <div class="card-icon tone-blue">${icon(path.icon)}</div>
+      <div class="card-icon tone-${tone}">${icon(path.icon)}</div>
       <h2>${esc(path.name)}</h2>
       <div class="card-meta">${esc(pathMeta(path))}</div>
       <p>${esc(path.about)}</p><div class="detail-links path-goals">${goals}</div>
