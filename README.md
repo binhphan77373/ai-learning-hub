@@ -31,6 +31,8 @@ Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ 
 
 Trang **Tài liệu** có mục **Sắp xếp theo ngày thêm**. Chọn “Mới nhất trước” hoặc “Cũ nhất trước” để sắp xếp toàn bộ kết quả đã lọc. Chọn “Mặc định” để trở về thứ tự của thư viện hoặc danh sách gợi ý. Khi chia sẻ đường dẫn, lựa chọn này được giữ trong `?sort=newest` hoặc `?sort=oldest`.
 
+Trên trang đã [kết nối thư viện chung](#thư-viện-tài-liệu-dùng-chung), chọn **Tải tài liệu lên**, chọn tệp PDF, TXT hoặc Markdown (.md) tối đa 25 MB, kiểm tra tên rồi bấm **Đăng công khai**. Tài liệu mới xuất hiện đầu thư viện. Chọn **Nguồn tài liệu → Cộng đồng** để xem riêng các tệp mọi người đã đăng. Hai giao diện VI và EN dùng chung tệp. Tên và mô tả được giữ nguyên khi đổi ngôn ngữ.
+
 ## Học liên tục và hiện tượng quên
 
 Mở học phần **ML14** hoặc tìm “Continual Learning” bằng Ctrl+K. Chuyên đề trong mục **Xu thế AI** hướng dẫn đọc ma trận điểm, chẩn đoán lỗi trên TRACE và chọn ngưỡng phát lại. Đổi VI/EN để đọc cùng nội dung bằng tiếng Anh hoặc tiếng Việt.
@@ -95,6 +97,30 @@ npm run dev
 ```
 
 Mở [127.0.0.1:5173](http://127.0.0.1:5173/). Máy chủ chạy ở chế độ theo dõi mã nguồn.
+
+### Thư viện tài liệu dùng chung
+
+Dùng Node.js 22.13 trở lên có `node:sqlite`. Khi chạy `npm run dev`, mở [Tài liệu](http://127.0.0.1:5173/tai-lieu/) và [Resources](http://127.0.0.1:5173/en/resources/) trong hai cửa sổ để thử. Tệp và thông tin tài liệu nằm trong `.data/resources.sqlite` trên máy chủ. Thư mục này được bỏ qua khi commit và dựng trang. Dùng `npm run check:uploads` để kiểm tra với kho tạm.
+
+**Dùng trong mạng nội bộ.** Lệnh `npm start` phục vụ cả website và API, mặc định ở `127.0.0.1:5180`. Để chia sẻ trong mạng tin cậy, thay địa chỉ IP trong lệnh sau bằng địa chỉ mạng nội bộ của máy chủ. Những người cùng mạng mở `http://192.168.1.20:5180/tai-lieu/` khi máy chủ đang chạy.
+
+```bash
+HOST=192.168.1.20 PORT=5180 npm start
+```
+
+**Kết nối các bản web tĩnh.** Chạy một dịch vụ Node có ổ lưu trữ bền vững. Ví dụ dưới đây cho phép cả hai website gửi tài liệu đến cùng dịch vụ.
+
+```bash
+RESOURCE_UPLOAD_DIR=/var/lib/ai-roadmap \
+RESOURCE_UPLOAD_ORIGINS=https://binhphan77373.github.io,https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site \
+PORT=5180 npm run uploads
+```
+
+1. Cho tài khoản chạy dịch vụ quyền ghi vào `RESOURCE_UPLOAD_DIR` và sao lưu cơ sở dữ liệu định kỳ. Dịch vụ mặc định lắng nghe ở `127.0.0.1`. Đặt `HOST` nếu môi trường triển khai yêu cầu địa chỉ khác.
+2. Dùng HTTPS để chuyển tiếp `/api/resources` và các đường dẫn con đến dịch vụ. Cho phép yêu cầu ít nhất 26 MB và tắt bộ đệm cho luồng sự kiện `/api/resources/events`. Nếu không nhận được sự kiện, trang tự kiểm tra lại định kỳ.
+3. Đặt biến kho mã GitHub Actions `RESOURCE_API_URL` bằng URL đầy đủ của API, ví dụ `https://files.example.org/api/resources`, rồi chạy lại workflow Build. Với ChatGPT Sites, đặt cùng biến khi chạy `npm run build:sites` và triển khai lại thư mục `build/`. Có thể dùng `/api/resources` khi dịch vụ nằm cùng tên miền. Nếu bỏ trống biến này, bản tĩnh vẫn hiển thị thư viện gốc và ẩn chức năng tải lên.
+
+**Quyền truy cập.** Tệp được công khai ngay, không yêu cầu đăng nhập hoặc duyệt trước. Danh sách tên miền chỉ giới hạn nguồn gửi từ trình duyệt. API kiểm tra định dạng cơ bản, từ chối nội dung trùng, giới hạn 10 lượt gửi mỗi 10 phút trên mỗi địa chỉ kết nối và tối đa 3 lượt đồng thời. Kho nhận tối đa 2.000 tệp hoặc 1 GiB dữ liệu. Khi dùng proxy, các lượt gửi qua cùng proxy có thể dùng chung hạn mức. Dịch vụ chưa quét mã độc. Trước khi mở ra Internet, nên bổ sung quét tệp, giới hạn theo người dùng và quy trình gỡ nội dung. Quản trị viên có thể sao lưu rồi xóa bản ghi trong bảng `uploads` theo `id` ở cuối đường dẫn tải xuống.
 
 ### Tạo và kiểm tra bản build
 

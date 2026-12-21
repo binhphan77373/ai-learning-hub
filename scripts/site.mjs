@@ -20,6 +20,16 @@ import { siteUrlFor } from "./site-config.mjs";
 const source = new URL("../dist/", import.meta.url);
 const scriptsDirectory = new URL("assets/scripts/", source);
 const templatePath = new URL("index.html", source);
+const resourceApi = process.argv[2] === "build"
+  ? process.env.RESOURCE_API_URL?.trim().replace(/\/+$/, "") || ""
+  : "/api/resources";
+if (resourceApi && resourceApi !== "/api/resources") {
+  const url = new URL(resourceApi);
+  const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+  if ((!local && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
+    throw new Error("RESOURCE_API_URL cần là URL HTTPS của API, không chứa thông tin đăng nhập, truy vấn hoặc đoạn neo.");
+  }
+}
 const contentFiles = {
   roadmap: ["roadmap", "ROADMAP"],
   guides: ["guides", "AI_GUIDES"],
@@ -322,6 +332,7 @@ function pageContent(language, path, route) {
     slots["trend-cards"] = cards;
   } else if (view === "resources") {
     const { resources } = model;
+    slots["resource-api"] = escapeHtml(resourceApi);
     slots["resource-count"] = resourceCountText(t, resources.length);
     slots.resources = renderResourceCards(model, resources.slice(0, resourcePageSize));
   }
@@ -543,8 +554,13 @@ ${sitemap.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}
   console.log(`Đã tạo ${routes.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.length} URL cho ${siteUrl} trong ${directory}/.`);
 }
 
-function serve() {
-  const port = Number(process.argv[3] ?? 5173);
+async function serve() {
+  const { createResourceApi, uploadOrigins } = await import("./resource-uploads.mjs");
+  const dev = process.argv[2] === "dev";
+  const port = Number(process.argv[3] ?? (dev ? 5173 : process.env.PORT || 5180));
+  const host = dev ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
+  const origins = dev ? [] : uploadOrigins();
+  const api = createResourceApi({ tracks: new Set(data.roadmap.tracks.map(({ id }) => id)), origins });
   const types = {
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
@@ -558,7 +574,9 @@ function serve() {
   const runtime = "assets/runtime/dev/";
   const contentAssets = new Map(languages.flatMap(({ assets }) => assets.map(({ path, script }) => [path, script])));
   const server = createServer(async (request, response) => {
-    const url = new URL(request.url, `http://127.0.0.1:${port}`);
+    if (request.url.startsWith("/api/")) return api.handler(request, response);
+    const url = URL.parse(request.url, "http://localhost");
+    if (!url) return response.writeHead(400).end();
     const requestPath = routePath(url.pathname.slice(1));
     const english = requestPath === "en" || requestPath.startsWith("en/");
     const path = english ? requestPath.slice(3) : requestPath;
@@ -613,18 +631,25 @@ function serve() {
   });
   server.on("error", (error) => {
     if (error.code === "EADDRINUSE") {
-      console.error(`Cổng ${port} đang được sử dụng. Mở http://127.0.0.1:${port}/ hoặc chạy npm run dev -- ${port + 1}.`);
+      const command = dev ? "npm run dev" : "npm start";
+      console.error(`Cổng ${port} đang được sử dụng. Mở http://${host}:${port}/ hoặc chạy ${command} -- ${port + 1}.`);
     } else {
       console.error(error);
     }
     process.exitCode = 1;
   });
-  server.listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/`));
+  server.listen(port, host, () => {
+    const bound = server.address().port;
+    for (const name of new Set([host, "127.0.0.1", "localhost"])) {
+      origins.push(new URL(`http://${name}:${bound}`).origin);
+    }
+    console.log(`http://${host}:${bound}/`);
+  });
 }
 
 if (process.argv[2] === "build") build();
-else if (process.argv[2] === "dev") serve();
+else if (["dev", "serve"].includes(process.argv[2])) await serve();
 else {
-  console.error("Cách dùng: node scripts/site.mjs build | dev [cổng]");
+  console.error("Cách dùng: node scripts/site.mjs build | dev [cổng] | serve [cổng]");
   process.exitCode = 1;
 }

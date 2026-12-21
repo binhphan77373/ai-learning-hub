@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch scripts/site.mjs dev",
+    "start": "node scripts/site.mjs serve",
+    "uploads": "node scripts/resource-uploads.mjs",
+    "check:uploads": "node --test scripts/check-uploads.mjs",
     "build": "node scripts/site.mjs build",
     "build:sites": "node scripts/site.mjs build sites && node scripts/check-site.mjs sites",
     "check": "node scripts/check-roadmap.mjs",

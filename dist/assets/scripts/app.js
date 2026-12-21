@@ -287,6 +287,7 @@ function init() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.isComposing || event.keyCode === 229) return;
+    if (event.target.closest("#upload-dialog")) return;
     if (event.key === "Escape") cancelPendingDetail();
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();

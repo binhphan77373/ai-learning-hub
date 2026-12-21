@@ -384,15 +384,21 @@
           <a class="trend-flow-link" href="xu-the/tai-nguyen-ai-engineering/">Ba kho GitHub cho dự án AI đầu tiên</a>
         </div>
         <div class="resource-filters" role="search" aria-label="Tìm và lọc tài liệu" data-view-controls hidden>
-          <label class="search-field">
-            <span data-icon="search"></span>
-            <input
-              id="resource-search"
-              type="search"
-              placeholder="Tên tài liệu, tác giả hoặc chủ đề"
-              aria-label="Tìm tài liệu"
-            />
-          </label>
+          <div class="resource-search-row">
+            <label class="search-field">
+              <span data-icon="search"></span>
+              <input
+                id="resource-search"
+                type="search"
+                placeholder="Tên tài liệu, tác giả hoặc chủ đề"
+                aria-label="Tìm tài liệu"
+              />
+            </label>
+            <button id="resource-upload" class="button primary" type="button" aria-haspopup="dialog"
+              aria-controls="upload-dialog" data-api="<!-- slot:resource-api -->" hidden>
+              <span data-icon="upload"></span>Tải tài liệu lên
+            </button>
+          </div>
           <div class="resource-filter-options">
             <label>
               <span>Phạm vi</span>
@@ -422,6 +428,7 @@
                   <option value="">Tất cả nguồn</option>
                   <option value="original">Nguồn ban đầu</option>
                   <option value="additional">Bổ sung</option>
+                  <option value="community" hidden>Cộng đồng</option>
                 </select>
               </span>
             </label>
@@ -447,6 +454,39 @@
             </label>
           </div>
         </div>
+        <dialog id="upload-dialog" aria-labelledby="upload-heading" aria-describedby="upload-public">
+          <div class="dialog-bar">
+            <h2 id="upload-heading">Tải tài liệu lên</h2>
+            <button class="icon-button" id="upload-close" type="button" aria-label="Đóng"><span data-icon="close"></span></button>
+          </div>
+          <form id="upload-form" class="dialog-content" method="post" enctype="multipart/form-data" novalidate>
+            <p id="upload-public">Mọi người có thể xem và tải xuống ngay sau khi bạn đăng. Chỉ đăng tài liệu bạn có quyền chia sẻ và không chứa thông tin riêng tư.</p>
+            <fieldset>
+              <label class="upload-picker">
+                <input class="sr-only" name="file" type="file" accept=".pdf,.txt,.md" required aria-label="Chọn tệp" aria-describedby="upload-types" />
+                <span class="button secondary">Chọn tệp</span>
+                <span id="upload-filename">Chưa chọn tệp</span>
+              </label>
+              <p id="upload-types">PDF, TXT hoặc Markdown (.md) · Tối đa 25 MB</p>
+              <label><span>Tên tài liệu</span><input type="text" name="name" maxlength="140" required /></label>
+              <label>
+                <span>Chuyên ngành của tài liệu</span>
+                <span class="select-field">
+                  <select name="track">
+                    <option value="">Không phân loại</option>
+                  </select>
+                </span>
+              </label>
+              <label><span>Mô tả ngắn (không bắt buộc)</span><textarea name="note" maxlength="400" rows="3"></textarea></label>
+            </fieldset>
+            <p id="upload-error" role="alert"></p>
+            <div class="upload-actions">
+              <button class="button secondary" id="upload-cancel" type="button">Hủy</button>
+              <button class="button primary" id="upload-submit" type="submit">Đăng công khai</button>
+            </div>
+          </form>
+        </dialog>
+        <p class="resource-notice" id="upload-status" role="status"></p>
         <div class="resource-results-bar">
           <p class="library-count" id="resource-count" aria-live="polite" tabindex="-1"><!-- slot:resource-count --></p>
           <button class="text-button" id="clear-resource-filters" type="button" hidden>Xóa bộ lọc</button>

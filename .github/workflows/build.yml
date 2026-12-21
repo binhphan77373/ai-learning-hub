@@ -29,11 +29,16 @@ jobs:
       - name: Kiểm tra dữ liệu lộ trình
         run: npm run check
 
+      - name: Kiểm tra thư viện tài liệu dùng chung
+        run: npm run check:uploads
+
       - name: Kiểm tra cú pháp JavaScript
         run: find dist scripts \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
       - name: Tạo các trang với đường dẫn tĩnh
         run: npm run build
+        env:
+          RESOURCE_API_URL: ${{ vars.RESOURCE_API_URL }}
 
       - name: Kiểm tra liên kết trong bản build
         run: npm run check:build

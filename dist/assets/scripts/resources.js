@@ -1,13 +1,16 @@
 import { matches, searchable, searchTerms } from "./search-utils.js";
+import { initResourceUploads } from "./resource-uploads.js";
 import { readFilterQuery, readQuery, restoreControls, writeQuery } from "./url-state.js";
 
 export const resourcePageSize = 24;
 
-// ISO calendar dates sort lexically. Equal dates keep the original reading order.
+// Preserve reading order for catalog entries. Uploads also have a time within the day.
 export function sortResources(items, order) {
   if (order !== "newest" && order !== "oldest") return items;
   const direction = order === "newest" ? -1 : 1;
-  return items.slice().sort((a, b) => direction * a.addedOn.localeCompare(b.addedOn));
+  return items.slice().sort((a, b) => direction * (
+    a.addedOn.localeCompare(b.addedOn) || (a.uploadedAt ?? 0) - (b.uploadedAt ?? 0)
+  ));
 }
 
 // These IDs are shared in links across both languages. The catalog retains its original labels.
@@ -15,6 +18,7 @@ export const resourceFilterIds = {
   origin: {
     "Nguồn ban đầu": "original",
     "Bổ sung": "additional",
+    "Cộng đồng": "community",
   },
   kind: {
     Benchmark: "benchmark",
@@ -56,20 +60,23 @@ export function resourceCountText(t, total, start = 0) {
 
 export function renderResourceCards(model, page, notes) {
   const { esc, t, sourceUrl, english } = model;
-  const label = t("Mở tài liệu");
   const dateFormat = new Intl.DateTimeFormat(english ? "en-GB" : "vi-VN", {
     day: "2-digit", month: english ? "short" : "2-digit", year: "numeric", timeZone: "UTC",
   });
   return page.map((source) => {
     const date = dateFormat.format(new Date(source.addedOn));
+    const upload = source.origin === "Cộng đồng";
+    const label = upload ? t("Tải xuống") : t("Mở tài liệu");
+    const description = notes?.get(source.id)?.note || source.note;
     return `<article class="card">
       <div class="resource-tags">
-        <span class="source-tag">${esc(t(source.kind))}</span>
+        <span class="source-tag">${esc(t(upload ? source.origin : source.kind))}</span>
         <time datetime="${esc(source.addedOn)}">${esc(t`Thêm ngày ${date}`)}</time>
       </div>
       <h2>${esc(source.name)}</h2>
-      <p>${esc(notes?.get(source.id)?.note || source.note)}</p>
-      <div class="card-footer"><a class="button secondary" href="${esc(sourceUrl(source.url))}" target="_blank"
+      ${upload ? `<div class="card-meta">${esc(source.info)}</div>` : ""}
+      ${description ? `<p>${esc(description)}</p>` : ""}
+      <div class="card-footer"><a class="button secondary" href="${esc(sourceUrl(source.url))}" ${upload ? "download" : 'target="_blank"'}
         rel="noopener noreferrer" aria-label="${esc(`${label} ${source.name}`)}">${esc(label)}</a></div>
     </article>`;
   }).join("");
@@ -101,6 +108,8 @@ export function initResources(model, { $ }) {
   const resourceJump = $("#resource-page-jump");
   const resourcePrev = $("#resource-prev");
   const resourceNext = $("#resource-next");
+  let library = resources;
+  let waitingForUploads = Boolean($("#resource-upload").dataset.api);
   let shown = [];
   let notes;
   let currentPage = 1;
@@ -146,6 +155,7 @@ export function initResources(model, { $ }) {
 
     const updates = {};
     for (const [name, value] of Object.entries({ ...filters, page: currentPage === 1 ? "" : String(currentPage) })) {
+      if (name === "page" && waitingForUploads) continue;
       if (params.get(name) !== (value || null) || params.getAll(name).length > 1) updates[name] = value;
     }
     if (Object.keys(updates).length) writeQuery(updates, { replace: true });
@@ -174,13 +184,13 @@ export function initResources(model, { $ }) {
     const curated = scope === "featured";
     notes = guideReading.get(track);
     const sourcesInGuides = track ? notes : guided;
-    const collection = curated ? curatedResources(model, track) : resources;
+    const collection = curated ? curatedResources(model, track) : library;
     const inTrack = (source) => !track || track === source.track || notes?.has(source.id);
     const matchesFilters = (source) => {
       if (kind && kind !== resourceFilterIds.kind[source.kind]) return false;
       if (origin && origin !== resourceFilterIds.origin[source.origin]) return false;
       if (!index) return true;
-      const entry = index.get(source.id).text;
+      const entry = source.searchText ?? index.get(source.id).text;
       const note = notes?.get(source.id)?.note;
       return matches(terms, note ? `${entry} ${searchable(note)}` : entry);
     };
@@ -189,7 +199,7 @@ export function initResources(model, { $ }) {
     );
     shown = sortResources(filtered, sort);
     showAll.hidden = Boolean(shown.length) || scope === "all" ||
-      !resources.some((source) => inTrack(source) && matchesFilters(source));
+      !library.some((source) => inTrack(source) && matchesFilters(source));
     reset.hidden = !(scope !== "all" || fields.q.value || track || kind || origin || sort);
     renderResourcePage(params, { scope: explicitScope, q: fields.q.value, track, kind, origin, sort });
   }
@@ -211,9 +221,12 @@ export function initResources(model, { $ }) {
     renderResourcePage();
     focusResults();
   }
-  reset.addEventListener("click", () => {
+  function resetFilters() {
     writeQuery({ scope: "", q: "", track: "", kind: "", origin: "", sort: "", page: "" });
     read();
+  }
+  reset.addEventListener("click", () => {
+    resetFilters();
     fields.q.focus();
   });
   showAll.addEventListener("click", () => {
@@ -222,9 +235,9 @@ export function initResources(model, { $ }) {
     focusResults();
   });
 
-  function focusResults() {
+  function focusResults(target = resourceCount) {
     resourceCount.focus({ preventScroll: true });
-    resourceCount.scrollIntoView({ block: "start", behavior: "instant" });
+    target.scrollIntoView({ block: "start", behavior: "instant" });
   }
   function read() {
     const params = readFilterQuery(resourceFilterIds);
@@ -232,5 +245,15 @@ export function initResources(model, { $ }) {
     renderResources(params);
   }
   window.addEventListener("popstate", read);
+  initResourceUploads(model, $, (uploads, published) => {
+    waitingForUploads = false;
+    library = [...uploads, ...resources];
+    if (published) {
+      resetFilters();
+      focusResults($("#upload-status"));
+    } else {
+      read();
+    }
+  });
   read();
 }

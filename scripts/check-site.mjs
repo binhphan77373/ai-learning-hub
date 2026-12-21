@@ -86,6 +86,10 @@ for (const english of [false, true]) {
   const article = readPage(articlePath);
   const readingPdf = `href="${english ? "../" : ""}${pdfPath}"`;
   const resourcesPage = readPage("tai-lieu/");
+  assert.ok(resourcesPage.includes('id="resource-upload"'));
+  assert.ok(resourcesPage.includes(english ? "Upload a resource" : "Tải tài liệu lên"));
+  assert.ok(resourcesPage.includes(english ? "No file selected" : "Chưa chọn tệp"));
+  assert.ok(resourcesPage.includes(english ? "Community" : "Cộng đồng"));
   assert.ok(resourcesPage.includes('id="resource-sort"'));
   assert.ok(resourcesPage.includes(english ? "Sort by date added" : "Sắp xếp theo ngày thêm"));
   assert.ok(resourcesPage.includes(english ? "Newest first" : "Mới nhất trước"));

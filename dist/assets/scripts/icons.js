@@ -126,6 +126,9 @@ window.AI_ICONS = {
   flask: `
     <path d="M8 3h8m-6 0v6L3.5 18A2 2 0 0 0 5 21h14a2 2 0 0 0 1.5-3L14 9V3"/>
     <path class="accent" d="M7 13.5c4-2 6 2 10 0"/>`,
+  upload: `
+    <path d="M12 15V3m-5 5 5-5 5 5"/>
+    <path d="M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3"/>`,
   download: `
     <path d="M12 3v12m-5-5 5 5 5-5"/>
     <path class="accent" d="M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3"/>`,

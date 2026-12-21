@@ -877,6 +877,94 @@ h1 {
   min-block-size: 44px;
   background: var(--bg);
 }
+.resource-search-row,
+.upload-picker,
+.upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .resource-search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+#upload-dialog {
+  width: min(520px, calc(100% - 24px));
+}
+#upload-heading {
+  margin: 0;
+  font-size: 1.16rem;
+  color: var(--ink);
+}
+#upload-form {
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+#upload-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 16px 0;
+}
+#upload-form label:not(.upload-picker) {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+#upload-form input[type="text"],
+#upload-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  resize: vertical;
+}
+.upload-picker {
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px dashed var(--blue-outline);
+  background: var(--bg);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.upload-picker:focus-within {
+  outline: 2px solid var(--blue-focus);
+}
+#upload-types {
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.upload-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.resource-notice:not(:empty) {
+  scroll-margin-top: 108px;
+  background: var(--blue-tint);
+  color: var(--blue-strong);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+.resource-notice:empty,
+#upload-error:empty {
+  margin: 0;
+}
+#upload-error,
+.resource-notice.is-error {
+  color: #9e2924;
+}
+#upload-error:not(:empty) {
+  margin-bottom: 12px;
+}
 .resource-filter-options {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -991,6 +1079,10 @@ h1 {
   line-height: 1.45;
   overflow-wrap: anywhere;
   margin-bottom: 6px;
+}
+.resource-grid .card p,
+.resource-grid .card-meta {
+  overflow-wrap: anywhere;
 }
 .resource-grid .button,
 .resource-empty .button {

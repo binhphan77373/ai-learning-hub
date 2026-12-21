@@ -1,0 +1,180 @@
+import { searchable } from "./search-utils.js";
+
+function fileSize(bytes, english) {
+  const megabytes = bytes >= 1024 ** 2;
+  const size = megabytes ? bytes / 1024 ** 2 : Math.ceil(bytes / 1024);
+  return size.toLocaleString(english ? "en" : "vi", { maximumFractionDigits: 1 }) + (megabytes ? " MB" : " KB");
+}
+
+export function initResourceUploads({ t, tracks, trackById, english }, $, update) {
+  const open = $("#resource-upload");
+  const api = open.dataset.api;
+  const origin = $('#resource-origin option[value="community"]');
+  if (!api) {
+    origin.remove();
+    return;
+  }
+  origin.hidden = open.hidden = false;
+  const dialog = $("#upload-dialog");
+  const form = $("#upload-form");
+  const file = form.elements.namedItem("file");
+  const title = form.elements.namedItem("name");
+  const track = form.elements.namedItem("track");
+  const filename = $("#upload-filename");
+  const error = $("#upload-error");
+  const status = $("#upload-status");
+  const submit = $("#upload-submit");
+  const cancel = $("#upload-cancel");
+  const close = $("#upload-close");
+  for (const { id, name } of tracks) track.add(new Option(name, id));
+
+  function asResource({ id, name, note, track, extension, size, addedOn, uploadedAt }) {
+    const info = [extension.toUpperCase(), fileSize(size, english), trackById.get(track)?.name].filter(Boolean).join(" · ");
+    return {
+      id: "community-" + id, name, note, track, addedOn, uploadedAt, info,
+      origin: "Cộng đồng", kind: "Tài liệu", url: api + "/" + encodeURIComponent(id),
+      searchText: searchable([name, note, info, track, t("Tài liệu"), t("Cộng đồng")].join(" ")),
+    };
+  }
+
+  const offline = t("Chưa thể kết nối với thư viện chung. Trang sẽ tự thử lại.");
+  let entries = [];
+  let etag;
+  let loading = false;
+  let ready = false;
+  let pendingRevision;
+  async function refresh() {
+    if (loading || document.hidden) return;
+    loading = true;
+    pendingRevision = undefined;
+    const previous = entries;
+    try {
+      const headers = etag ? { "If-None-Match": etag } : {};
+      const result = await fetch(api, { headers, signal: AbortSignal.timeout(10000) });
+      if (result.status !== 304) {
+        if (!result.ok) throw new Error();
+        const list = (await result.json()).map(asResource);
+        // A POST may have completed while this request was in flight.
+        if (entries !== previous) return;
+        entries = list;
+        etag = result.headers.get("ETag");
+        update(entries);
+      }
+      if (status.textContent === offline) status.textContent = "";
+    } catch {
+      if (!ready) update(entries);
+      status.classList.add("is-error");
+      status.textContent = offline;
+    } finally {
+      ready = true;
+      loading = false;
+      if (pendingRevision && pendingRevision !== etag) refresh();
+    }
+  }
+  let events;
+  let lastEvent = 0;
+  function subscribe() {
+    events?.close();
+    lastEvent = 0;
+    if (document.hidden) return;
+    refresh();
+    if (!window.EventSource) return;
+    events = new EventSource(api + "/events");
+    events.onmessage = ({ data }) => {
+      lastEvent = Date.now();
+      pendingRevision = data;
+      if (data !== etag || status.textContent === offline) refresh();
+    };
+    events.onerror = () => { lastEvent = 0; };
+  }
+  subscribe();
+  document.addEventListener("visibilitychange", subscribe);
+  // Some proxies buffer event streams. Keep sharing functional when notifications stop.
+  setInterval(() => {
+    if (Date.now() - lastEvent > 25000) refresh();
+  }, 3000);
+
+  let suggestedName;
+  open.addEventListener("click", () => {
+    form.reset();
+    error.textContent = "";
+    filename.textContent = t("Chưa chọn tệp");
+    suggestedName = "";
+    track.value = $("#resource-track").value;
+    dialog.showModal();
+    form.scrollTop = 0;
+  });
+  close.addEventListener("click", () => dialog.close());
+  cancel.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", (event) => {
+    if (submit.disabled) event.preventDefault();
+  });
+
+  const tooLarge = t("Tệp vượt quá 25 MB. Hãy chọn tệp nhỏ hơn.");
+  const unsupported = t("Hãy chọn tệp PDF hợp lệ hoặc tệp văn bản (.txt, .md) mã hóa UTF-8.");
+  function fileError(selected) {
+    if (!selected) return t("Hãy chọn một tệp để tải lên.");
+    if (!selected.size) return t("Tệp trống. Hãy chọn tệp khác.");
+    if (selected.size > 25 * 1024 ** 2) return tooLarge;
+    if (!/\.(pdf|txt|md)$/i.test(selected.name)) return unsupported;
+    return "";
+  }
+  file.addEventListener("change", () => {
+    const selected = file.files[0];
+    error.textContent = fileError(selected);
+    filename.textContent = selected ? selected.name : t("Chưa chọn tệp");
+    if (!title.value.trim() || title.value === suggestedName) {
+      suggestedName = selected?.name.replace(/\.[^.]*$/, "").replace(/_/g, " ").trim().slice(0, title.maxLength) || "";
+      title.value = suggestedName;
+    }
+  });
+  const failures = {
+    400: t("Kiểm tra lại tên tài liệu, chuyên ngành và tệp đã chọn."),
+    403: t("Trang này chưa được phép đăng tài liệu."),
+    409: t("Tệp này đã có trong thư viện chung."),
+    413: tooLarge,
+    415: unsupported,
+    429: t("Có quá nhiều lượt tải lên. Vui lòng thử lại sau."),
+    507: t("Kho lưu trữ đã đầy. Vui lòng liên hệ quản trị viên."),
+  };
+  function busy(active) {
+    form.querySelector("fieldset").disabled = close.disabled = cancel.disabled = submit.disabled = active;
+    submit.textContent = active ? t("Đang tải lên…") : t("Đăng công khai");
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    error.textContent = fileError(file.files[0]);
+    if (error.textContent) return file.focus();
+    if (!title.value.trim()) {
+      error.textContent = t("Hãy nhập tên tài liệu.");
+      return title.focus();
+    }
+
+    const body = new FormData(form);
+    busy(true);
+    try {
+      const response = await fetch(api, { method: "POST", body, signal: AbortSignal.timeout(120000) });
+      if (failures[response.status]) {
+        error.textContent = failures[response.status];
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const item = asResource(await response.json());
+      entries = [item, ...entries.filter(({ id }) => id !== item.id)];
+      dialog.close();
+      form.reset();
+      status.classList.remove("is-error");
+      status.textContent = t("Đã đăng tài liệu. Mọi người đều có thể tải xuống.");
+      update(entries, true);
+      setTimeout(() => {
+        if (!status.classList.contains("is-error")) status.textContent = "";
+      }, 8000);
+    } catch {
+      error.textContent = t("Chưa xác nhận được kết quả tải lên. Hãy kiểm tra thư viện trước khi thử lại.");
+    } finally {
+      busy(false);
+      if (error.textContent) error.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
