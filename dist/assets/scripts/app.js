@@ -20,6 +20,7 @@ const isPlainClick = (event) =>
   !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 const loaders = {
+  engineering: () => import("./engineering.js").then(({ initEngineering }) => initEngineering),
   maps: () => import("./maps.js").then(({ initMaps }) => initMaps),
   planner: () => import("./planner.js").then(({ initPlannerView }) => initPlannerView),
   projects: () => import("./projects.js").then(({ initProjects }) => initProjects),
@@ -349,7 +350,7 @@ function init() {
     if (view === "projects" && ["track", "content", "q"].some((name) => query.get(name))) {
       fetchModule(document.body.dataset.codes).catch(() => {});
     }
-    Promise.all([loadModel(), loaders[view]()])
+    Promise.all([view === "engineering" ? loadLocale() : loadModel(), loaders[view]()])
       .then(([data, start]) => {
         start(data, context);
         if (moduleSearch) {

@@ -2,3 +2,5 @@
 /build/
 # Bản PDF Olympic AI lưu cục bộ.
 /OlympicAI_Exercise_Book.pdf
+
+/node_modules/

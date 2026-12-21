@@ -175,6 +175,7 @@ datahustle|applied|Newsletter|Data Hustle|https://thedatahustle.substack.com/|B�
   sources(
     "Bổ sung",
     `
+aescratch|ops|Khóa học|AI Engineering from Scratch|https://github.com/rohitg00/ai-engineering-from-scratch|Học từ toán cơ bản đến triển khai hệ thống AI qua bài giảng và mã mẫu của Rohit Ghumare. Mở mục AI Engineering để xem lộ trình từng giai đoạn.
 diamondsdata|ml|Dataset|ggplot2 — Diamonds dataset|https://ggplot2.tidyverse.org/reference/diamonds.html|Tra ý nghĩa carat, cut, color, clarity và giá. Giữ một split và nhóm carat đã xác định trước rồi báo MAE theo nhóm.
 practicepr|ml|Notebook|scikit-learn — Precision–Recall example|https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html|Dùng dữ liệu có nhãn để vẽ đường precision–recall. Chọn điểm quyết định trên dev rồi đánh giá lại trên test.
 practicetransfer|dl|Hướng dẫn|PyTorch — Transfer Learning for Computer Vision|https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html|So fine-tuning với dùng bộ trích đặc trưng cố định. Giữ riêng nguồn ảnh giữa train và test khi áp dụng.

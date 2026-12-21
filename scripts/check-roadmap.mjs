@@ -4,10 +4,16 @@ import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { resourceFilterIds } from "../dist/assets/scripts/resources.js";
 import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
+import { descent } from "../dist/assets/scripts/engineering.js";
+import { checkLibrary } from "./check-engineering.mjs";
+import { engineeringCourse } from "./engineering.mjs";
+import { lessonTitlesVi } from "../dist/assets/content/engineering-titles-vi.js";
 
 globalThis.window = globalThis;
 const root = new URL("../dist/assets/", import.meta.url);
 for (const file of [
+  "content/engineering-data.js",
+  "content/engineering-phases.js",
   "scripts/icons.js",
   "content/roadmap.js",
   "content/guides.js",
@@ -130,6 +136,36 @@ const codeOrders = new Set();
 const codePrefixes = new Set();
 const isHttps = (url) => URL.canParse(url) && new URL(url).protocol === "https:";
 const isText = (value) => typeof value === "string" && value === value.trim();
+const engineering = window.AI_ENGINEERING_SOURCE;
+const course = engineeringCourse(engineering, window.AI_ENGINEERING_PHASES, false);
+checkLibrary(new URL("docs/engineering/", root), engineering, course);
+const lessonIds = new Set();
+if (course.length !== Object.keys(engineering.phases).length || !/^[a-f0-9]{40}$/.test(engineering.revision)) {
+  errors.push("Thiếu giai đoạn hoặc mã phiên bản AI Engineering.");
+}
+for (const { id, modules, project, focus, lessons } of course) {
+  const label = `AI Engineering ${id}`;
+  modules.forEach((key) => needModule(key, label));
+  if (!projectById.has(project)) errors.push(`${label} trỏ tới dự án không tồn tại: ${project}`);
+  if (!lessons.some((lesson) => lesson.id === "AE" + id + focus)) errors.push(`${label} thiếu bài thực hành ${focus}`);
+  for (const lesson of lessons) {
+    if (!/^AE\d{4}$/.test(lesson.id) || lessonIds.has(lesson.id)) errors.push(`${label} sai hoặc trùng mã ${lesson.id}`);
+    if (!/^phases\/\d{2}-[a-z0-9-]+\/\d{2}-[a-z0-9-]+$/.test(lesson.path)
+        || ![lesson.name, lesson.alias].every((s) => isText(s) && s)
+        || !Number.isInteger(lesson.minutes) || lesson.minutes <= 0
+        || [lesson.code, lesson.outputs].some((flag) => typeof flag !== "boolean")) {
+      errors.push(`Kiểm tra dữ liệu ${lesson.id}`);
+    }
+    lessonIds.add(lesson.id);
+  }
+}
+for (const id of Object.keys(lessonTitlesVi)) {
+  if (!lessonIds.has(id)) errors.push(`Tên bài tiếng Việt không khớp với mã bài nào trong mục lục: ${id}`);
+}
+for (const [rate, last] of [[0, 4], [0.5, 0], [1, 4], [1.1, 17.19926784]]) {
+  const weights = descent(rate);
+  if (weights.length !== 9 || Math.abs(weights.at(-1) - last) > 1e-8) errors.push(`Sai kết quả hạ gradient với η = ${rate}`);
+}
 for (const catalog of codeCatalogs) {
   const label = `Kho mã nguồn ${catalog.id}`;
   if (!/^[a-z][a-z0-9-]*$/.test(catalog.id) || codeCatalogIds.has(catalog.id)) errors.push(`${label} có mã lạ hoặc trùng`);
@@ -175,7 +211,7 @@ for (const catalog of codeCatalogs) {
   }
 }
 for (const key of window.AI_LOCALE.contentStrings([
-  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, codeCatalogs,
+  window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, codeCatalogs, window.AI_ENGINEERING_PHASES,
 ])) {
   if (typeof englishContent[key] !== "string" || !englishContent[key].trim()) {
     errors.push(`Thiếu bản dịch tiếng Anh: ${key}`);
@@ -378,6 +414,7 @@ const researchTotal = Object.values(research).reduce((sum, sections) => sum + se
 console.log(`Nghiên cứu chuyên sâu: ${researchTotal} chủ đề trên ${Object.keys(research).length} chuyên ngành`);
 console.log(`Nền tảng chung: ${stages.length} chặng, ${coreOrder.length} học phần`);
 console.log(`Xu thế AI: ${trends.length} bài`);
+console.log(`AI Engineering from Scratch: ${course.length} giai đoạn · ${lessonIds.size} bài học · ${engineering.projects.length} dự án`);
 console.log(`Kho dự án có mã nguồn: ${codeCatalogs.map(({ id, items }) => `${id} ${items.length}`).join(", ")} · tổng ${
   codeCatalogs.reduce((total, { items }) => total + items.length, 0)} dự án`);
 for (const track of tracks) {

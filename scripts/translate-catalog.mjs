@@ -7,6 +7,7 @@ const assets = new URL("../dist/assets/", import.meta.url);
 const catalogFile = new URL("content/content-en.js", assets);
 const window = {};
 for (const name of [
+  "content/engineering-data", "content/engineering-phases",
   "content/roadmap", "content/guides", "content/diagrams", "content/knowledge",
   "content/project-plans", "content/trends", "content/reading", "content/content-en", "scripts/locale",
   ...readdirSync(new URL("content/", assets)).filter((file) => /^code-[\w-]+\.js$/.test(file)).map((file) => `content/${file.slice(0, -3)}`),
@@ -18,7 +19,7 @@ for (const name of [
 const catalog = window.AI_CONTENT_EN;
 const pending = window.AI_LOCALE.contentStrings([
   window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, window.AI_KNOWLEDGE,
-  window.AI_PROJECT_PLANS, window.AI_TRENDS, window.AI_READING, window.AI_CODE_CATALOGS,
+  window.AI_PROJECT_PLANS, window.AI_TRENDS, window.AI_READING, window.AI_CODE_CATALOGS, window.AI_ENGINEERING_PHASES,
 ]).filter((phrase) => !Object.hasOwn(catalog, phrase));
 if (!pending.length) {
   console.log("Tất cả chuỗi nội dung đã có bản dịch tiếng Anh.");

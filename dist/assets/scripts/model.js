@@ -46,7 +46,7 @@ export function createCatalogModel({ roadmap, projectPlans }, { t, html, icons, 
 }
 
 export function createModel(data, catalog) {
-  const { roadmap, guides, mapData, knowledge = {}, trends = [], reading } = data;
+  const { roadmap, guides, mapData, knowledge = {}, trends = [], reading, engineering } = data;
   const { modules, projects, paths } = roadmap;
   const { tracks, esc, t, href, sourceById, sourceAnchor } = catalog;
   const moduleById = byId(modules);
@@ -115,7 +115,7 @@ export function createModel(data, catalog) {
   }
 
   return {
-    ...catalog,
+    ...catalog, engineering,
     detailList, sourceLinks, prerequisiteLinks, withPrerequisites, projectModuleSummary, pathModules, pathSummary,
     modules, projects, paths, guides, guideReading, reading, mapData, knowledge, trends,
     moduleById, projectById, pathById, guideById, trendById, modulesByTrack, dependentsById,

@@ -14,6 +14,7 @@ import { renderResourceCards, resourceCountText, resourcePageSize } from "../dis
 import {
   createEnglishRoutes, createRoutes, interactiveViews, localizedHref, localizedSection, routePath, topicPath,
 } from "../dist/assets/scripts/routes.js";
+import { engineeringCourse, renderEngineering } from "./engineering.mjs";
 import { siteUrlFor } from "./site-config.mjs";
 
 const source = new URL("../dist/", import.meta.url);
@@ -27,11 +28,13 @@ const contentFiles = {
   projectPlans: ["project-plans", "AI_PROJECT_PLANS"],
   reading: ["reading", "AI_READING"],
   trends: ["trends", "AI_TRENDS"],
+  engineering: ["engineering-phases", "AI_ENGINEERING_PHASES"],
 };
 // Mỗi kho dự án có mã nguồn là một tệp code-*.js tự đăng ký vào window.AI_CODE_CATALOGS.
 const codeFiles = readdirSync(new URL("assets/content/", source))
   .filter((file) => /^code-[\w-]+\.js$/.test(file)).map((file) => file.slice(0, -3));
 const window = globalThis.window = {};
+await import(new URL("assets/content/engineering-data.js", source));
 await Promise.all([
   ...[...Object.values(contentFiles).map(([file]) => file), ...codeFiles, "ui-en", "content-en"]
     .map((file) => import(new URL(`assets/content/${file}.js`, source))),
@@ -114,7 +117,8 @@ function readScriptGraph() {
 function modulePreloads(scriptGraph, { view, english, loadsView, loadsKnowledge }) {
   const entries = ["app.js"];
   // Trang tương tác nạp `${view}.js` (xem `loaders` trong app.js), bản dịch giao diện và biểu tượng.
-  if (loadsView) entries.push(`${view}.js`, "locale.js", "icons.js");
+  if (loadsView) entries.push(`${view}.js`, "locale.js");
+  if (loadsView && view !== "engineering") entries.push("icons.js");
   if (loadsKnowledge) entries.push("guide-controls.js", "locale.js");
   const files = new Set();
   const visit = (file) => {
@@ -143,7 +147,7 @@ function findAlias(path, english) {
   };
 }
 
-function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
+function splitCatalog({ roadmap, guides, mapData, projectPlans, reading, engineering }) {
   const { tracks, modules, resources, projects, paths } = roadmap;
   const moduleDetails = {};
   const projectDetails = {};
@@ -162,6 +166,7 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
     },
     details: {
       paths, mapData, reading, moduleDetails, projectDetails,
+      engineering: engineering.map(({ id, modules, project }) => ({ id, modules, project })),
       guides: {
         guides: guides.guides.map(({ id, outcome, project, steps }) => ({
           id, outcome, project, steps: steps.map(({ reading }) => ({ reading })),
@@ -171,8 +176,9 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading }) {
   };
 }
 
-function buildSearch({ knowledge, trends }, english) {
+function buildSearch({ knowledge, trends }, english, course) {
   return {
+    lessons: course.flatMap((phase) => phase.lessons.map(({ id, name, alias }) => [id, name, alias, phase.name])),
     topics: Object.entries(knowledge).flatMap(([track, topics]) => topics.map((topic) => ({
       id: `${track}-${topic.id}`, name: topic.title, track, items: topic.items,
       href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
@@ -187,15 +193,26 @@ function prepareLanguage(english) {
   const catalog = localize(data);
   const model = createModel(catalog, createCatalogModel(catalog, { t, html, icons: window.AI_ICONS, english }));
   const languageCode = english ? "en" : "vi";
+  const course = engineeringCourse(window.AI_ENGINEERING_SOURCE, catalog.engineering, english);
   const codes = compactCatalogs(catalog.codeCatalogs, { t });
-  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english), codes }).map(([name, data]) => {
+  // Dùng chung tiêu đề với thư viện. Giữ tên gốc để tìm dự án ở cả hai ngôn ngữ.
+  if (!english) {
+    const library = JSON.parse(readFileSync(new URL("assets/docs/engineering-vi/library.json", source), "utf8"));
+    const titles = new Map(library.projects.map(p => [p.id, p.title]));
+    for (const item of codes.find(catalog => catalog.id === "ai-engineering").items) {
+      if (!titles.has(item.work)) throw new Error("Thiếu tên dự án tiếng Việt cho " + item.work);
+      item.originalTitle = item.name;
+      item.name = titles.get(item.work);
+    }
+  }
+  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english, course), codes }).map(([name, data]) => {
     const script = `export default ${JSON.stringify(data)};\n`;
     return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
   });
   const assetAttributes = assets.map(({ name, path }) => ` data-${name}="${english ? "../" : ""}${path}"`).join("");
   return {
     english, messages, model, assets, assetAttributes, articles: createArticleViews(model),
-    codeCatalogs: codes,
+    codeCatalogs: codes, course,
     pages: english ? englishRoutes.pages : vietnamesePages,
   };
 }
@@ -210,6 +227,7 @@ function prepareTemplate(template, language, scriptsPath, stylesheet) {
   if (english) {
     template = window.AI_LOCALE.translateMarkup(template, { ...messages, "Dự án": "Projects" })
       .replace('<html lang="vi">', '<html lang="en">')
+      .replace('<span aria-current="true" lang="vi">VI</span>', '<span aria-current="true" lang="en">EN</span>')
       .replace('lang="en" hreflang="en" aria-label="English">EN</a>',
         'lang="vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>')
       .replaceAll('Roadmap<span class="brand-accent"> AI</span>',
@@ -225,6 +243,7 @@ const pageNames = {
   maps: "Sơ đồ lộ trình AI",
   table: "Bảng học phần",
   paths: "Hướng học theo vai trò",
+  engineering: "AI Engineering from Scratch",
   projects: "Dự án thực hành",
   trends: "Xu thế AI",
   resources: "Tài liệu học AI",
@@ -283,6 +302,9 @@ function pageContent(language, path, route) {
   } else if (view === "maps") {
     const showsStages = path === "so-do/chang-nen-tang" || path === "so-do/dong-thoi-gian";
     slots["map-content"] = showsStages ? renderMapStages(model) : "";
+  } else if (view === "engineering") {
+    description = t("Tự viết mã, chạy thử và đánh giá các hệ thống AI, từ mô hình học máy đến ứng dụng LLM và AI agent.");
+    slots.engineering = renderEngineering(model, language.course, window.AI_ENGINEERING_SOURCE);
   } else if (view === "projects") {
     const { codeCatalogs } = language;
     const codeTotal = codeCatalogs.reduce((total, { items }) => total + items.length, 0);
@@ -526,6 +548,7 @@ function serve() {
   const types = {
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".pdf": "application/pdf",
     ".png": "image/png",

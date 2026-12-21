@@ -18,8 +18,8 @@ const external = 'target="_blank" rel="noopener noreferrer"';
 export function compactCatalogs(catalogs, { t }) {
   return catalogs.map(({ id, short, icon, groups, items }) => ({
     id, short, icon, groups,
-    items: items.map(({ id, group, name, note, meta, tags, stage, links }) => ({
-      id, group, name, note, meta, tags: stage ? [...tags, t(stage)] : tags, links,
+    items: items.map(({ id, group, name, note, meta, tags, stage, links, work }) => ({
+      id, group, name, note, meta, work, tags: stage ? [...tags, t(stage)] : tags, links,
     })),
   }));
 }
@@ -34,7 +34,7 @@ function codeHost(url) {
 const itemTexts = new WeakMap();
 function itemText(catalog, group, item) {
   if (!itemTexts.has(item)) {
-    itemTexts.set(item, searchable([catalog.short, group.name, item.id, item.name, item.note, item.meta, ...item.tags].join(" ")));
+    itemTexts.set(item, searchable([catalog.short, group.name, item.id, item.name, item.originalTitle, item.note, item.meta, ...item.tags].join(" ")));
   }
   return itemTexts.get(item);
 }
@@ -60,10 +60,11 @@ function renderCard({ esc, t }, item) {
   const tags = item.tags.map((tag) => `<span class="source-tag">${esc(tag)}</span>`).join("");
   const [main, extra] = item.links;
   const label = t(linkLabels[main.kind][0]);
+  const guide = item.work && `<a class="code-alt" href="ai-engineering/?work=${encodeURIComponent(item.work)}">${t("Hướng dẫn")} →</a>`;
   const second = extra
     ? `<a class="code-alt" href="${esc(extra.url)}" ${external} aria-label="${esc(`${t(linkLabels[extra.kind][1])}: ${item.name}`)}">${
       esc(t(linkLabels[extra.kind][1]))}</a>`
-    : `<span class="code-host">${esc(codeHost(main.url))}</span>`;
+    : guide || `<span class="code-host">${esc(codeHost(main.url))}</span>`;
   return `<article class="card code-card">${tags ? `<div class="resource-tags">${tags}</div>` : ""}<h3>${esc(item.name)}</h3>${
     item.note ? `<p>${esc(item.note)}</p>` : ""}<div class="card-meta"><span class="lesson-id">${item.id}</span>${
     item.meta ? ` · ${esc(item.meta)}` : ""}</div><div class="card-footer"><a class="button secondary" href="${esc(main.url)}" ${external} ` +

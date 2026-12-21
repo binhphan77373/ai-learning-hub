@@ -42,7 +42,7 @@ for (const path of [...pages, "404.html"]) {
   for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|data-src|action)="([^"]+)"/g)) {
     checkLink(path, base, href);
   }
-  for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search)="([^"]+)"/g)) {
+  for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search|codes)="([^"]+)"/g)) {
     checkLink(path, base, asset);
   }
   for (const [, link] of markup.matchAll(/<meta property="og:(?:url|image)" content="([^"]+)"/g)) {
@@ -77,6 +77,31 @@ const oldProject = legacyPath("#du-an/p39");
 assert.equal(oldProject, "du-an/P39");
 for (const english of [false, true]) {
   const prefix = english ? "en/" : "";
+  const libraryDir = english ? "assets/docs/engineering/" : "assets/docs/engineering-vi/";
+  const library = JSON.parse(readFileSync(join(output, libraryDir + "library.json"), "utf8"));
+  assert.equal(library.locale ?? "en", english ? "en" : "vi");
+  for (const name of ["resources", ...library.projects.map(p => "project-" + p.id), ...library.practice.map(p => "practice-" + p.id)]) {
+    assert.ok(files.has(libraryDir + name + ".json"), name);
+  }
+  const course = readFileSync(join(output, prefix, "ai-engineering/index.html"), "utf8");
+  assert.ok(course.includes(english ? 'aria-current="true" lang="en">EN</span>' : 'aria-current="true" lang="vi">VI</span>'));
+  assert.ok(course.includes(english ? 'hreflang="vi" aria-label="Tiếng Việt">VI</a>' : 'hreflang="en" aria-label="English">EN</a>'));
+  const kit = english ? "../assets/docs/ai-engineering-labs.en.zip" : "assets/docs/ai-engineering-labs.zip";
+  assert.ok(course.includes(`download href="${kit}"`), kit);
+  const total = Number(course.match(/id="ae-meter"[^>]+max="(\d+)"/)?.[1]);
+  assert.ok(total > 0 && course.includes(english ? "20 phases" : "20 giai đoạn"));
+  const lessonIds = [...course.matchAll(/id="name-(AE\d{4})"/g)].map(([, id]) => id);
+  assert.equal(lessonIds.length, total);
+  assert.ok(course.includes('id="ae-reader"') && course.includes(library.revision));
+  assert.ok(course.includes('data-library="' + (english ? "../" : "") + libraryDir + '"'));
+  for (const id of lessonIds) assert.ok(files.has(libraryDir + id + ".json"), id);
+  assert.equal((course.match(/class="ae-quiz-link"/g) ?? []).length, 392);
+  assert.equal(new Set(lessonIds).size, total);
+  assert.ok(course.includes('id="name-AE1306"') && course.includes(english ? "Download Python" : "Tải mã Python"));
+  assert.ok(course.includes('href="' + localizedHref("hoc-phan/AG02/", english) + '"'));
+  assert.ok(course.includes('href="' + localizedHref("du-an/P31/", english) + '"'));
+  const projectPage = readFileSync(join(output, prefix, localizedHref("du-an/", english), "index.html"), "utf8");
+  assert.ok(projectPage.includes('id="catalog-ai-engineering"'));
   assert.ok(files.has(`${prefix}${localizedHref(oldProject, english)}/index.html`), "Thiếu trang đích của liên kết dự án cũ.");
   for (const [route, heading, link] of [
     ["so-do/chang-nen-tang", "stages-title", "bang-hoc/?path=core"],

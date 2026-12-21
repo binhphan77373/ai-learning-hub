@@ -1,7 +1,7 @@
 import { moduleHref, projectHref } from "./routes.js";
 import { matches, rankMatches, searchable, searchIndex, searchTerms } from "./search-utils.js";
 
-export function createSearch(model, { $, onModule }, { topics, trends }) {
+export function createSearch(model, { $, onModule }, { topics, trends, lessons }) {
   const { t, esc, href, icon, tracks, modules, projects, resources, trackById, moduleIndex, projectIndex, resourceIndex, sourceUrl } = model;
   const topicList = topics;
   const topicIndex = searchIndex(topicList,
@@ -17,12 +17,17 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
   // Dự án trong các kho mã nguồn ở cuối trang Dự án thực hành; kết quả mở thẳng liên kết đầu của dự án.
   // Dữ liệu này đến sau qua addCodes() để ô tìm kiếm mở được ngay.
   const codeType = { kind: "code", title: t("Dự án có mã nguồn"), items: [], index: () => new Map(), limit: 4 };
+  const lessonItems = lessons.map(([id, name, alias, phase]) => ({ id, name, aliases: [alias], phase }));
+  const lessonIndex = searchIndex(lessonItems, ({ id, name, aliases }) =>
+    [id, name, ...aliases, "AI Engineering from Scratch"].join(" "),
+  );
   const searchTypes = [
     { kind: "track", title: t("Chuyên ngành"), items: tracks, index: trackIndex, limit: 5 },
     { kind: "module", title: t("Học phần"), items: modules, index: moduleIndex, limit: 8 },
     { kind: "topic", title: t("Chủ đề"), items: topicList, index: topicIndex, limit: 5 },
     { kind: "project", title: t("Dự án"), items: projects, index: projectIndex, limit: 4 },
     { kind: "trend", title: t("Xu thế AI"), items: trends, index: trendIndex, limit: 4 },
+    { kind: "lesson", title: "AI Engineering", items: lessonItems, index: lessonIndex, limit: 4 },
     codeType,
     { kind: "resource", title: t("Tài liệu"), items: resources, index: resourceIndex, limit: 6 },
   ];
@@ -77,6 +82,9 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
       const content = `<span class="search-option-icon tone-${track.tone}">${icon(module ? track.icon : "flask")}</span>${text(code(item.id, item.name), detail)}`;
       const destination = module ? moduleHref(item.id) : projectHref(item.id);
       return `<a ${attributes} data-search-${kind}="${item.id}" href="${href(destination)}">${content}</a>`;
+    }
+    if (kind === "lesson") {
+      return `<a ${attributes} href="ai-engineering/?lesson=${item.id}"><span class="search-option-icon">${icon("terminal")}</span>${text(code(item.id, item.name), item.phase)}</a>`;
     }
     if (kind === "code") {
       return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon(item.icon)}</span>${text(code(item.id, item.name), item.detail)}${icon("external")}</a>`;
@@ -212,10 +220,10 @@ export function createSearch(model, { $, onModule }, { topics, trends }) {
   function addCodes(codeCatalogs) {
     codeType.items = codeCatalogs.flatMap(({ short, icon: codeIcon, groups, items }) => {
       const groupName = new Map(groups.map(({ id, name }) => [id, name]));
-      return items.map(({ id, group, name, note, meta, tags, links }) => ({
+      return items.map(({ id, group, name, originalTitle, note, meta, tags, links }) => ({
         id, name, url: links[0].url, icon: codeIcon,
         detail: [short, groupName.get(group), ...tags].join(" · "),
-        text: [id, name, note, meta, ...tags].join(" "),
+        text: [id, name, originalTitle, note, meta, ...tags].join(" "),
       }));
     });
     codeType.index = searchIndex(codeType.items, (code) => `${code.text} ${code.detail}`);

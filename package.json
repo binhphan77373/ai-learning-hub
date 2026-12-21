@@ -9,5 +9,10 @@
     "check": "node scripts/check-roadmap.mjs",
     "check:build": "node scripts/check-site.mjs",
     "translate:en": "node scripts/translate-catalog.mjs"
+  },
+  "devDependencies": {
+    "beautiful-mermaid": "1.1.3",
+    "katex": "0.19.1",
+    "markdown-it": "15.2.0"
   }
 }

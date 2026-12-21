@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="assets/styles/route-plan.css" />
     <link rel="stylesheet" href="assets/styles/ui.css" />
     <link rel="stylesheet" href="assets/styles/trends.css" />
+    <link rel="stylesheet" href="assets/styles/engineering.css" />
     <link rel="stylesheet" href="assets/styles/guide-research.css" />
     <script type="module" src="assets/scripts/app.js"></script>
   </head>
@@ -55,7 +56,10 @@
             <span data-icon="search"></span><span class="search-trigger-text">Tìm kiến thức</span
             ><kbd id="search-shortcut">Ctrl K</kbd>
           </button>
-          <a href="en/" id="language-switch" class="language-switch" lang="en" hreflang="en" aria-label="English">EN</a>
+          <span class="language-picker">
+            <span aria-current="true" lang="vi">VI</span>
+            <a href="en/" id="language-switch" class="language-switch" lang="en" hreflang="en" aria-label="English">EN</a>
+          </span>
         </div>
         <div class="main-nav-frame">
           <button type="button" class="nav-scroll" data-nav-scroll="-1" aria-controls="main-nav" aria-label="Cuộn menu sang trái" hidden>
@@ -66,6 +70,7 @@
             <a href="so-do/" data-view="maps">Sơ đồ</a>
             <a href="xu-the/" data-view="trends">Xu thế AI</a>
             <a href="huong-hoc/" data-view="paths">Hướng học</a>
+            <a href="ai-engineering/" data-view="engineering">AI Engineering</a>
             <a href="du-an/" data-view="projects">Dự án</a>
             <a href="tai-lieu/" data-view="resources">Tài liệu</a>
             <a href="bang-hoc/" data-view="table">Bảng học phần</a>
@@ -286,6 +291,12 @@
 
       <!-- /view -->
 
+      <!-- view:engineering -->
+      <section id="engineering-view" class="view library-view" aria-labelledby="engineering-title">
+        <!-- slot:engineering -->
+      </section>
+      <!-- /view -->
+
       <!-- view:projects -->
       <section id="projects-view" class="view library-view" aria-labelledby="projects-title">
         <div class="page-intro roadmap-pet-host">
@@ -297,6 +308,7 @@
             và các bước làm nếu đã có kế hoạch.
           </p>
           <p class="intro-link"><!-- slot:code-link --></p>
+          <p class="intro-link"><a href="ai-engineering/">Xem lộ trình AI Engineering from Scratch</a></p>
         </div>
         <div class="library-filters" data-view-controls hidden>
           <label class="search-field">
@@ -462,6 +474,7 @@
         <a href="so-do/">Sơ đồ</a>
         <a href="xu-the/">Xu thế AI</a>
         <a href="huong-hoc/">Hướng học</a>
+        <a href="ai-engineering/">AI Engineering</a>
         <a href="du-an/">Dự án</a>
         <a href="tai-lieu/">Tài liệu</a>
         <a href="bang-hoc/">Bảng học phần</a>

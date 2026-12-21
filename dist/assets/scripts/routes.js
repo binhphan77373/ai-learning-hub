@@ -4,13 +4,14 @@ export const sections = {
   "ke-hoach": "planner",
   "so-do": "maps",
   "huong-hoc": "paths",
+  "ai-engineering": "engineering",
   "du-an": "projects",
   "tai-lieu": "resources",
   "bang-hoc": "table",
   "xu-the": "trends",
 };
 
-export const interactiveViews = new Set(["planner", "maps", "projects", "resources", "table"]);
+export const interactiveViews = new Set(["engineering", "planner", "maps", "projects", "resources", "table"]);
 export const topicPath = (topic, english) => `kien-thuc/${english ? topic.englishId : topic.id}`;
 export const projectHref = (id) => `du-an/${id}/`;
 export const moduleHref = (id) => `hoc-phan/${id}/`;

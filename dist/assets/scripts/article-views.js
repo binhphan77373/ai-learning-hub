@@ -181,6 +181,11 @@ export function createArticleViews(model) {
     );
   }
 
+  function engineeringLinks(id) {
+    return model.engineering.filter((phase) => phase.project === id || phase.modules.includes(id))
+      .map((phase) => html`<a class="button secondary" href="ai-engineering/?phase=${phase.id}">${icon("terminal")} AI Engineering · ${phase.id}</a>`).join("");
+  }
+
   function renderProjectPage(id) {
     const project = projectById.get(id);
     const track = trackById.get(project.track);
@@ -218,6 +223,7 @@ export function createArticleViews(model) {
               : html`<h2>Đề bài thực hành</h2>${detailList(projectOutcomes(project))}`
           }
           ${projectSources(project)}
+          <div class="detail-actions">${engineeringLinks(id)}</div>
         </section>
         <aside class="guide-aside" aria-label="Thông tin dự án">
           <section><h2>Học phần yêu cầu trực tiếp</h2>
@@ -386,6 +392,7 @@ export function createArticleViews(model) {
       <div class="detail-actions">
         <a class="button secondary" href="${href(`so-do/tien-quyet/${module.id}/`)}" data-close-detail>${icon("network")} Xem sơ đồ tiên quyết</a>
         <a class="button secondary" href="${href(`chuyen-nganh/${track.id}/`)}" data-close-detail>${icon("book")} Hướng dẫn chuyên ngành</a>
+        ${engineeringLinks(id)}
       </div>
       ${detailList(fields)}${sourceLinks(module.refs, undefined, standalone ? 2 : 3)}
     `;

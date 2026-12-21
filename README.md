@@ -29,6 +29,36 @@
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.
 
+## AI Engineering from Scratch
+
+Mở **AI Engineering** trên thanh điều hướng để xem 542 bài học trong 20 giai đoạn. Chọn **VI** để đọc bản dịch tiếng Việt hoặc **EN** để đọc bản gốc tiếng Anh. Ngôn ngữ áp dụng cho nội dung bài, trắc nghiệm, gợi ý, lời giải thích và hướng dẫn dự án. Khi đổi ngôn ngữ, trang giữ nguyên bài học hoặc bước dự án đang mở. Bài nào có mã mẫu hoặc tệp tham khảo sẽ có liên kết đi kèm. Trình duyệt lưu tiến độ và kết quả làm bài trên thiết bị, dùng chung cho cả hai ngôn ngữ trên cùng tên miền.
+
+- **Học theo mục tiêu** với 13 lộ trình. Mỗi lộ trình giữ thứ tự học riêng, có liên kết đến các bài tự chọn và dự án liên quan nếu có. Bạn có thể gửi đường dẫn của bài đang đọc cho người khác.
+- **Tự kiểm tra** bằng cách chọn bộ lọc “Có trắc nghiệm”. Có 392 bộ với 2.358 câu hỏi ở mỗi ngôn ngữ, trong đó 1.847 câu kèm giải thích. Chọn đáp án cho từng câu rồi bấm “Chấm bài”. Khi đổi VI/EN trong cùng thẻ trình duyệt, bạn vẫn giữ được các lựa chọn chưa chấm nếu trình duyệt cho phép lưu dữ liệu phiên. Nút “Làm lại” xóa kết quả của bộ hiện tại.
+- **Viết mã** với 51 bài tập Python. Mỗi bài có đề, mã khởi đầu, gợi ý và lời giải. Chạy mã và kiểm thử trên máy theo hướng dẫn trong kho nguồn.
+- **Tra cứu thêm** trong thư viện chứng chỉ, câu hỏi phỏng vấn, tài liệu ngắn, sổ tay và công cụ AI. Các liên kết này và hình tương tác của tác giả cần kết nối Internet.
+- **Thử ngay** với ba mức tốc độ học 0,5, 1 và 1,1. Quan sát đường biểu diễn trọng số và giải thích vì sao giá trị hàm mất mát sau tám bước khác nhau ở mỗi mức.
+- **Chạy ngoại tuyến** với [gói tiếng Việt](dist/assets/docs/ai-engineering-labs.zip) hoặc [gói tiếng Anh](dist/assets/docs/ai-engineering-labs.en.zip). Cả hai gói đều có sáu ví dụ Python 3.11 trở lên và các kiểm thử cho MCP và agent. Bạn có thể xem trước hướng dẫn bằng [tiếng Việt](docs/ai-engineering.md) hoặc [tiếng Anh](docs/ai-engineering.en.md).
+- **Tìm bài theo chủ đề** bằng mã bài, tên tiếng Việt hoặc tên tiếng Anh. Thử tìm `AE1001` để học cách tách token, `AE1306` để tìm hiểu MCP, `AE1401` để viết vòng lặp cho agent hoặc `AE1701` để so sánh các phương án triển khai. Mỗi giai đoạn đều có liên kết đến các học phần và dự án liên quan.
+- **Làm dự án** trong mục “Dự án từng bước” hoặc mở liên kết “Hướng dẫn” trên thẻ dự án. Có 79 dự án với 326 bước, kèm liên kết đến mã khởi đầu, kiểm thử và lời giải.
+
+### Nguồn và cách cập nhật
+
+Nội dung gốc lấy từ [rohitg00/ai-engineering-from-scratch tại 3372635](https://github.com/rohitg00/ai-engineering-from-scratch/tree/33726353c8f555baa3bc2800ae3e5a920983af5a) theo [giấy phép MIT](dist/assets/docs/ai-engineering-LICENSE.txt). Trình duyệt chỉ tải học liệu đang mở từ `dist/assets/docs/engineering-vi/` (VI) hoặc `dist/assets/docs/engineering/` (EN). Bản tiếng Việt được dịch bằng EnViT5 trên máy cục bộ và đã biên tập một phần. Mã nguồn, lệnh trong khối mã, công thức toán và địa chỉ liên kết được giữ nguyên. Tài liệu bên ngoài có thể bằng tiếng Anh. Khi tắt JavaScript, tên bài trong mục lục vẫn liên kết đến bản gốc trên GitHub.
+
+Bản dựng và máy chủ cục bộ dùng dữ liệu đã lưu. Chỉ bước nhập học liệu cần cài các thư viện trong `devDependencies` để dựng Markdown, công thức và sơ đồ. Để nhập lại từ một bản Git cục bộ, chạy các lệnh sau trong thư mục dự án này.
+
+```bash
+npm ci --ignore-scripts
+node scripts/import-engineering.mjs /path/to/ai-engineering-from-scratch
+```
+
+Lệnh nhập chỉ cập nhật học liệu gốc trong `engineering/`. Khi thay đổi phiên bản nguồn, hãy cập nhật các tệp tiếng Việt tương ứng trong `engineering-vi/`, giữ nguyên mã bài, thứ tự lựa chọn và chỉ số đáp án. Trong `library.json`, giữ `locale` là `vi`, đồng bộ `revision` với bản gốc và lưu tên tiếng Anh ở `originalTitle` để hỗ trợ tìm kiếm. Chạy `npm run check` để đối chiếu hai bộ học liệu trước khi dựng trang.
+
+Khi nhập dữ liệu, tập lệnh đối chiếu hai mục lục, thời lượng trong `ROADMAP.md`, tệp bài học và trạng thái `ready` của dự án. Khi thời lượng khác nhau, trình nhập dùng số phút ghi trong từng bài ở `docs/en.md`. Bản hiện tại có 80 bài khác bảng tổng hợp. Các tiêu đề tiếng Việt đã biên tập nằm riêng trong `engineering-titles-vi.js` để tránh bị ghi đè khi cập nhật. Người học vẫn tìm được bài bằng tên trong mục lục gốc.
+
+Nếu số bài, câu hỏi hoặc dự án thay đổi, đối chiếu với nguồn trước khi cập nhật mốc trong `scripts/check-engineering.mjs` và `scripts/check-site.mjs`. Khi nguồn thay đổi, rà lại tiêu đề, bài tập trong `engineering-phases.js`, nhóm dự án trong `code-ai-engineering.js` và bản dịch. Gói ngoại tuyến dùng một phiên bản mã nguồn cố định để các lệnh trong hướng dẫn khớp với ví dụ. Có thể tạo lại gói bằng `python3 scripts/pack-engineering.py /path/to/ai-engineering-from-scratch` nếu bản Git chứa commit đã chọn.
+
 ## Xem trước giao diện
 
 | [Sơ đồ tiên quyết](https://binhphan77373.github.io/ai-learning-hub/en/diagrams/prerequisites/ML01/chain/) | [Lộ trình cá nhân](https://binhphan77373.github.io/ai-learning-hub/ke-hoach/?goal=mleng&scope=lean) |
