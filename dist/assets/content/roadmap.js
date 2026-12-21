@@ -31,10 +31,17 @@ window.ROADMAP = (() => {
   }));
 
   const resources = [];
+  // @YYYY-MM-DD là ngày thêm vào thư viện cho các dòng tiếp theo, tới mốc mới.
+  // Với dữ liệu cũ, lấy ngày đầu tiên mã tài liệu xuất hiện trong lịch sử Git.
   function sources(origin, raw) {
+    let addedOn;
     for (const line of raw.trim().split("\n")) {
+      if (line.startsWith("@")) {
+        addedOn = line.slice(1);
+        continue;
+      }
       const [id, track, kind, name, url, note = "", aliases] = line.split("|");
-      const source = { id, track, kind, name, url, note, origin };
+      const source = { id, track, kind, name, url, note, origin, addedOn };
       // Tên tra cứu dùng chung cho cả hai ngôn ngữ, kể cả khi người đọc đổi VI/EN.
       if (aliases) source.aliases = aliases.split("; ");
       resources.push(source);
@@ -43,15 +50,18 @@ window.ROADMAP = (() => {
   sources(
     "Bổ sung",
     `
+@2026-12-22
 clreading|ml|Tài liệu|Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)|assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf|Tài liệu học liên tục của AI VIET NAM (2026), 57 trang, tiếng Việt. Xem các phương pháp hạn chế quên ở trang 7–25 và thí nghiệm TRACE ở trang 37–46.|Học liên tục; Tổng quan & Định hướng nghiên cứu; Nguyễn Hoàng Nguyên; Trần Hoàng Duy; Phạm Thị Quỳnh Trang; ML14; P41
 `,
   );
   sources(
     "Nguồn ban đầu",
     `
+@2026-12-08
 llmtoolkit|llm|Repo|LLM Engineer Toolkit|https://github.com/KalyanKS-NLP/llm-engineer-toolkit|Tra hơn 120 thư viện theo tác vụ, từ chạy mô hình trên máy cá nhân đến đánh giá và triển khai dịch vụ LLM.
 agentprojects500|agents|Repo|500 AI Agents Projects|https://github.com/ashishpatel26/500-AI-Agents-Projects|Tìm ý tưởng đồ án theo ngành hoặc framework. Kho tổng hợp hơn 500 dự án và ví dụ ứng dụng, kèm hướng dẫn và liên kết mã nguồn.
 shrinkanything|base|Repo|Shrink Anything|https://github.com/EL4CTEO/shrink-anything|Tìm mã, tệp, thư viện và tài nguyên dư thừa. Dùng bộ kiểm thử của dự án để quyết định giữ hay hoàn tác từng thay đổi.
+@2026-11-29
 gallerydiamond|ml|Repo|AI Project Gallery — Diamond Price Prediction|https://github.com/KalyanM45/Diamond-Price-Prediction|Xem bố cục từ tiền xử lý, huấn luyện đến dự đoán. Dùng P36 để tự lập baseline và kiểm tra độ lệch ở nhóm kim cương ít gặp.
 gallerymovie|applied|Repo|AI Project Gallery — Movie Recommendation System|https://github.com/KalyanM45/End-to-End-Movie-Recommendation-System|Xem app và cách biểu diễn danh sách phim. Đo chất lượng trên split theo thời gian nếu dùng làm ví dụ trình bày P32.
 gallerypdf|rag|Repo|AI Project Gallery — DocGenius|https://github.com/KalyanM45/DocGenius-Revolutionizing-PDFs-with-AI|Xem ứng dụng hỏi đáp PDF. Khi làm P06, bổ sung tập câu hỏi giữ riêng, trích dẫn có thể đối chiếu và ca thiếu bằng chứng.
@@ -184,7 +194,9 @@ datahustle|applied|Newsletter|Data Hustle|https://thedatahustle.substack.com/|B�
   sources(
     "Bổ sung",
     `
+@2026-12-21
 aescratch|ops|Khóa học|AI Engineering from Scratch|https://github.com/rohitg00/ai-engineering-from-scratch|Học từ toán cơ bản đến triển khai hệ thống AI qua bài giảng và mã mẫu của Rohit Ghumare. Mở mục AI Engineering để xem lộ trình từng giai đoạn.
+@2026-11-29
 diamondsdata|ml|Dataset|ggplot2 — Diamonds dataset|https://ggplot2.tidyverse.org/reference/diamonds.html|Tra ý nghĩa carat, cut, color, clarity và giá. Giữ một split và nhóm carat đã xác định trước rồi báo MAE theo nhóm.
 practicepr|ml|Notebook|scikit-learn — Precision–Recall example|https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html|Dùng dữ liệu có nhãn để vẽ đường precision–recall. Chọn điểm quyết định trên dev rồi đánh giá lại trên test.
 practicetransfer|dl|Hướng dẫn|PyTorch — Transfer Learning for Computer Vision|https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html|So fine-tuning với dùng bộ trích đặc trưng cố định. Giữ riêng nguồn ảnh giữa train và test khi áp dụng.
@@ -194,9 +206,11 @@ practiceforecast|applied|Notebook|scikit-learn — Lagged features for time seri
 practiceforecastmetric|applied|Sách|Forecasting: Principles and Practice — Forecast accuracy|https://otexts.com/fpp3/accuracy.html|Chọn thước đo phù hợp dữ liệu có giá trị nhỏ hoặc có nhiều chuỗi. Đo lỗi trên phần dữ liệu giữ riêng.
 practicewhisper|audio|Repo|Whisper — mã transcribe.py|https://github.com/openai/whisper/blob/main/whisper/transcribe.py|Xem luồng chia đoạn, decode và xử lý timestamp. So đầu ra giữa hai cách cắt trước khi thêm diarization.
 practicelibrispeech|audio|Dataset|OpenSLR — LibriSpeech|https://www.openslr.org/12|Corpus đọc thành tiếng có transcript. Chọn tập con cho ASR. Dùng dữ liệu có nhãn người nói chồng lấn riêng để đo diarization.
+@2026-11-30
 fleursvi|audio|Dataset|Google — FLEURS tiếng Việt|https://huggingface.co/datasets/google/fleurs|Dùng cấu hình vi_vn và split có sẵn để đánh giá lời đọc tiếng Việt. Giấy phép CC BY 4.0.
 amimeetings|audio|Dataset|AMI Meeting Corpus|https://huggingface.co/datasets/edinburghcstr/ami|Dùng bản ghi cùng một cuộc họp và các mốc begin_time, end_time, speaker_id tương ứng. Đối chiếu nhãn trước khi chấm đoạn chồng giọng.
 musan|audio|Dataset|OpenSLR — MUSAN|https://www.openslr.org/17/|Có nhạc, giọng nói và nhiễu. Chọn tệp từ nhóm noise để tạo bài thử trộn nhiễu ở SNR cố định.
+@2026-11-29
 practicestrict|cv|Hướng dẫn|Pydantic — Strict Mode|https://pydantic.dev/docs/validation/latest/concepts/strict_mode/|Kiểm tra những trường số và định dạng bắt buộc. Khai báo rõ khi nào cho phép giá trị null và test trường hợp coercion.
 practicegptcode|llm|Repo|LLMs from Scratch — gpt_train.py|https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_train.py|Xem mã train dạng script sau khi thử notebook. Thu nhỏ cấu hình để thử checkpoint và data loader trên tài nguyên hiện có.
 practicerecleak|applied|Paper|A Critical Study on Data Leakage in Recommender System Offline Evaluation|https://arxiv.org/abs/2010.11060|Đọc vai trò của mốc thời gian toàn cục và chỉ dùng tương tác có sẵn tại thời điểm gợi ý.
@@ -248,18 +262,24 @@ onnxquant|sys|Hướng dẫn|ONNX Runtime — Model quantization|https://onnxrun
 executorch|sys|Hướng dẫn|PyTorch — ExecuTorch|https://docs.pytorch.org/executorch/stable/index.html|Export model, chọn backend và chạy ví dụ trên thiết bị mục tiêu.
 mlperf|sys|Benchmark|MLCommons — MLPerf Inference|https://docs.mlcommons.org/inference/|Hiểu cách định nghĩa workload, kịch bản inference và mục tiêu độ trễ.
 wav2vec|audio|Paper|wav2vec 2.0|https://arxiv.org/abs/2006.11477|Biểu diễn tự giám sát và fine-tuning ASR.
+@2026-11-30
 whisperpaper|audio|Paper|Whisper — Robust Speech Recognition via Large-Scale Weak Supervision|https://arxiv.org/abs/2212.04356|Đọc kiến trúc encoder–decoder đa ngôn ngữ, token điều khiển tác vụ và timestamp.
 conformer|audio|Paper|Conformer|https://arxiv.org/abs/2005.08100|Đọc cách kết hợp convolution và attention trong encoder nhận dạng giọng nói.
 rnnt|audio|Paper|Sequence Transduction with Recurrent Neural Networks|https://arxiv.org/abs/1211.3711|Đọc mục tiêu RNN-T và cách mô hình hóa phân bố trên các chuỗi đầu ra có độ dài thay đổi.
 whisperfinetune|audio|Hướng dẫn|Hugging Face — Fine-Tune Whisper for Multilingual ASR|https://huggingface.co/blog/fine-tune-whisper|Tham khảo preprocessing, padding, collator và đánh giá cho mô hình encoder–decoder.
 specaugment|audio|Paper|SpecAugment|https://arxiv.org/abs/1904.08779|Đọc time masking và frequency masking trên đặc trưng âm thanh. Giữ tập test gốc khi thử augmentation.
+@2026-11-29
 jiwer|audio|Công cụ|JiWER|https://github.com/jitsi/jiwer|Tính WER/CER, thống kê thay thế, chèn và bỏ.
 pyaudio|audio|Repo|pyannote.audio|https://github.com/pyannote/pyannote-audio|Diarization và vùng giọng nói chồng lấn. Kiểm tra quyền truy cập model.
+@2026-11-30
 pyannoteeval|audio|Hướng dẫn|pyannote.metrics — Diarization|https://pyannote.github.io/pyannote-metrics/reference.html#diarization|Định nghĩa DER, các thành phần lỗi, vùng chấm điểm, collar và cách chấm đoạn chồng giọng.
+@2026-11-29
 speecht5|audio|Hướng dẫn|Hugging Face — SpeechT5|https://huggingface.co/docs/transformers/model_doc/speecht5|Đọc quy trình sinh mel và vocoder. Dùng giọng mẫu được cấp phép.
+@2026-11-30
 vits|audio|Paper|VITS — End-to-End Text-to-Speech|https://arxiv.org/abs/2106.06103|Đọc mô hình TTS đầu cuối, cơ chế căn chỉnh và mô hình hóa độ dài phát âm.
 mmsttsvi|audio|Model card|Meta — MMS-TTS tiếng Việt|https://huggingface.co/facebook/mms-tts-vie|Checkpoint tiếng Việt kiến trúc VITS để làm đối chứng. Model card ghi giấy phép CC BY-NC 4.0.
 ttsmos|audio|Tiêu chuẩn|ITU-T P.800.2 — Mean Opinion Score|https://www.itu.int/itu-t/recommendations/rec.aspx?id=12973|Xem thông tin cần công bố cùng MOS, gồm quy trình chấm và điều kiện thử.
+@2026-11-29
 cs224w|graph|Khóa học|Stanford CS224W — Machine Learning with Graphs|https://web.stanford.edu/class/cs224w/|Học graph features, embedding, message passing và tham chiếu bài giảng.
 sage|graph|Paper|GraphSAGE|https://snap.stanford.edu/graphsage/|Inductive node embeddings và neighbor sampling.
 ogb|graph|Dataset|Open Graph Benchmark|https://ogb.stanford.edu/|Đọc split, evaluator và metric cho node hoặc link prediction.
@@ -282,9 +302,11 @@ visionnotes|cv|Khóa học|Stanford CS231n — Course Notes|https://cs231n.githu
 cs231a|cv|Khóa học|Stanford CS231A — 3D Vision|https://web.stanford.edu/class/cs231a/syllabus.html|Xếp thứ tự camera models, calibration, epipolar geometry và reconstruction.
 gazros|robot|Hướng dẫn|Gazebo Harmonic — Installing Gazebo with ROS|https://gazebosim.org/docs/harmonic/ros_installation/|Kiểm tra cặp phiên bản Gazebo/ROS và cài bridge tương ứng.
 navsetup|robot|Hướng dẫn|Nav2 — First-Time Robot Setup|https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/|Chuẩn bị TF, odometry, sensor và footprint trước khi cấu hình planner.
+@2026-12-12
 nav2quickstart|robot|Hướng dẫn|Nav2 Quickstart (ROS 2 Jazzy)|https://docs.nav2.org/jazzy/getting_started/quickstart/quickstart/|Cài gói Nav2 và mô phỏng TurtleBot 3 rồi chạy ros2 launch nav2_bringup tb3_simulation_launch.py. Đặt pose ban đầu trong RViz và gửi một điểm đích.
 nav2bringup|robot|Repo|Nav2 Bringup (ROS 2 Jazzy)|https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_bringup|Dùng tb3_simulation_launch.py và nav2_params.yaml làm mẫu cho launch và cấu hình điều hướng của P04.
 nav2turtlebot|robot|Repo|Gazebo Harmonic — Nav2 Minimal TurtleBot Simulation (Jazzy)|https://github.com/ros-navigation/nav2_minimal_turtlebot_simulation/tree/jazzy|Mở nav2_minimal_tb3_sim để lấy model TurtleBot 3, world và cấu hình bridge. Chạy world mẫu trước khi dựng hai bố cục kho cho P04.
+@2026-11-29
 tokquick|llm|Hướng dẫn|Hugging Face Tokenizers — Quicktour|https://huggingface.co/docs/tokenizers/quicktour|Thực hành train BPE, normalize, tokenize và xem offset.
 pyserini|rag|Repo|Pyserini — Sparse & Dense Retrieval|https://github.com/castorini/pyserini|Tái lập baseline BM25 và dense retrieval với cùng dữ liệu.
 ragmetrics|rag|Hướng dẫn|Ragas — Danh mục metric|https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/|Chọn metric theo tầng retrieval hoặc generation rồi kiểm tra với nhãn người.
@@ -377,6 +399,7 @@ neurips|research|Hướng dẫn|NeurIPS Paper Checklist|https://neurips.cc/publi
   sources(
     "Bổ sung",
     `
+@2026-11-29
 elementsai|intro|Khóa học|Elements of AI — University of Helsinki|https://www.elementsofai.com/|Khóa nhập môn không cần lập trình về khái niệm AI, học máy và tác động xã hội.
 aima|intro|Sách|Artificial Intelligence: A Modern Approach — Russell & Norvig|https://aima.cs.berkeley.edu/|Giáo trình tổng quan về tác tử, tìm kiếm, suy luận, học và đạo đức AI, có mục lục và mã nguồn.
 mlcrash|intro|Khóa học|Google — Machine Learning Crash Course|https://developers.google.com/machine-learning/crash-course|Bài học ngắn về cách đặt bài toán, dữ liệu, mô hình tuyến tính và đánh giá.
@@ -450,6 +473,7 @@ mapie|ml|Công cụ|MAPIE|https://mapie.readthedocs.io/|Conformal prediction cho
 river|ml|Công cụ|River — Online machine learning|https://riverml.xyz/|Học tăng dần trên luồng dữ liệu và phát hiện drift.
 avalanche|ml|Công cụ|Avalanche — Continual learning|https://avalanche.continualai.org/|Benchmark và chiến lược học liên tục như replay và regularization.
 clsurvey|ml|Paper|A Comprehensive Survey of Continual Learning|https://arxiv.org/abs/2302.00487|Tổng quan lý thuyết, phương pháp và ứng dụng của học liên tục.
+@2026-12-22
 clewc|ml|Paper|Overcoming catastrophic forgetting in neural networks|https://arxiv.org/abs/1612.00796|Xem cách EWC dùng thông tin Fisher để hạn chế thay đổi ở các trọng số quan trọng cho tác vụ trước.
 cltrace|llm|Paper|TRACE: A Comprehensive Benchmark for Continual Learning in Large Language Models|https://arxiv.org/abs/2310.06762|Đọc thiết kế tám tác vụ của TRACE và cách đánh giá chuyển giao giữa các tác vụ ngôn ngữ.
 clspurious|llm|Paper|Spurious Forgetting in Continual Learning of Language Models|https://arxiv.org/abs/2501.13453|Tìm hiểu cách phân biệt khó khăn khi làm theo yêu cầu với mất kiến thức sau tinh chỉnh.
@@ -459,6 +483,7 @@ cll2p|cv|Repo|Learning to Prompt (L2P) — Google Research|https://github.com/go
 clcore50|cv|Repo|CORe50 — Continual Object Recognition|https://github.com/vlomonaco/core50/tree/bcecd910c990aa59360a839e82e3dec5c7deb674|Đối chiếu các phiên ghi hình của cùng vật thể khi ánh sáng và phông nền thay đổi.
 clticlm|llm|Repo|TiC-LM — Apple|https://github.com/apple-aiml-research/ml-tic-lm|Xem cách chia văn bản theo thời điểm thu thập để thử cập nhật mô hình ngôn ngữ qua nhiều giai đoạn.
 labcontinual|ml|Bài tập|P41 — Mã mẫu đo mức quên khi học liên tục|assets/docs/p41-continual-learning.py|Chạy trên CPU với Python 3.10 trở lên, chỉ dùng thư viện chuẩn. So sánh ba cách huấn luyện trên bốn miền dữ liệu giả lập.|Học liên tục; Gated Replay
+@2026-11-29
 sklmanifold|ml|Hướng dẫn|scikit-learn — Manifold learning|https://scikit-learn.org/stable/modules/manifold.html|Isomap, LLE, t-SNE và so sánh trên dữ liệu mẫu.
 umap|ml|Công cụ|UMAP|https://umap-learn.readthedocs.io/|Giảm chiều phi tuyến với tham số n_neighbors và min_dist.
 tsne|ml|Bài viết|How to Use t-SNE Effectively — Distill|https://distill.pub/2016/misread-tsne/|Ví dụ tương tác về perplexity và các cách đọc sai biểu đồ t-SNE.
@@ -561,15 +586,18 @@ litertmicro|sys|Hướng dẫn|LiteRT for Microcontrollers|https://developers.go
 edgeimpulse|sys|Hướng dẫn|Edge Impulse Documentation|https://docs.edgeimpulse.com/|Thu dữ liệu cảm biến, huấn luyện và triển khai mô hình lên thiết bị nhúng.
 pipecat|audio|Công cụ|Pipecat|https://github.com/pipecat-ai/pipecat|Khung voice agent thời gian thực: STT, LLM, TTS và turn-taking.
 livekitagents|audio|Công cụ|LiveKit Agents|https://github.com/livekit/agents|Agent giọng nói qua WebRTC với phát hiện lượt nói.
+@2026-11-30
 voicepipeline|audio|Hướng dẫn|Pipecat — Pipeline & Frame Processing|https://docs.pipecat.ai/pipecat/learn/pipeline|Theo dõi audio frame, transcript, tín hiệu điều khiển và thứ tự các tầng của pipeline.
 voiceturns|audio|Hướng dẫn|LiveKit — Turn Detection & Interruptions|https://docs.livekit.io/agents/logic/turns/|Đọc cách xử lý khoảng dừng, tín hiệu kết thúc lượt nói, ngắt lời và ngắt nhầm.
 voicetraces|audio|Hướng dẫn|LiveKit — Session Traces and Metrics|https://docs.livekit.io/reference/agents/session-traces/|Đối chiếu thời gian chốt lượt, STT, token đầu tiên, byte audio đầu tiên và lúc bắt đầu phát câu trả lời.
 sherpaonnx|audio|Repo|sherpa-onnx|https://github.com/k2-fsa/sherpa-onnx|Xem ví dụ ASR offline và streaming, trạng thái luồng và endpointing trên CPU.
 moshi|audio|Paper|Moshi — Speech-Text Foundation Model for Real-Time Dialogue|https://arxiv.org/abs/2410.00037|Ví dụ mô hình hội thoại speech-to-speech dùng audio token và xử lý hai luồng nói đồng thời.
+@2026-11-29
 esc50|audio|Dataset|ESC-50|https://github.com/karolpiczak/ESC-50|50 lớp âm thanh môi trường, chia sẵn 5 fold.
 panns|audio|Paper|PANNs: Large-Scale Pretrained Audio Neural Networks|https://arxiv.org/abs/1912.10211|Mô hình pretrained trên AudioSet cho audio tagging.
 librosa|audio|Công cụ|librosa|https://librosa.org/doc/latest/index.html|Phân tích âm nhạc: beat, tempo, chroma và onset.
 fmp|audio|Notebook|FMP Notebooks — Fundamentals of Music Processing|https://www.audiolabs-erlangen.de/resources/MIR/FMP/C0/C0.html|Notebook đi kèm sách của Meinard Müller về xử lý tín hiệu âm nhạc.
+@2026-11-30
 dns|audio|Repo|Microsoft — Deep Noise Suppression Challenge|https://github.com/microsoft/DNS-Challenge|Tham khảo cách mô phỏng bản ghi nhiễu, đánh giá khử nhiễu và chuẩn bị tập nghe thử.
 sisdr|audio|Paper|SDR – Half-Baked or Well Done?|https://arxiv.org/abs/1811.02508|Đọc định nghĩa SI-SDR và cách dùng tín hiệu sạch tham chiếu để chấm kết quả tách nguồn.
 clap|audio|Repo|LAION — CLAP|https://github.com/LAION-AI/CLAP|Mã thực hành embedding âm thanh và văn bản để tìm kiếm theo mô tả hoặc phân loại zero-shot.
@@ -593,6 +621,7 @@ p808|audio|Tiêu chuẩn|ITU-T P.808 — Subjective Evaluation of Speech Quality
 dcaseaudio|audio|Benchmark|DCASE — Sound Event Detection|https://dcase.community/challenge2024/task-sound-event-detection-with-heterogeneous-training-dataset-and-potentially-missing-labels|Xem khác biệt giao thức chấm nhãn mạnh, yếu và nhãn mềm theo tập dữ liệu.
 mirbeat|audio|Hướng dẫn|mir_eval — Beat Tracking Metrics|https://mir-eval.readthedocs.io/stable/api/beat.html|Định nghĩa F-measure với cửa sổ dung sai ghép beat được khai báo.
 fadaudio|audio|Paper|Adapting Fréchet Audio Distance for Generative Music Evaluation|https://arxiv.org/abs/2311.01616|Đối chiếu ảnh hưởng của số mẫu, tập tham chiếu và embedding tới FAD.
+@2026-11-29
 rotate|graph|Paper|RotatE: Knowledge Graph Embedding by Relational Rotation|https://arxiv.org/abs/1902.10197|Biểu diễn quan hệ như phép quay trong không gian phức.
 pykeen|graph|Công cụ|PyKEEN|https://pykeen.readthedocs.io/|Huấn luyện và đánh giá mô hình embedding đồ thị tri thức.
 watermarkllm|safety|Paper|A Watermark for Large Language Models|https://arxiv.org/abs/2301.10226|Watermark văn bản bằng danh sách token xanh và kiểm định thống kê.
@@ -641,6 +670,7 @@ pi0|robot|Paper|π0: A Vision-Language-Action Flow Model for General Robot Contr
   sources(
     "Nguồn ban đầu",
     `
+@2026-11-29
 mcpshort|agents|Khóa học|MCP: Build Rich-Context AI Apps with Anthropic|https://www.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic|Tìm hiểu cách client kết nối với server MCP và dùng công cụ do server cung cấp.
 pineconeshort|rag|Khóa học|Building Applications with Vector Databases|https://www.deeplearning.ai/courses/building-applications-vector-databases|Dùng ví dụ Pinecone về tìm kiếm ngữ nghĩa và tìm kiếm lai cho bài thực hành RA01.
 vectorclass|rag|Khóa học|Vector Databases: from Embeddings to Applications|https://www.deeplearning.ai/courses/vector-databases-embeddings-applications|Đọc cách biểu diễn dữ liệu bằng embedding và chọn cơ sở dữ liệu vector theo ứng dụng.
@@ -652,12 +682,14 @@ ragevalclass|rag|Khóa học|Building and Evaluating Advanced RAG|https://www.de
   sources(
     "Bổ sung",
     `
+@2026-11-30
 openaiquick|llm|Hướng dẫn|OpenAI API Quickstart|https://developers.openai.com/api/docs/quickstart|Tạo API key, đặt OPENAI_API_KEY và gửi yêu cầu đầu tiên qua Responses API bằng SDK hoặc cURL.
 openaistream|llm|Hướng dẫn|OpenAI — Streaming API responses|https://developers.openai.com/api/docs/guides/streaming-responses|Đọc các sự kiện SSE, ghép phần văn bản nhận được và xử lý khi luồng kết thúc hoặc báo lỗi.
 claudeapi|llm|Hướng dẫn|Claude API — Messages|https://platform.claude.com/docs/en/api/overview|Xem endpoint /v1/messages, các header xác thực và cách đọc khối nội dung trong phản hồi.
 geminiapi|llm|Hướng dẫn|Gemini API — Getting started|https://aistudio.google.com/docs/get-started|Đặt GEMINI_API_KEY và gửi yêu cầu sinh văn bản bằng Google Gen AI SDK hoặc REST.
 ollamachat|llm|Hướng dẫn|Ollama API — Generate a chat message|https://docs.ollama.com/api/chat|Gọi /api/chat trên máy cá nhân và thử cả phản hồi JSON lẫn luồng NDJSON.
 vllmapi|llm|Hướng dẫn|vLLM — OpenAI-Compatible Server|https://docs.vllm.ai/en/stable/serving/online_serving/|Đổi base_url của OpenAI SDK để gọi endpoint Chat Completions do vLLM phục vụ. Kiểm tra tính năng được hỗ trợ với model đang chạy.
+@2026-11-29
 openharness|agents|Bài viết|Harness engineering — OpenAI|https://openai.com/index/harness-engineering/|Case study về cách viết tài liệu trong repo, kiểm tra kiến trúc và cho agent quan sát kết quả chạy khi làm việc với mã nguồn.
 anlongharness|agents|Bài viết|Effective harnesses for long-running agents — Anthropic|https://www.anthropic.com/research/effective-harnesses-for-long-running-agents|Xem cách khởi tạo môi trường, lưu tiến độ ngoài context và xác nhận kết quả trước khi bàn giao sang phiên tiếp theo.
 ancontext|agents|Bài viết|Effective context engineering for AI agents — Anthropic|https://www.anthropic.com/research/effective-context-engineering-for-ai-agents|Đọc các phần về lấy ngữ cảnh khi cần, compaction và ghi chú giữa các phiên.
@@ -673,6 +705,7 @@ mmtemplates|gen|Hướng dẫn|Transformers — Multimodal chat templates|https:
 ocrbench2|cv|Paper|OCRBench v2|https://arxiv.org/abs/2501.00321|Xem cách tách bài toán đọc chữ, định vị văn bản và suy luận trên tài liệu.
 smolvla|robot|Hướng dẫn|LeRobot — SmolVLA|https://huggingface.co/docs/lerobot/smolvla|Xem cấu hình policy nhận quan sát và chỉ dẫn để dự đoán chuỗi hành động robot.
 lerobotevalsim|robot|Bài viết|Generalist Robot Policy Evaluation in Simulation — NVIDIA và LeRobot|https://huggingface.co/blog/nvidia/generalist-robotpolicy-eval-isaaclab-arena-lerobot|Xem cách nối policy với bộ tác vụ mô phỏng để đo tỷ lệ hoàn thành theo kịch bản.
+@2026-11-30
 pypackaging|base|Hướng dẫn|Python Packaging User Guide — Packaging Python Projects|https://packaging.python.org/en/latest/tutorials/packaging-projects/|Xem cấu trúc gói, pyproject.toml và cách tạo wheel để thử cài đặt trong môi trường sạch.
 scipyconjugate|math|Hướng dẫn|SciPy — Conjugate gradient|https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.cg.html|Đọc điều kiện cho ma trận đối xứng xác định dương, tiêu chí hội tụ và kết quả trả về khi chưa hội tụ.
 z3guide|classic|Hướng dẫn|Programming Z3|https://theory.stanford.edu/~nikolaj/programmingz3.html|Xem cách khai báo biến Boolean và biến nguyên, giải ràng buộc bằng Solver và truy vết ràng buộc bằng unsat core.
@@ -706,6 +739,7 @@ iceberghistory|data|Hướng dẫn|Apache Iceberg — Spark Queries|https://iceb
 opensttapi|audio|Hướng dẫn|OpenAI API — Speech to text|https://developers.openai.com/api/docs/guides/speech-to-text|Xem cách gửi tệp âm thanh tới endpoint chép lời và chọn kiểu phản hồi model hỗ trợ.
 openttsapi|audio|Hướng dẫn|OpenAI API — Text to speech|https://developers.openai.com/api/docs/guides/text-to-speech|Xem cách tạo tệp âm thanh từ văn bản với giọng có sẵn và chọn định dạng đầu ra.
 openfunctionapi|agents|Hướng dẫn|OpenAI API — Function calling|https://developers.openai.com/api/docs/guides/function-calling|Xem cách khai báo hàm, đọc tham số và trả kết quả thực thi với đúng call_id.
+@2026-12-01
 pairneeds|intro|Hướng dẫn|Google PAIR — User Needs and Defining Success|https://pair.withgoogle.com/guidebook-v2/chapter/user-needs/|Dùng khung nhu cầu người dùng và tiêu chí thành công để chọn tác vụ thử nghiệm.
 hypothesisquick|base|Hướng dẫn|Hypothesis — Quickstart|https://hypothesis.readthedocs.io/en/latest/quickstart.html|Đọc cách dùng given, strategies và đọc phản ví dụ khi kiểm thử thất bại.
 rsvdhalko|math|Paper|Finding Structure with Randomness|https://arxiv.org/abs/0909.4061|Đọc thuật toán tìm cơ sở ngẫu nhiên và phần nói về phổ giảm chậm.
@@ -797,6 +831,7 @@ clusterbootstrappaper|safety|Paper|ClusterBootstrap: An R package for the analys
 owasptenantcache|sec|Hướng dẫn|OWASP Cheat Sheet Series — Multi Tenant Security|https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html|Đọc phần cách ly cache theo tenant và đối chiếu với phạm vi quyền của dịch vụ mẫu.
 buckinghamdimensional|sci|Paper|On Physically Similar Systems; Illustrations of the Use of Dimensional Equations|https://journals.aps.org/pr/abstract/10.1103/PhysRev.4.345|Xem cách chuẩn hóa các đại lượng có thứ nguyên để so những hệ vật lý ở quy mô khác nhau.
 docilelineitems|domain|Paper|DocILE Benchmark for Document Information Localization and Extraction|https://arxiv.org/abs/2302.05658|Đọc đề bài Line Item Recognition và cách phân biệt nhận đúng trường với nhóm đúng dòng hàng.
+@2026-12-02
 codeswitchmer|audio|Paper|On the End-to-End Solution to Mandarin-English Code-Switching Speech Recognition|https://www.isca-archive.org/interspeech_2019/zeng19_interspeech.html|Xem cách nghiên cứu chọn đơn vị để chấm câu Hoa–Anh rồi lập quy tắc cho các cặp sẽ thử.
 detcorruptions|cv|Paper|Benchmarking Robustness in Object Detection: Autonomous Driving when Winter is Coming|https://arxiv.org/abs/1907.07484|Đọc cách tác giả phân nhóm biến đổi và báo suy giảm theo mức nhiễu.
 asgidisconnect|ops|Tiêu chuẩn|ASGI — HTTP & WebSocket Message Format|https://asgi.readthedocs.io/en/stable/specs/www.html#disconnect-receive-event|Đọc sự kiện http.disconnect và phần lỗi khi gọi send trên kết nối đã đóng.
@@ -860,6 +895,7 @@ nistdpguidelines|safety|Hướng dẫn|NIST SP 800-226 — Guidelines for Evalua
 nistlogmanagement|sec|Hướng dẫn|NIST SP 800-92 — Guide to Computer Security Log Management|https://csrc.nist.gov/pubs/sp/800/92/final|Đọc phần quản lý vòng đời nhật ký để xác định yêu cầu lưu, lưu trữ dài hạn và hủy theo chính sách của từng hệ thống.
 weatherbenchpaper|sci|Paper|WeatherBench 2 — A Benchmark for Data-Driven Global Weather Models|https://arxiv.org/abs/2308.15560|Đọc giao thức đưa dự báo về cùng lưới và công thức trọng số diện tích dùng cho đánh giá xác định.
 nistkmproductlimit|domain|Hướng dẫn|NIST/SEMATECH — Kaplan–Meier Product Limit Estimator|https://www.itl.nist.gov/div898/handbook/apr/section2/apr215.htm|Xem cách đếm số thiết bị còn trong tập nguy cơ trước từng mốc hỏng và xử lý thời điểm kết thúc quan sát.
+@2026-12-11
 rgbbenchmark|rag|Paper|Benchmarking Large Language Models in Retrieval-Augmented Generation|https://arxiv.org/abs/2309.01431|Đọc cách RGB thiết kế ca có đoạn nhiễu và ca cần từ chối vì thiếu bằng chứng.
 nomiraclpaper|rag|Paper|NoMIRACL — Knowing When You Don’t Know|https://arxiv.org/abs/2312.11361|Xem cách tách nhóm có ít nhất một đoạn liên quan và nhóm toàn đoạn không liên quan khi chấm khả năng nhận diện bằng chứng.
 nomiracldata|rag|Dataset|NoMIRACL — Multilingual Relevance Assessment|https://huggingface.co/datasets/miracl/nomiracl|Dùng nhãn người chấm để thử nhận diện đoạn liên quan. Xem ngôn ngữ được hỗ trợ trong thẻ dữ liệu trước khi chọn tập thử.
@@ -921,7 +957,9 @@ aresragpaper|rag|Paper|ARES: An Automated Evaluation Framework for Retrieval-Aug
 lucenebm25|rag|Tài liệu|Apache Lucene — BM25Similarity|https://lucene.apache.org/core/9_12_1/core/org/apache/lucene/search/similarities/BM25Similarity.html|Tra công thức IDF và vai trò của tần suất từ cùng độ dài tài liệu trong BM25.
 elasticngram|rag|Tài liệu|Elasticsearch — N-gram tokenizer|https://www.elastic.co/docs/reference/text-analysis/analysis-ngram-tokenizer|Xem cách tạo các dãy ký tự liên tiếp theo độ dài và cách chọn loại ký tự giữ lại.
 labchurnthreshold|ml|Bài tập|P01 — Mã mẫu chọn ngưỡng cảnh báo churn|assets/docs/p01-churn-threshold.py|Chạy bằng Python 3.10 trở lên. So ngưỡng cố định với giới hạn số cảnh báo và đọc kết quả theo nhóm.
+@2026-12-12
 ibmtelcochurn|ml|Dataset|IBM Telco Customer Churn (CSV)|https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv|Tệp gốc của IBM có 7.043 khách hàng giả lập, với cột Churn làm nhãn và customerID làm mã định danh.
+@2026-12-11
 labweeklybacktest|applied|Bài tập|P11 — Mã mẫu rolling backtest theo tuần|assets/docs/p11-rolling-backtest.py|Chạy bằng Python 3.10 trở lên. Đối chiếu MAE từng hạn với bản cố ý nhìn trước dữ liệu.
 skdecisionthreshold|ml|Hướng dẫn|scikit-learn — Tuning the decision threshold|https://scikit-learn.org/stable/modules/classification_threshold.html|Đọc cách chọn ngưỡng riêng với quá trình fit mô hình và kiểm tra trên tập giữ riêng.
 skprecisionrecallapi|ml|Tài liệu|scikit-learn — precision_recall_curve|https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html|Tra định nghĩa precision và recall theo ngưỡng cùng cách tính điểm ở hai đầu đường cong.
@@ -1022,6 +1060,7 @@ fwasrvadtimeline|audio|Repo|faster-whisper 1.2.1 — Transcription source|https:
   sources(
     "Bổ sung",
     `
+@2026-12-07
 porabook|robot|Sách|Principles of Robot Autonomy (PoRA)|https://porabook.com/book/|Giáo trình miễn phí phát triển từ các môn robot tự hành của Stanford, tác giả Gammelli, Lorenzetti, Luo, Zardini và Pavone. Đọc từng chương trên web hoặc tải PDF trên arXiv. Bốn phần: lập kế hoạch chuyển động và điều khiển, nhận thức, định vị và lập bản đồ, ra quyết định.
 poralectures|robot|Video|PoRA — video bài giảng Stanford AA174A và AA203|https://porabook.com/lectures/|Bản ghi đầy đủ trên YouTube. AA174A/AA274A có 21 buổi về ROS, tối ưu quỹ đạo, lập kế hoạch, thị giác, bộ lọc, EKF localization, SLAM và ra quyết định. AA203 có 19 buổi về điều khiển tối ưu, quy hoạch động, MPC và học tăng cường.
 poraex|robot|Bài tập|PoRA — bài tập Python theo chương|https://github.com/StanfordASL/pora-exercises|Notebook Jupyter đi kèm sách, mở được trên Google Colab. Chạy trên máy thì cài swig, ffmpeg và xvfb rồi tạo môi trường từ environment.yml. Chưa có notebook cho chương 5, 7, 16 và 19.
@@ -1034,6 +1073,7 @@ olympicai|ml|Bài tập|Sách luyện Olympic AI — AI VIET NAM (12/2026)|https
   sources(
     "Bổ sung",
     `
+@2026-12-09
 pyclasses|base|Hướng dẫn|The Python Tutorial — Classes|https://docs.python.org/3/tutorial/classes.html|Phạm vi tên, lớp, đối tượng, kế thừa và biến private trong Python.
 pydataclasses|base|Docs|Python — dataclasses|https://docs.python.org/3/library/dataclasses.html|Khai báo lớp bản ghi với field, giá trị mặc định, frozen và phép so sánh tự sinh.
 pyprotocol|base|Tiêu chuẩn|PEP 544 — Protocols: Structural subtyping|https://peps.python.org/pep-0544/|Định nghĩa giao diện theo cấu trúc để thay thành phần mà không cần kế thừa.

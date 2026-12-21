@@ -2,7 +2,7 @@
 // Chạy: npm run check
 import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
-import { resourceFilterIds } from "../dist/assets/scripts/resources.js";
+import { resourceFilterIds, sortResources } from "../dist/assets/scripts/resources.js";
 import { createCatalogModel } from "../dist/assets/scripts/model.js";
 import { matches, searchable, searchTerms } from "../dist/assets/scripts/search-utils.js";
 import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
@@ -90,7 +90,24 @@ const usedIcons = [
 for (const used of usedIcons) {
   if (!ICONS.has(used.split(": ")[1])) errors.push(`Icon không có trong icons.js (${used})`);
 }
-for (const source of resources) needTrack(source.track, `Tài liệu ${source.id}`);
+for (const source of resources) {
+  needTrack(source.track, `Tài liệu ${source.id}`);
+  const date = new Date(source.addedOn);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== source.addedOn) {
+    errors.push(`Tài liệu ${source.id} thiếu ngày thêm hợp lệ theo dạng YYYY-MM-DD`);
+  }
+}
+// Hai tài liệu cùng ngày phải giữ thứ tự ban đầu ở cả hai chiều sắp xếp.
+const sample = Object.freeze([
+  { id: "A", addedOn: "2026-01-02" },
+  { id: "B", addedOn: "2025-12-31" },
+  { id: "C", addedOn: "2026-01-02" },
+]);
+for (const [order, expected] of [["", "ABC"], ["newest", "ACB"], ["oldest", "BAC"]]) {
+  if (sortResources(sample, order).map(({ id }) => id).join("") !== expected) {
+    errors.push(`Sai thứ tự tài liệu khi sắp xếp theo ngày thêm (${order || "mặc định"})`);
+  }
+}
 // Khi đổi ngôn ngữ, thư viện giữ nguyên từ khóa trong URL.
 for (const english of [false, true]) {
   const { text: t, localize } = window.AI_LOCALE.create(

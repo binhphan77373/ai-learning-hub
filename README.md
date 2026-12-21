@@ -29,6 +29,8 @@
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.
 
+Trang **Tài liệu** có mục **Sắp xếp theo ngày thêm**. Chọn “Mới nhất trước” hoặc “Cũ nhất trước” để sắp xếp toàn bộ kết quả đã lọc. Chọn “Mặc định” để trở về thứ tự của thư viện hoặc danh sách gợi ý. Khi chia sẻ đường dẫn, lựa chọn này được giữ trong `?sort=newest` hoặc `?sort=oldest`.
+
 ## Học liên tục và hiện tượng quên
 
 Mở học phần **ML14** hoặc tìm “Continual Learning” bằng Ctrl+K. Chuyên đề trong mục **Xu thế AI** hướng dẫn đọc ma trận điểm, chẩn đoán lỗi trên TRACE và chọn ngưỡng phát lại. Đổi VI/EN để đọc cùng nội dung bằng tiếng Anh hoặc tiếng Việt.
@@ -109,6 +111,8 @@ Lệnh `npm run build:sites` tạo bản dựng cho ChatGPT Sites trong `build/`
 Bản dựng dùng URL tuyệt đối cho canonical, hreflang, thẻ Open Graph và `sitemap.xml`. Địa chỉ mặc định của hai nơi triển khai nằm trong [`scripts/site-config.mjs`](scripts/site-config.mjs); khi triển khai ở địa chỉ khác, đặt biến môi trường `SITE_URL`, ví dụ `SITE_URL=https://example.com/ai/ npm run build`.
 
 ## Cấu trúc dự án
+
+Trong `dist/assets/content/roadmap.js`, mỗi dòng `@YYYY-MM-DD` ghi ngày thêm vào thư viện cho các tài liệu phía dưới, đến mốc kế tiếp hoặc hết khối `sources`. Ngày của các tài liệu đã có được lấy từ lần đầu mã tài liệu xuất hiện trong lịch sử Git.
 
 | Vị trí | Nội dung |
 | --- | --- |

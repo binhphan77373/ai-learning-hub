@@ -3,6 +3,13 @@ import { readFilterQuery, readQuery, restoreControls, writeQuery } from "./url-s
 
 export const resourcePageSize = 24;
 
+// ISO calendar dates sort lexically. Equal dates keep the original reading order.
+export function sortResources(items, order) {
+  if (order !== "newest" && order !== "oldest") return items;
+  const direction = order === "newest" ? -1 : 1;
+  return items.slice().sort((a, b) => direction * a.addedOn.localeCompare(b.addedOn));
+}
+
 // These IDs are shared in links across both languages. The catalog retains its original labels.
 export const resourceFilterIds = {
   origin: {
@@ -48,12 +55,17 @@ export function resourceCountText(t, total, start = 0) {
 }
 
 export function renderResourceCards(model, page, notes) {
-  const { esc, t, sourceUrl } = model;
+  const { esc, t, sourceUrl, english } = model;
   const label = t("Mở tài liệu");
+  const dateFormat = new Intl.DateTimeFormat(english ? "en-GB" : "vi-VN", {
+    day: "2-digit", month: english ? "short" : "2-digit", year: "numeric", timeZone: "UTC",
+  });
   return page.map((source) => {
+    const date = dateFormat.format(new Date(source.addedOn));
     return `<article class="card">
       <div class="resource-tags">
         <span class="source-tag">${esc(t(source.kind))}</span>
+        <time datetime="${esc(source.addedOn)}">${esc(t`Thêm ngày ${date}`)}</time>
       </div>
       <h2>${esc(source.name)}</h2>
       <p>${esc(notes?.get(source.id)?.note || source.note)}</p>
@@ -72,6 +84,7 @@ export function initResources(model, { $ }) {
     track: $("#resource-track"),
     origin: $("#resource-origin"),
     kind: $("#resource-kind"),
+    sort: $("#resource-sort"),
   };
   for (const { id, name } of tracks) fields.track.add(new Option(name, id));
   const kinds = [...new Set(resources.map((source) => source.kind))];
@@ -153,6 +166,7 @@ export function initResources(model, { $ }) {
     const track = fields.track.value;
     const kind = fields.kind.value;
     const origin = fields.origin.value;
+    const sort = fields.sort.value;
     scopeField.value = params.get("scope") ?? "";
     const explicitScope = scopeField.value;
     if (!explicitScope) scopeField.value = "all";
@@ -170,13 +184,14 @@ export function initResources(model, { $ }) {
       const note = notes?.get(source.id)?.note;
       return matches(terms, note ? `${entry} ${searchable(note)}` : entry);
     };
-    shown = collection.filter((source) =>
+    const filtered = collection.filter((source) =>
       (scope === "guides" ? sourcesInGuides?.has(source.id) : curated || inTrack(source)) && matchesFilters(source),
     );
+    shown = sortResources(filtered, sort);
     showAll.hidden = Boolean(shown.length) || scope === "all" ||
       !resources.some((source) => inTrack(source) && matchesFilters(source));
-    reset.hidden = !(scope !== "all" || fields.q.value || track || kind || origin);
-    renderResourcePage(params, { scope: explicitScope, q: fields.q.value, track, kind, origin });
+    reset.hidden = !(scope !== "all" || fields.q.value || track || kind || origin || sort);
+    renderResourcePage(params, { scope: explicitScope, q: fields.q.value, track, kind, origin, sort });
   }
 
   for (const [name, field] of Object.entries({ scope: scopeField, ...fields })) {
@@ -197,7 +212,7 @@ export function initResources(model, { $ }) {
     focusResults();
   }
   reset.addEventListener("click", () => {
-    writeQuery({ scope: "", q: "", track: "", kind: "", origin: "", page: "" });
+    writeQuery({ scope: "", q: "", track: "", kind: "", origin: "", sort: "", page: "" });
     read();
     fields.q.focus();
   });

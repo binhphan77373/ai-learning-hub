@@ -85,6 +85,12 @@ for (const english of [false, true]) {
   const articlePath = "xu-the/continual-learning/";
   const article = readPage(articlePath);
   const readingPdf = `href="${english ? "../" : ""}${pdfPath}"`;
+  const resourcesPage = readPage("tai-lieu/");
+  assert.ok(resourcesPage.includes('id="resource-sort"'));
+  assert.ok(resourcesPage.includes(english ? "Sort by date added" : "Sắp xếp theo ngày thêm"));
+  assert.ok(resourcesPage.includes(english ? "Newest first" : "Mới nhất trước"));
+  assert.ok(resourcesPage.includes(english ? "Oldest first" : "Cũ nhất trước"));
+  assert.match(resourcesPage, english ? /<time datetime="[\d-]+">Added / : /<time datetime="[\d-]+">Thêm ngày /);
   assert.ok(article.includes(readingPdf), articlePath);
   for (const page of ["hoc-phan/ML14/", "du-an/P41/"]) {
     const body = readPage(page);
