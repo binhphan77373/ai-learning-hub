@@ -238,6 +238,8 @@ function initPageControls() {
 }
 
 function init() {
+  const gate = $("#replay-gate");
+  if (gate) import("./replay-gate.js").then(({ initReplayGate }) => initReplayGate(gate, languageLink));
   const moduleSearch = $("#module-search");
   const restoreModuleFilters = () => {
     const params = readFilterQuery({ stage: levels });

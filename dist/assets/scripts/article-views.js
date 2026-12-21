@@ -181,8 +181,13 @@ export function createArticleViews(model) {
     );
   }
 
-  function engineeringLinks(id) {
-    return model.engineering.filter((phase) => phase.project === id || phase.modules.includes(id))
+  function continualLink() {
+    return html`<a class="button secondary" href="${href("xu-the/continual-learning/")}">${icon("flask")} Chuyên đề học liên tục</a>`;
+  }
+
+  function studyLinks(id) {
+    const article = id === "ML14" || id === "P41" ? continualLink() : "";
+    return article + model.engineering.filter((phase) => phase.project === id || phase.modules.includes(id))
       .map((phase) => html`<a class="button secondary" href="ai-engineering/?phase=${phase.id}">${icon("terminal")} AI Engineering · ${phase.id}</a>`).join("");
   }
 
@@ -223,7 +228,7 @@ export function createArticleViews(model) {
               : html`<h2>Đề bài thực hành</h2>${detailList(projectOutcomes(project))}`
           }
           ${projectSources(project)}
-          <div class="detail-actions">${engineeringLinks(id)}</div>
+          <div class="detail-actions">${studyLinks(id)}</div>
         </section>
         <aside class="guide-aside" aria-label="Thông tin dự án">
           <section><h2>Học phần yêu cầu trực tiếp</h2>
@@ -297,6 +302,31 @@ export function createArticleViews(model) {
     return { feature, cards };
   }
 
+  function renderReplayGate() {
+    // P41, seed 42, threshold 10. Validation scores just before the first repair at T4.
+    const scores = [[96, 38], [71, 96], [71, 56]];
+    return html`<section id="replay-gate" aria-labelledby="replay-title" hidden>
+      <h3 id="replay-title">Chọn miền cần phát lại</h3>
+      <p>Bảng dùng điểm xác thực ngay sau khi học miền 4 trong lần chạy P41 với hạt giống 42 và ngưỡng 10. Thanh trượt chỉ thay đổi quyết định phát lại đầu tiên ở miền 4. Muốn thử ngưỡng mới từ đầu, hãy chạy lại mã Python.</p>
+      <label for="replay-threshold">Ngưỡng giảm (điểm phần trăm)</label>
+      <div class="gate-controls">
+        <input type="range" min="0" max="100" value="10" id="replay-threshold">
+        <output for="replay-threshold">10</output>
+        <div class="gate-presets">${[10, 15, 58].map(n => `<button type="button" value="${n}">${n}</button>`).join("")}</div>
+      </div>
+      <div class="gate-results" aria-live="polite" aria-atomic="true">
+        <table>
+          <thead><tr><th scope="col">Miền</th><th scope="col">Mốc</th><th scope="col">Hiện tại</th><th scope="col">Lượt lấy mẫu</th></tr></thead>
+          <tbody>${scores.map(([reference, current], i) => `<tr data-reference="${reference}" data-current="${current}">
+            <th scope="row">T${i + 1}</th><td>${reference}%</td><td>${current}% <span>(${current > reference ? "+" : "−"}${Math.abs(current - reference)})</span></td><td><strong></strong></td>
+          </tr>`).join("")}</tbody>
+        </table>
+        <p data-replay>Trong 30 bước cập nhật, chọn 180 lần từ bộ nhớ cũ và 60 lần từ miền mới. Có thể chọn lại cùng một mẫu.</p>
+        <p data-skip>Chưa có miền nào giảm quá ngưỡng. Bỏ qua vòng phát lại này.</p>
+      </div>
+    </section>`;
+  }
+
   function renderTrendPage(id, section) {
     const trend = trendById.get(id);
     const track = trackById.get(trend.track);
@@ -357,7 +387,15 @@ export function createArticleViews(model) {
           <section class="trend-practice">
             ${heading("thuc-hanh", t("Thực hành"))}
             <p>${esc(trend.practice)}</p>
-            <div class="trend-project-links">${projectLinks}</div>
+            ${id === "continual-learning" ? renderReplayGate() : ""}
+            <div class="trend-project-links">
+              ${projectLinks}
+              ${id === "continual-learning" ? html`<a class="trend-project-link" download href="${model.sourceUrl(sourceById.get("labcontinual").url)}">${icon("download")} <span>Tải mã Python</span></a>` : ""}
+            </div>
+            ${trend.example ? html`<details class="trend-example">
+              <summary>Đối chiếu kết quả P41</summary>
+              <p>${esc(trend.example)}</p>
+            </details>` : ""}
             ${flow ? html`<a class="trend-flow-link" href="${href(`so-do/quy-trinh/${flow.id}/`)}">${icon("network")} Xem sơ đồ quy trình</a>` : ""}
           </section>
           <section class="trend-modules">
@@ -366,6 +404,7 @@ export function createArticleViews(model) {
           </section>
           <section class="trend-reading">
             ${heading("tai-lieu", t("Tài liệu gốc"))}
+            ${trend.credit ? `<p>${esc(trend.credit)}</p>` : ""}
             <ul>${readingList}</ul>
           </section>
         </div>
@@ -392,7 +431,7 @@ export function createArticleViews(model) {
       <div class="detail-actions">
         <a class="button secondary" href="${href(`so-do/tien-quyet/${module.id}/`)}" data-close-detail>${icon("network")} Xem sơ đồ tiên quyết</a>
         <a class="button secondary" href="${href(`chuyen-nganh/${track.id}/`)}" data-close-detail>${icon("book")} Hướng dẫn chuyên ngành</a>
-        ${engineeringLinks(id)}
+        ${studyLinks(id)}
       </div>
       ${detailList(fields)}${sourceLinks(module.refs, undefined, standalone ? 2 : 3)}
     `;
@@ -431,6 +470,7 @@ export function createArticleViews(model) {
           <ul class="knowledge-items">${topic.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
           <h2>Học phần liên quan</h2>
           ${prerequisiteLinks(topic.modules)}
+          ${topic.id === "hoc-lien-tuc" ? `<div class="detail-actions">${continualLink()}</div>` : ""}
         </section>
       </div>
     </article>`;

@@ -52,7 +52,7 @@ Học với lớp hiếm và chọn ngưỡng|ML17|Tạo baseline trước khi c
 Xử lý dữ liệu thiếu trong pipeline ML|ML18|Tạo cơ chế thiếu sau khi đã chia tập. Giữ cùng model và phép chia khi so hai pipeline để đo riêng ảnh hưởng của chỉ báo thiếu.|skimputation@Thử SimpleImputer và MissingIndicator trong pipeline
 Ít nhãn, nhãn nhiễu và tối ưu siêu tham số|ML10 ML11|Giữ cố định tập test và ngân sách gán nhãn hoặc số lần thử khi so các phương pháp.|sklsemi@Chạy self-training và label spreading;cleanlab@Tìm nhãn nghi sai trên dữ liệu của bạn;optuna@Làm tutorial về study, pruning và so sánh trial
 Giải thích mô hình và bất định|ML12 ML13 ML16|Giải thích mô hình bằng nhiều phương pháp và kiểm tra độ ổn định. Với bất định, đo coverage thực tế thay vì tin vào xác suất mô hình đưa ra.|molnar@Đọc các chương PDP, SHAP và counterfactual;conformal@Làm ví dụ split conformal ở phần đầu;gpml@Đọc chương 2 về hồi quy Gaussian process
-Dữ liệu thay đổi và trực quan hóa embedding|ML14 ML15|Mô phỏng drift có kiểm soát để đo độ trễ phát hiện. Khi trực quan hóa, thử nhiều tham số trước khi kết luận về cụm.|river@Chạy ví dụ học tăng dần và phát hiện drift;avalanche@Chạy benchmark chia tác vụ và chiến lược replay;tsne@Thử các ví dụ tương tác về perplexity
+Dữ liệu thay đổi và trực quan hóa embedding|ML14 ML15|Mô phỏng drift có kiểm soát để đo độ trễ phát hiện. Khi trực quan hóa, thử nhiều tham số trước khi kết luận về cụm.|river@Chạy ví dụ học tăng dần và phát hiện drift;avalanche@Chạy benchmark chia tác vụ và chiến lược replay;clreading@Đọc trang 37–46 trong bản PDF tiếng Việt (57 trang) và đối chiếu bảng 14 với kết quả TRACE trong notebook;labcontinual@Đo mức quên trên bốn miền giả lập trong P41;tsne@Thử các ví dụ tương tác về perplexity
 Hồi quy phân vị và khoảng dự báo|ML19|So mô hình trên cùng tập test đã giữ riêng. Quan sát nhóm bị bao phủ thấp dù điểm tổng gần mức 90%.|skquantile@Xem ví dụ học phân vị, đo pinball loss và kiểm tra độ phủ của khoảng.
 Kiểm tra ràng buộc đơn điệu với mô hình cây|ML20|Chọn chiều đơn điệu từ giả định của bài toán. Giữ các biến khác cố định khi sinh cặp và dùng cùng split cho hai mô hình. Kiểm tra ở nhiều giá trị của các biến còn lại để xem ràng buộc hoạt động trong từng bối cảnh.|skmonotonic@Dùng ví dụ ràng buộc theo đặc trưng để chọn dấu và thiết kế các cặp kiểm thử.
 Huấn luyện stacking bằng dự đoán ngoài fold|ML21|Đặt tiền xử lý trong pipeline của từng mô hình để nó được học lại bên trong mỗi fold. Khi tạo đặc trưng cho test, fit lại mô hình cơ sở trên phần train đầy đủ và giữ nguyên mô hình tầng hai.|skstacking@Đối chiếu cách API dùng cross-validation cho tầng cuối và fit lại các mô hình cơ sở.
@@ -480,6 +480,23 @@ Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|DM11|Chia th
       },
     ],
     ml: [
+      {
+        title: "Vì sao chuyển giao ngược bằng 0 mà mô hình vẫn quên?",
+        paragraphs: [
+          "Đọc từng cột từ lúc mô hình học tác vụ đó. Trên A, điểm cuối cao hơn lần đầu 5 điểm phần trăm, nhưng thấp hơn đỉnh 5 điểm. Trên B, điểm cuối thấp hơn cả lần đầu và đỉnh 5 điểm.",
+          "Tính trên hai tác vụ cũ, BWT bằng 0 vì hai thay đổi trái dấu triệt tiêu nhau. FM bằng 5 điểm phần trăm vì cả hai đều giảm so với đỉnh. Điểm trung bình của hàng cuối là 80%. Trong P41, hãy thử tìm một lượt có BWT dương mà FM vẫn lớn hơn 0.",
+        ],
+        table: {
+          caption: "Ví dụ minh họa với ba tác vụ. Dấu gạch ngang chỉ tác vụ chưa được chấm.",
+          headings: ["Thời điểm chấm", "A", "B", "C"],
+          rows: [
+            ["Sau khi học A", "80%", "—", "—"],
+            ["Sau khi học B", "90%", "70%", "—"],
+            ["Sau khi học C", "85%", "65%", "90%"],
+          ],
+        },
+        refs: ["clreading", "labcontinual", "clsurvey", "cltrace"],
+      },
       {
         title: "Đo rò rỉ khi target encoding biến có nhiều mức",
         paragraphs: [

@@ -30,7 +30,7 @@ export function createCatalogModel({ roadmap, projectPlans }, { t, html, icons, 
     ...module.refs.map((id) => sourceById.get(id).name),
   ].join(" "));
   const resourceIndex = searchIndex(resources, (source) => [
-    source.name, source.note, t(source.kind), source.url, source.track, trackById.get(source.track).name,
+    source.name, ...(source.aliases ?? []), source.note, t(source.kind), source.url, source.track, trackById.get(source.track).name,
   ].join(" "));
   const projectIndex = searchIndex(projects, (project) => [
     project.id, project.name, project.track, trackById.get(project.track).name, project.data, project.deliver,

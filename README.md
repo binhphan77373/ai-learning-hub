@@ -15,7 +15,7 @@
 
 [![Trang chủ tiếng Việt với lộ trình tự học AI và thứ tự học gợi ý](docs/readme/roadmap.webp)](https://binhphan77373.github.io/ai-learning-hub/)
 
-<p align="center"><strong>24</strong> chuyên ngành · <strong>401</strong> học phần · <strong>12</strong> hướng học · <strong>40</strong> dự án thực hành</p>
+<p align="center"><strong>24</strong> chuyên ngành · <strong>401</strong> học phần · <strong>12</strong> hướng học · <strong>41</strong> dự án thực hành</p>
 
 ## Bắt đầu từ mục tiêu của bạn
 
@@ -28,6 +28,22 @@
 | Thực hành và đọc thêm | [Dự án trên GitHub Pages](https://binhphan77373.github.io/ai-learning-hub/du-an/) có đề bài và học phần cần thiết. Tra cứu tài liệu trên [ChatGPT Sites](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/tai-lieu/) hoặc [GitHub Pages](https://binhphan77373.github.io/ai-learning-hub/tai-lieu/). |
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.
+
+## Học liên tục và hiện tượng quên
+
+Mở học phần **ML14** hoặc tìm “Continual Learning” bằng Ctrl+K. Chuyên đề trong mục **Xu thế AI** hướng dẫn đọc ma trận điểm, chẩn đoán lỗi trên TRACE và chọn ngưỡng phát lại. Đổi VI/EN để đọc cùng nội dung bằng tiếng Anh hoặc tiếng Việt.
+
+Trong [dự án P41](dist/assets/docs/p41-continual-learning.py), một bộ phân loại học lần lượt trên bốn miền dữ liệu giả lập. Chạy trên CPU bằng Python 3.10 trở lên, chỉ cần thư viện chuẩn.
+
+```bash
+python3 dist/assets/docs/p41-continual-learning.py --seed 42 --threshold 10 --validation-only
+python3 dist/assets/docs/p41-continual-learning.py --seed 42 --threshold 10
+python3 -B -m doctest dist/assets/docs/p41-continual-learning.py
+```
+
+Thử các ngưỡng với `--validation-only` để so sánh ba cách huấn luyện trên tập xác thực. Với ngưỡng 100, cả ba ma trận điểm phải trùng nhau. Khi đã chọn xong ngưỡng, bỏ `--validation-only` để lấy điểm kiểm thử. Thanh trượt trên trang chỉ mô phỏng quyết định đầu tiên sau miền 4 trong lần chạy với hạt giống 42 và ngưỡng 10.
+
+Chuyên đề dựa trên [Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)](dist/assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf) (AI VIET NAM, 2026). Số liệu TRACE lấy từ bảng 14 và [notebook của tác giả](https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view). Mở mục **Tài liệu** và tìm “Continual Learning PDF” để đọc bản gốc tiếng Việt trên cả hai giao diện. P41 là bài thực hành riêng với dữ liệu giả lập.
 
 ## AI Engineering from Scratch
 

@@ -1,6 +1,17 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Đối chiếu kết quả P41": "Check your P41 results",
+  "{X0} Chuyên đề học liên tục": "{X0} Continual learning guide",
+  "Chọn miền cần phát lại": "Which domains need replay?",
+  "Bảng dùng điểm xác thực ngay sau khi học miền 4 trong lần chạy P41 với hạt giống 42 và ngưỡng 10. Thanh trượt chỉ thay đổi quyết định phát lại đầu tiên ở miền 4. Muốn thử ngưỡng mới từ đầu, hãy chạy lại mã Python.": "These validation scores come from P41 just after training on domain 4 with seed 42 and a threshold of 10. The slider changes only the first replay decision at this stage. Rerun the Python example to apply a new threshold from the start.",
+  "Ngưỡng giảm (điểm phần trăm)": "Drop threshold (percentage points)",
+  "Miền": "Domain",
+  "Mốc": "Reference",
+  "Hiện tại": "Current",
+  "Lượt lấy mẫu": "Draws",
+  "Trong 30 bước cập nhật, chọn 180 lần từ bộ nhớ cũ và 60 lần từ miền mới. Có thể chọn lại cùng một mẫu.": "Draw 180 earlier examples and 60 current ones for 30 update steps. An example can be drawn more than once.",
+  "Chưa có miền nào giảm quá ngưỡng. Bỏ qua vòng phát lại này.": "No domain exceeds the drop threshold. Skip this round of replay.",
   "Tự viết mã, chạy thử và đánh giá các hệ thống AI, từ mô hình học máy đến ứng dụng LLM và AI agent.": "Write code, run experiments and evaluate AI systems, from machine learning models to LLM applications and AI agents.",
   "Xem lộ trình AI Engineering from Scratch": "Explore the AI Engineering from Scratch curriculum",
   "{X0} giai đoạn · {X1} bài học": "{X0} phases · {X1} lessons",

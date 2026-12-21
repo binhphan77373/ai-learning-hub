@@ -92,6 +92,13 @@
 }
 
 .trend-preview a,
+.trend-example summary {
+  margin: 14px 0 6px;
+  font-weight: 700;
+  color: var(--blue-strong);
+  cursor: pointer;
+}
+
 .trend-flow-link {
   display: inline-flex;
   align-items: center;
@@ -333,6 +340,92 @@
   border-left: 4px solid var(--blue);
   border-radius: 11px;
   background: var(--blue-tint);
+}
+
+#replay-gate {
+  scroll-margin-top: 99px;
+  margin-top: 16px;
+  padding: clamp(10px, 2vw, 20px);
+  background: white;
+  border: 1px solid var(--blue-line);
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+#replay-gate h3 {
+  margin: 0 0 6px;
+}
+
+#replay-gate p {
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+#replay-gate label {
+  display: block;
+  margin: 16px 0 6px;
+  font-weight: 700;
+}
+
+.gate-controls,
+.gate-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.gate-controls input {
+  flex: 1 1 135px;
+  min-width: 0;
+  height: 36px;
+}
+
+.gate-controls output {
+  width: 3ch;
+  margin-right: 8px;
+  text-align: right;
+  font-size: 1.2rem;
+  color: var(--blue-strong);
+  font-weight: 700;
+}
+
+.gate-controls button {
+  min-width: 42px;
+  min-height: 38px;
+  border: 1px solid var(--blue-line);
+  border-radius: 7px;
+  color: var(--blue-strong);
+  background: var(--bg);
+}
+
+.gate-controls button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+
+.gate-results table {
+  width: 100%;
+  margin: 14px 0 10px;
+  border-collapse: collapse;
+  font-size: clamp(0.86rem, 2.5vw, 1rem);
+}
+
+.gate-results :is(th, td) {
+  padding: 7px 3px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.gate-results .is-replayed {
+  background: var(--blue-tint);
+  color: var(--blue-strong);
+}
+
+.gate-results td span {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 0.9em;
 }
 
 .trend-project-links {

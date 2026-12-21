@@ -3,4 +3,7 @@
 # Bản PDF Olympic AI lưu cục bộ.
 /OlympicAI_Exercise_Book.pdf
 
+# Bản dùng trên website nằm trong dist/assets/docs/. Bỏ qua bản gốc ở thư mục dự án.
+/\[Reading_v1\]-Overview-and-Research-Directions-Continual-Learning.pdf
+
 /node_modules/

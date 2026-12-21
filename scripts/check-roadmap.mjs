@@ -3,6 +3,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { resourceFilterIds } from "../dist/assets/scripts/resources.js";
+import { createCatalogModel } from "../dist/assets/scripts/model.js";
+import { matches, searchable, searchTerms } from "../dist/assets/scripts/search-utils.js";
 import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
 import { descent } from "../dist/assets/scripts/engineering.js";
 import { checkLibrary } from "./check-engineering.mjs";
@@ -89,6 +91,19 @@ for (const used of usedIcons) {
   if (!ICONS.has(used.split(": ")[1])) errors.push(`Icon không có trong icons.js (${used})`);
 }
 for (const source of resources) needTrack(source.track, `Tài liệu ${source.id}`);
+// Khi đổi ngôn ngữ, thư viện giữ nguyên từ khóa trong URL.
+for (const english of [false, true]) {
+  const { text: t, localize } = window.AI_LOCALE.create(
+    english && window.AI_UI_EN, english && window.AI_CONTENT_EN,
+  );
+  const catalog = createCatalogModel({ roadmap: localize(window.ROADMAP) }, { t, english });
+  const entry = catalog.resourceIndex().get("clreading");
+  for (const query of ["học liên tục PDF", "Continual Learning PDF", "Tổng quan & Định hướng nghiên cứu", "Nguyễn Hoàng Nguyên"]) {
+    if (!entry || !matches(searchTerms(searchable(query)), entry.text)) {
+      errors.push(`Không tìm thấy PDF học liên tục trong thư viện ${english ? "EN" : "VI"} với từ khóa “${query}”`);
+    }
+  }
+}
 for (const module of modules) {
   needTrack(module.track, module.id);
   if (!LEVELS.includes(module.stage)) errors.push(`${module.id} có cấp độ lạ: ${module.stage}`);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { relative, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { legacyPath, localizedHref, routePath } from "../dist/assets/scripts/routes.js";
+import { replayPlan } from "../dist/assets/scripts/replay-gate.js";
 import { siteUrlFor } from "./site-config.mjs";
 
 const directory = process.argv[2] === "sites" ? "build" : "pages-build";
@@ -75,8 +76,30 @@ if (missing.size) {
 }
 const oldProject = legacyPath("#du-an/p39");
 assert.equal(oldProject, "du-an/P39");
+const pdfPath = "assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf";
+const pdf = readFileSync(join(output, pdfPath));
+assert.ok(pdf.toString("ascii", 0, 5) === "%PDF-" && pdf.subarray(-1024).includes("%%EOF"), pdfPath);
 for (const english of [false, true]) {
   const prefix = english ? "en/" : "";
+  const readPage = path => readFileSync(join(output, prefix, localizedHref(path, english), "index.html"), "utf8");
+  const articlePath = "xu-the/continual-learning/";
+  const article = readPage(articlePath);
+  const readingPdf = `href="${english ? "../" : ""}${pdfPath}"`;
+  assert.ok(article.includes(readingPdf), articlePath);
+  for (const page of ["hoc-phan/ML14/", "du-an/P41/"]) {
+    const body = readPage(page);
+    assert.ok(body.includes(readingPdf), page);
+    assert.ok(body.includes(`href="${localizedHref(articlePath, english)}"`), page);
+    assert.ok(article.includes(`href="${localizedHref(page, english)}"`), articlePath);
+  }
+  assert.ok(article.includes(english ? "Which domains need replay?" : "Chọn miền cần phát lại"));
+  assert.ok(article.includes(`download href="${english ? "../" : ""}assets/docs/p41-continual-learning.py"`));
+  // Ngưỡng vừa bằng mức giảm thì chưa phát lại. Kiểm tra bằng dữ liệu thực tế trong trang.
+  const scores = [...article.matchAll(/data-reference="(\d+)" data-current="(\d+)"/g)]
+    .map(([, reference, current]) => [Number(reference), Number(current)]);
+  assert.deepEqual(replayPlan(scores, 10), [90, 0, 90]);
+  assert.deepEqual(replayPlan(scores, 15), [180, 0, 0]);
+  assert.deepEqual(replayPlan(scores, 58), [0, 0, 0]);
   const libraryDir = english ? "assets/docs/engineering/" : "assets/docs/engineering-vi/";
   const library = JSON.parse(readFileSync(join(output, libraryDir + "library.json"), "utf8"));
   assert.equal(library.locale ?? "en", english ? "en" : "vi");

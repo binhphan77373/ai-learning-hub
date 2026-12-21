@@ -33,10 +33,19 @@ window.ROADMAP = (() => {
   const resources = [];
   function sources(origin, raw) {
     for (const line of raw.trim().split("\n")) {
-      const [id, track, kind, name, url, note = ""] = line.split("|");
-      resources.push({ id, track, kind, name, url, note, origin });
+      const [id, track, kind, name, url, note = "", aliases] = line.split("|");
+      const source = { id, track, kind, name, url, note, origin };
+      // Tên tra cứu dùng chung cho cả hai ngôn ngữ, kể cả khi người đọc đổi VI/EN.
+      if (aliases) source.aliases = aliases.split("; ");
+      resources.push(source);
     }
   }
+  sources(
+    "Bổ sung",
+    `
+clreading|ml|Tài liệu|Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)|assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf|Tài liệu học liên tục của AI VIET NAM (2026), 57 trang, tiếng Việt. Xem các phương pháp hạn chế quên ở trang 7–25 và thí nghiệm TRACE ở trang 37–46.|Học liên tục; Tổng quan & Định hướng nghiên cứu; Nguyễn Hoàng Nguyên; Trần Hoàng Duy; Phạm Thị Quỳnh Trang; ML14; P41
+`,
+  );
   sources(
     "Nguồn ban đầu",
     `
@@ -441,6 +450,15 @@ mapie|ml|Công cụ|MAPIE|https://mapie.readthedocs.io/|Conformal prediction cho
 river|ml|Công cụ|River — Online machine learning|https://riverml.xyz/|Học tăng dần trên luồng dữ liệu và phát hiện drift.
 avalanche|ml|Công cụ|Avalanche — Continual learning|https://avalanche.continualai.org/|Benchmark và chiến lược học liên tục như replay và regularization.
 clsurvey|ml|Paper|A Comprehensive Survey of Continual Learning|https://arxiv.org/abs/2302.00487|Tổng quan lý thuyết, phương pháp và ứng dụng của học liên tục.
+clewc|ml|Paper|Overcoming catastrophic forgetting in neural networks|https://arxiv.org/abs/1612.00796|Xem cách EWC dùng thông tin Fisher để hạn chế thay đổi ở các trọng số quan trọng cho tác vụ trước.
+cltrace|llm|Paper|TRACE: A Comprehensive Benchmark for Continual Learning in Large Language Models|https://arxiv.org/abs/2310.06762|Đọc thiết kế tám tác vụ của TRACE và cách đánh giá chuyển giao giữa các tác vụ ngôn ngữ.
+clspurious|llm|Paper|Spurious Forgetting in Continual Learning of Language Models|https://arxiv.org/abs/2501.13453|Tìm hiểu cách phân biệt khó khăn khi làm theo yêu cầu với mất kiến thức sau tinh chỉnh.
+clnotebook|ml|Notebook|Thực nghiệm học liên tục trên TRACE — AI VIET NAM|https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view|Gói notebooks.zip ở trang 57 gồm notebook, hàm đánh giá và ứng dụng Streamlit. Xem kết quả đã lưu trước khi chạy lại trên GPU.|Học liên tục; Continual Learning
+cltracecode|llm|Repo|TRACE — BeyonderXX|https://github.com/BeyonderXX/TRACE|Đối chiếu thứ tự tác vụ, dữ liệu và cách chấm của TRACE với thí nghiệm bốn tác vụ trong tài liệu.
+cll2p|cv|Repo|Learning to Prompt (L2P) — Google Research|https://github.com/google-research/l2p/tree/dd8836e6e372df29f03d83bf3dc3a806114e9d8e|Xem cấu hình chia lớp của Split CIFAR-100 và cách chọn lời nhắc cho từng ảnh.
+clcore50|cv|Repo|CORe50 — Continual Object Recognition|https://github.com/vlomonaco/core50/tree/bcecd910c990aa59360a839e82e3dec5c7deb674|Đối chiếu các phiên ghi hình của cùng vật thể khi ánh sáng và phông nền thay đổi.
+clticlm|llm|Repo|TiC-LM — Apple|https://github.com/apple-aiml-research/ml-tic-lm|Xem cách chia văn bản theo thời điểm thu thập để thử cập nhật mô hình ngôn ngữ qua nhiều giai đoạn.
+labcontinual|ml|Bài tập|P41 — Mã mẫu đo mức quên khi học liên tục|assets/docs/p41-continual-learning.py|Chạy trên CPU với Python 3.10 trở lên, chỉ dùng thư viện chuẩn. So sánh ba cách huấn luyện trên bốn miền dữ liệu giả lập.|Học liên tục; Gated Replay
 sklmanifold|ml|Hướng dẫn|scikit-learn — Manifold learning|https://scikit-learn.org/stable/modules/manifold.html|Isomap, LLE, t-SNE và so sánh trên dữ liệu mẫu.
 umap|ml|Công cụ|UMAP|https://umap-learn.readthedocs.io/|Giảm chiều phi tuyến với tham số n_neighbors và min_dist.
 tsne|ml|Bài viết|How to Use t-SNE Effectively — Distill|https://distill.pub/2016/misread-tsne/|Ví dụ tương tác về perplexity và các cách đọc sai biểu đồ t-SNE.
@@ -1157,7 +1175,7 @@ ML10|Học bán giám sát, active learning và weak supervision|Nâng cao|ML04 
 ML11|Tối ưu siêu tham số và AutoML|Trung cấp|ML04|Grid và random search, tối ưu Bayes với TPE, early stopping, Hyperband, nested cross-validation, ngân sách tính toán|Optuna, AutoGluon, scikit-learn|Tune cùng một mô hình bằng random search và Optuna với cùng số lần thử. So với một baseline AutoML.|Báo chất lượng trên test giữ riêng, độ biến thiên qua seed và chứng minh không tune trên test.|optuna autogluon crossval
 ML12|Giải thích mô hình: SHAP, LIME và counterfactual|Trung cấp|ML06|Giải thích cục bộ và toàn cục, PDP và ICE, SHAP, LIME, counterfactual, giới hạn khi đặc trưng tương quan|SHAP, DiCE, scikit-learn|Giải thích một mô hình boosting bằng SHAP và PDP. Sinh counterfactual khả thi cho vài trường hợp bị từ chối.|Kiểm tra độ ổn định của giải thích qua seed, nêu trường hợp giải thích gây hiểu nhầm và đối chiếu với permutation importance.|molnar shap dice
 ML13|Conformal prediction và định lượng bất định|Nâng cao|ML09|Split conformal, bảo đảm coverage, conformalized quantile regression, tập dự đoán thích nghi, dịch chuyển phân phối|MAPIE, scikit-learn|Tạo khoảng dự đoán cho hồi quy và tập dự đoán cho phân loại ở mức coverage 90%.|Báo coverage thực tế, độ rộng khoảng theo nhóm và coverage khi dữ liệu test bị dịch chuyển.|conformal mapie calibration
-ML14|Học trực tuyến và học liên tục|Nâng cao|ML09 DL03|Học tăng dần, concept drift, phát hiện drift, quên thảm khốc, replay, regularization kiểu EWC|River, Avalanche, PyTorch|Huấn luyện tăng dần trên luồng dữ liệu có drift. Huấn luyện mạng trên chuỗi tác vụ và đo mức quên.|Báo chất lượng theo luồng dữ liệu, độ trễ phát hiện drift và độ chính xác trung bình trên các tác vụ cũ.|river avalanche clsurvey
+ML14|Học trực tuyến và học liên tục|Nâng cao|ML09 DL03|Học trực tuyến, phát hiện thay đổi quy luật dữ liệu (concept drift), học liên tục theo tác vụ, miền và lớp, phát lại mẫu cũ, EWC và cách tách tham số|River, Avalanche, PyTorch|Mô phỏng một luồng dữ liệu có quy luật thay đổi. Trong P41, huấn luyện qua bốn miền và dùng tập xác thực để quyết định khi nào cần phát lại mẫu cũ.|Đo độ trễ phát hiện thay đổi. Từ ma trận điểm kiểm thử, tính độ chính xác trung bình (AA), mức quên (FM) và chuyển giao ngược (BWT). So chi phí và điểm trên miền mới nhất.|clreading river avalanche clsurvey clewc cltrace labcontinual
 ML15|Giảm chiều phi tuyến và trực quan hóa embedding|Trung cấp|ML05|t-SNE, UMAP, perplexity, n_neighbors, bảo toàn cấu trúc cục bộ và toàn cục, cách đọc sai biểu đồ|scikit-learn, UMAP|Trực quan hóa embedding văn bản hoặc ảnh bằng PCA, t-SNE và UMAP với nhiều tham số.|Giải thích biểu đồ cho phép kết luận điều gì, kiểm tra độ ổn định qua seed và không suy diễn từ khoảng cách giữa các cụm.|tsne umap sklmanifold
 ML16|Mô hình Bayes và Gaussian process|Nâng cao|MA02 ML02|Prior và posterior, hồi quy tuyến tính Bayes, Gaussian process, kernel, marginal likelihood, dự đoán kèm bất định|PyMC, scikit-learn|Khớp hồi quy Bayes và Gaussian process trên dữ liệu ít mẫu. So khoảng dự đoán với mô hình dự đoán điểm.|Báo log-likelihood trên test, coverage của khoảng dự đoán và ảnh hưởng của lựa chọn kernel.|gpml pymc mml
 ML17|Học với lớp hiếm và chọn ngưỡng|Trung cấp|ML04|Tỷ lệ lớp, class weight, resampling theo fold, precision–recall, average precision, ngưỡng theo chi phí|scikit-learn, imbalanced-learn|So logistic regression mặc định, class weight và oversampling trên dữ liệu lớp hiếm. Chọn ngưỡng trên validation theo recall mục tiêu và giữ nguyên tỷ lệ lớp ở test.|Báo average precision và precision, recall tại ngưỡng đã khóa. Kiểm tra resampling chỉ chạy trên phần train của mỗi fold.|imbalancecv
@@ -2019,6 +2037,17 @@ DM11|Trích dòng hàng từ hóa đơn và đối chiếu tổng tiền|Nâng c
       "Độ đúng kết luận, tỷ lệ khẳng định có nguồn hỗ trợ, số nguồn bịa hoặc trích sai, tỷ lệ nhận ra câu chưa đủ bằng chứng, số lượt tìm kiếm, token và thời gian mỗi câu hỏi.",
       "alcerefs agentprojects500",
       "gptresearcher storm",
+    ],
+    [
+      "P41",
+      "Đo mức quên và thử phát lại mẫu có điều kiện",
+      "ml",
+      "ML14",
+      "Huấn luyện bộ phân loại thư rác giả lập qua bốn miền. Một tín hiệu ổn định, tín hiệu còn lại có thể đảo chiều. Mô hình dự đoán mà không biết mã miền.",
+      "Mã chạy trên CPU, ma trận điểm từng miền sau mỗi lượt học và nhật ký quyết định phát lại dựa trên tập xác thực.",
+      "Độ chính xác trung bình (AA), mức quên (FM), chuyển giao ngược (BWT), điểm miền cuối, số bước bổ sung và số mẫu cũ đã lưu.",
+      "clreading clsurvey clewc cltrace clspurious",
+      "labcontinual clnotebook cltracecode avalanche",
     ],
   ].map(([id, name, track, prereq, data, deliver, evals, refs, examples = ""]) => ({
     id,
