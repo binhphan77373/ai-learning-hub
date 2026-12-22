@@ -18,8 +18,8 @@ const external = 'target="_blank" rel="noopener noreferrer"';
 export function compactCatalogs(catalogs, { t }) {
   return catalogs.map(({ id, short, icon, groups, items }) => ({
     id, short, icon, groups,
-    items: items.map(({ id, group, name, note, meta, tags, stage, links, work }) => ({
-      id, group, name, note, meta, work, tags: stage ? [...tags, t(stage)] : tags, links,
+    items: items.map(({ id, group, name, note, meta, tracks, tags, stage, links, work }) => ({
+      id, group, name, note, meta, tracks, work, tags: stage ? [...tags, t(stage)] : tags, links,
     })),
   }));
 }
@@ -48,7 +48,9 @@ export function codeMatches(catalogs, { track = "", contents = "", query = "" } 
     .map((group) => ({
       catalog,
       group,
-      items: catalog.items.filter((item) => item.group === group.id && matches(terms, itemText(catalog, group, item))),
+      items: catalog.items.filter((item) => item.group === group.id
+        && (!track || !item.tracks || item.tracks.includes(track))
+        && matches(terms, itemText(catalog, group, item))),
     }))
     .filter(({ items }) => items.length));
 }

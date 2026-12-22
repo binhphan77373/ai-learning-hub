@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { resourceFilterIds, sortResources } from "../dist/assets/scripts/resources.js";
+import { codeMatches, compactCatalogs } from "../dist/assets/scripts/code-catalogs.js";
 import { createCatalogModel } from "../dist/assets/scripts/model.js";
 import { matches, searchable, searchTerms } from "../dist/assets/scripts/search-utils.js";
 import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
@@ -227,6 +228,12 @@ for (const catalog of codeCatalogs) {
     const where = `Dự án ${item.id} trong ${label}`;
     if (item.id !== `${prefix}${String(index + 1).padStart(3, "0")}`) errors.push(`${where} sai thứ tự mã`);
     if (!groupIds.has(item.group)) errors.push(`${where} thuộc nhóm không có: ${item.group}`);
+    if (item.tracks !== undefined) {
+      const group = catalog.groups.find(({ id }) => id === item.group);
+      if (!Array.isArray(item.tracks) || !item.tracks.length || !item.tracks.every(track => group?.tracks?.includes(track))) {
+        errors.push(`${where} phải chọn chuyên ngành trong nhóm ${item.group}`);
+      }
+    }
     if (item.stage && !LEVELS.includes(item.stage)) errors.push(`${where} có cấp độ lạ: ${item.stage}`);
     if (!isText(item.name) || !item.name) errors.push(`${where} thiếu tên`);
     if (!isText(item.note) || !isText(item.meta)) errors.push(`${where} có mô tả hoặc thông tin phụ không hợp lệ`);
@@ -241,6 +248,13 @@ for (const catalog of codeCatalogs) {
   for (const id of [catalog.id, ...groupIds]) {
     if (Object.hasOwn(englishContent, id)) errors.push(`${label}: mã ${id} trùng một khóa trong content-en.js nên sẽ bị dịch`);
   }
+}
+// Kiểm tra bộ lọc trên dữ liệu rút gọn mà trình duyệt nhận được.
+const codes = compactCatalogs(codeCatalogs, { t: value => value });
+for (const [track, expected] of [["audio", "VB001 VB002 VB003"], ["agents", "VB003"]]) {
+  const results = codeMatches(codes, { track, query: "voicebox" });
+  const ids = results.flatMap(({ items }) => items.map(({ id }) => id)).join(" ");
+  if (ids !== expected) errors.push(`Bộ lọc Voicebox theo ${track} trả về “${ids}”, cần “${expected}”`);
 }
 for (const key of window.AI_LOCALE.contentStrings([
   window.ROADMAP, window.AI_GUIDES, window.AI_MAPS, knowledge, window.AI_PROJECT_PLANS, trends, reading, codeCatalogs, window.AI_ENGINEERING_PHASES,

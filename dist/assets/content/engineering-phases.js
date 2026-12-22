@@ -59,7 +59,7 @@ window.AI_ENGINEERING_PHASES = [
     task: "Gửi một yêu cầu MCP hợp lệ. Xóa một trường bắt buộc rồi gửi lại. Viết kiểm thử để xác nhận cả phản hồi thành công lẫn mã lỗi khi thiếu trường.",
   },
   {
-    id: "14", name: "Xây dựng AI agent (tác tử AI)", focus: "01", modules: ["AG01", "AG04"], project: "P08",
+    id: "14", name: "Xây dựng AI agent", focus: "01", modules: ["AG01", "AG04"], project: "P08",
     task: "Viết vòng lặp để agent gọi công cụ. Giảm số lượt tối đa, ghi lại từng lần gọi và kiểm tra xem agent có dừng khi chạm giới hạn không.",
   },
   {

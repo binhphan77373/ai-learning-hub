@@ -2,6 +2,18 @@
 
 // Local LibreTranslate drafts with editorial corrections. Keys are the original copy.
 window.AI_CONTENT_EN = {
+  "Voicebox — Chép lời và tạo giọng đọc trên máy cá nhân": "Voicebox — Local transcription and text-to-speech",
+  "Ứng dụng mã nguồn mở để chép lời bằng Whisper, tổng hợp giọng nói và kết nối với AI agent qua MCP. Chỉ mô phỏng giọng của bạn hoặc của người đã đồng ý.": "An open-source app for Whisper transcription, speech synthesis and AI agent integration via MCP. Only clone your own voice or a voice you have permission to use.",
+  "Gửi bản thu đến /v1/audio/transcriptions, sửa lỗi trong bản chép rồi dùng /v1/audio/speech để đọc lại bằng giọng hỗ trợ ngôn ngữ đó.": "Send your recording to /v1/audio/transcriptions, correct any errors in the transcript, then use /v1/audio/speech to read it back with a voice that supports the language.",
+  "Dùng voicebox_list_profiles để xem các giọng đã lưu rồi gọi voicebox_speak để đọc câu trả lời của agent qua MCP.": "Use voicebox_list_profiles to see saved voices, then call voicebox_speak to read the agent’s reply aloud via MCP.",
+  "Xử lý giọng nói trên máy cá nhân": "Local speech processing",
+  "Mở Voicebox v0.7.3, chuẩn bị một bản thu ngắn và chọn mô hình hỗ trợ ngôn ngữ bạn muốn thử. Với bài MCP, hãy lưu hồ sơ giọng nói và đặt làm mặc định.": "Open Voicebox v0.7.3, prepare a short recording and choose a model that supports your language. For the MCP exercise, save a voice profile and set it as the default.",
+  "Chép lời và tạo phụ đề": "Transcribe audio and generate subtitles",
+  "Gửi cùng một bản thu đến /v1/audio/transcriptions với model=whisper-1. Đổi response_format từ json sang srt. Bản v0.7.3 tạo một đoạn phụ đề duy nhất cho cả tệp.": "Send the same recording to /v1/audio/transcriptions with model=whisper-1. Change response_format from json to srt. Version 0.7.3 creates one subtitle cue for the entire recording.",
+  "Tạo giọng đọc từ văn bản": "Generate speech from text",
+  "Gọi /v1/audio/speech với model=tts-1. Giữ nguyên nội dung (input) và giọng đọc (voice), đổi speed từ 1 lên 1.25 rồi so sánh thời lượng hai tệp WAV.": "Call /v1/audio/speech with model=tts-1. Keep input and voice the same, change speed from 1 to 1.25 and compare the lengths of the two WAV files.",
+  "Cho AI agent đọc câu trả lời qua MCP": "Give an AI agent a voice via MCP",
+  "Chọn giọng bằng voicebox_list_profiles. Gọi voicebox_speak để đọc cùng một câu, lần đầu có profile, lần sau bỏ qua. Khi đó, Voicebox ưu tiên giọng đã gán cho ứng dụng MCP rồi mới đến giọng mặc định chung.": "Choose a voice with voicebox_list_profiles. Use voicebox_speak to read the same sentence with and without profile. When you omit profile, Voicebox tries the voice assigned to the MCP client before the global default.",
   "Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)": "Continual Learning — Overview and Research Directions (Vietnamese PDF)",
   "Tài liệu học liên tục của AI VIET NAM (2026), 57 trang, tiếng Việt. Xem các phương pháp hạn chế quên ở trang 7–25 và thí nghiệm TRACE ở trang 37–46.": "Vietnamese PDF from AI VIET NAM (2026), 57 pages. See pages 7–25 for ways to reduce forgetting and pages 37–46 for the TRACE experiment.",
   "Đọc trang 37–46 trong bản PDF tiếng Việt (57 trang) và đối chiếu bảng 14 với kết quả TRACE trong notebook": "Read pages 37–46 of the 57-page Vietnamese PDF and compare Table 14 with the TRACE results in the notebook",
@@ -7139,7 +7151,7 @@ window.AI_CONTENT_EN = {
   "Dùng độ tương đồng cosine để ghép năm ảnh với năm mô tả. Lưu bảng điểm và giải thích vì sao hai ảnh dễ bị nhầm với nhau khi xét cùng một mô tả.": "Use cosine similarity to match five images to five captions. Save the score matrix and explain which two images are easiest to confuse for a given caption.",
   "Công cụ, giao thức và MCP": "Tools, protocols and MCP",
   "Gửi một yêu cầu MCP hợp lệ. Xóa một trường bắt buộc rồi gửi lại. Viết kiểm thử để xác nhận cả phản hồi thành công lẫn mã lỗi khi thiếu trường.": "Send a valid MCP request. Remove a required field and send it again. Test both the successful response and the error code for the missing field.",
-  "Xây dựng AI agent (tác tử AI)": "Agent engineering",
+  "Xây dựng AI agent": "Agent engineering",
   "Viết vòng lặp để agent gọi công cụ. Giảm số lượt tối đa, ghi lại từng lần gọi và kiểm tra xem agent có dừng khi chạm giới hạn không.": "Build a loop that lets an agent call tools. Lower the turn limit, log each call and check that the agent stops at the limit.",
   "Hệ thống tự chủ": "Autonomous systems",
   "Dừng quy trình sau bước thứ ba rồi chạy tiếp từ trạng thái đã lưu. Kiểm tra xem có bước nào bị lặp lại không.": "Stop a workflow after step three and resume from the saved state. Check whether any step ran twice.",
