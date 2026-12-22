@@ -32,8 +32,9 @@
     opacity: 0.75;
     mask-image: linear-gradient(90deg, #000a, #0004 14%, #0005 44%, #000b 78%, #000);
   }
-  /* Giữ lưới tĩnh khi giảm chuyển động hoặc khi Canvas không khả dụng. */
-  .wave-mesh:empty {
+  /* Giữ lưới tĩnh khi giảm chuyển động hoặc khi không vẽ được lưới động trong Worker.
+     Lớp mesh-live (đặt trong <head>) báo lưới động sắp hiện để không tải ảnh này. */
+  :root:not(.mesh-live) .wave-mesh:empty {
     background: url("../images/wave-mesh.svg") right center / clamp(100%, 180vh, 332vw) 100% no-repeat;
   }
   .wave-mesh canvas {

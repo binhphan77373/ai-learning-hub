@@ -20,8 +20,8 @@
     linear-gradient(118deg, #f4faff 10%, #e6f3ff 42%, #c5e3ff 76%, #e1eeff);
   --feature: linear-gradient(115deg, #062e73, #0b50bd 58%, #414cb8);
   --radius: 16px;
-  /* Times New Roman; Liberation Serif và Tinos có cùng số đo cho máy không cài sẵn. Tinos (src/index.html) tải
-     không chặn hiển thị với display=optional: chữ đã hiện thì không đổi phông, tránh dàn lại trang ở lần xem đầu. */
+  /* Times New Roman; Liberation Serif và Tinos có cùng số đo cho máy không cài sẵn. Tinos (fonts.css) tải
+     không chặn hiển thị với display: optional: chữ đã hiện thì không đổi phông, tránh dàn lại trang ở lần xem đầu. */
   --font-text: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
   accent-color: var(--blue);
   font-family: var(--font-text);

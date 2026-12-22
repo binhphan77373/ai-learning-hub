@@ -50,7 +50,7 @@ for (const path of [...pages, "404.html"]) {
   for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|data-src|action)="([^"]+)"/g)) {
     checkLink(path, base, href);
   }
-  for (const [, sources] of markup.matchAll(/\ssrcset="([^"]+)"/g)) {
+  for (const [, sources] of markup.matchAll(/\s(?:data-)?srcset="([^"]+)"/g)) {
     for (const candidate of sources.split(",")) checkLink(path, base, candidate.trim().split(/\s+/)[0]);
   }
   for (const [, asset] of markup.matchAll(
@@ -207,6 +207,11 @@ for (const [oldPath, newPath, section] of [
     "en/chuyen-nganh/base/kien-thuc-2/",
     "en/specializations/base/knowledge/python-for-ai-systems/",
     "base-python-for-ai-systems",
+  ],
+  [
+    "chuyen-nganh/base/kien-thuc-2/",
+    "chuyen-nganh/base/kien-thuc/python-cho-he-thong-ai/",
+    "base-python-cho-he-thong-ai",
   ],
 ]) {
   const alias = readFileSync(join(output, oldPath, "index.html"), "utf8");

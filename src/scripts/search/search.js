@@ -251,7 +251,22 @@ export function createSearch(model, { $, onModule }, { topics, trends, lessons }
     });
     codeType.index = searchIndex(codeType.items, (code) => `${code.text} ${code.detail}`);
     if (searchDialog.open && searchKey) renderSearch();
+    else warmIndexes([codeType]);
   }
+
+  // Chỉ mục tìm kiếm được dựng khi cần. Dựng sẵn từng loại kết quả lúc trình duyệt rảnh, mỗi loại một tác vụ ngắn,
+  // để lần gõ đầu không phải chờ dựng tất cả cùng lúc.
+  function warmIndexes(types) {
+    const idle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 50));
+    const next = () => {
+      const type = types.shift();
+      if (!type) return;
+      type.index();
+      idle(next);
+    };
+    idle(next);
+  }
+  warmIndexes([...searchTypes]);
 
   return { open, addCodes };
 }

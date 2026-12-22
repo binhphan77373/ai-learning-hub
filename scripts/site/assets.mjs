@@ -12,6 +12,7 @@ export const pathHref = (path) => (path ? `${path}/` : "./");
 
 // Thứ tự CSS cố định, độc lập với cách định dạng mẫu HTML.
 const styles = [
+  "fonts",
   "base",
   "layout",
   "components",

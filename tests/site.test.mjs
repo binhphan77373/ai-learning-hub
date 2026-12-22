@@ -49,9 +49,9 @@ test("Bản tĩnh chỉ bật tải tài liệu khi có cấu hình API", () => 
   assert.throws(() => resourceApiUrl("http://files.example/api"), /RESOURCE_API_URL/);
 });
 
-async function startServer(t, publicDirectory) {
+async function startServer(t, publicDirectory, { dev = true } = {}) {
   const uploadDirectory = mkdtempSync(join(tmpdir(), "roadmap-site-"));
-  const server = serve({ dev: true, port: 0, uploadDirectory, publicDirectory });
+  const server = serve({ dev, port: 0, uploadDirectory, publicDirectory });
   t.after(async () => {
     const closed = once(server, "close");
     server.close();
@@ -109,4 +109,31 @@ test("Máy chủ phục vụ học liệu, ảnh và module theo URL của websi
     assert.equal(response.status, 404, path);
     await response.body.cancel();
   }
+});
+
+test("Bản serve nén văn bản, trả 304 theo ETag, còn bản dev luôn tải mới", async (t) => {
+  const base = await startServer(t, undefined, { dev: false });
+  for (const path of ["", "chuyen-nganh/base/", "assets/styles/site-dev.css", "assets/runtime/dev/app.js"]) {
+    const response = await fetch(base + path, { headers: { "Accept-Encoding": "gzip" } });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("content-encoding"), "gzip", path);
+    assert.equal(response.headers.get("cache-control"), "no-cache", path);
+    const tag = response.headers.get("etag");
+    assert.match(tag, /^W\/"[\w-]+"$/, path);
+    assert.ok((await response.text()).length > 1024, path);
+    const again = await fetch(base + path, { headers: { "If-None-Match": tag } });
+    assert.equal(again.status, 304, path);
+    await again.body?.cancel();
+  }
+  const legacy = await fetch(base + "chuyen-nganh/base/kien-thuc-2/");
+  assert.equal(legacy.status, 200);
+  assert.match(
+    await legacy.text(),
+    /<html lang="vi">[^]*url=\/chuyen-nganh\/base\/kien-thuc\/python-cho-he-thong-ai\/#base-python-cho-he-thong-ai"/,
+  );
+  const dev = await startServer(t);
+  const response = await fetch(dev + "assets/styles/site-dev.css");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("etag"), null);
+  await response.body.cancel();
 });

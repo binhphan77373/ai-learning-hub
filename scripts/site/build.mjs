@@ -4,7 +4,8 @@ import { escapeHtml } from "../../src/scripts/core/model.js";
 import { isPublicName, publicDir } from "../paths.mjs";
 import { buildTarget, resourceApiUrl } from "./config.mjs";
 import { combinedStyles, pathHref, readScriptGraph, runtimeSources, sourceHtml, version } from "./assets.mjs";
-import { englishRoutes, findAlias, languages, previewPath } from "./catalog.mjs";
+import { englishRoutes, findAlias, languages, previewPath, vietnameseAliases } from "./catalog.mjs";
+import { minifyScript, minifyStyles } from "./minify.mjs";
 import { prepareTemplate, renderAlias, renderNotFound, renderPage } from "./template.mjs";
 
 function writeAlias(root, path, alias) {
@@ -20,9 +21,9 @@ export function build(target) {
   const template = sourceHtml();
   const modules = runtimeSources();
   const scriptGraph = readScriptGraph(modules);
-  const scripts = [...modules].map(([file, url]) => [file, readFileSync(url)]);
+  const scripts = [...modules].map(([file, url]) => [file, Buffer.from(minifyScript(readFileSync(url, "utf8"), file))]);
   const runtime = `assets/runtime/${version(Buffer.concat(scripts.flatMap(([name, bytes]) => [Buffer.from(name), bytes])))}/`;
-  const css = combinedStyles();
+  const css = minifyStyles(combinedStyles());
   const stylesheet = `assets/styles/site-${version(css)}.css`;
 
   rmSync(output, { recursive: true, force: true });
@@ -46,7 +47,7 @@ export function build(target) {
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
     for (const { path, script } of language.assets) writeFileSync(new URL(path, output), script);
-    const prepared = prepareTemplate(template, language, runtime, stylesheet);
+    const prepared = prepareTemplate(template, language, runtime, stylesheet, { minifyScript });
     for (const [path, page] of language.pages) {
       const pageDirectory = path ? new URL(`${path}/`, root) : root;
       mkdirSync(pageDirectory, { recursive: true });
@@ -58,8 +59,8 @@ export function build(target) {
       if (!page.route.canonical)
         sitemap.push(new URL(`${language.english ? "en/" : ""}${pathHref(path)}`, siteUrl).href);
     }
-    if (language.english) {
-      for (const path of englishRoutes.aliases.keys()) writeAlias(root, path, findAlias(path, true));
+    for (const path of (language.english ? englishRoutes.aliases : vietnameseAliases).keys()) {
+      writeAlias(root, path, findAlias(path, language.english));
     }
   }
   writeAlias(output, previewPath, findAlias(previewPath, false));
@@ -80,6 +81,6 @@ ${sitemap.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}
     );
   }
   console.log(
-    `Đã tạo ${languages[0].pages.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.length} URL cho ${siteUrl} trong ${directory}/.`,
+    `Đã tạo ${languages[0].pages.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + vietnameseAliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.length} URL cho ${siteUrl} trong ${directory}/.`,
   );
 }

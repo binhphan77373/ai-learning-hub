@@ -32,7 +32,6 @@ async function openPage(t, width, javaScriptEnabled = true) {
   // Chạy trên bản build dưới một thư mục con, không kết nối website hay API thật.
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
-    if (url.hostname === "fonts.googleapis.com") return route.fulfill({ contentType: "text/css", body: "" });
     if (!url.href.startsWith(root)) return route.abort();
     const relative = url.pathname.slice(new URL(root).pathname.length);
     const file = new URL(relative + (relative.endsWith("/") || !relative ? "index.html" : ""), output);
@@ -147,15 +146,24 @@ for (const width of [1366, 375]) {
     const canvas = layer.locator("canvas");
     await canvas.waitFor();
     assert.equal(await layer.evaluate((el) => getComputedStyle(el).pointerEvents), "none");
-    // So sánh một lát cắt của lưới khi không có thao tác chuột hay cuộn trang.
-    await page.waitForFunction(async () => {
-      const el = document.querySelector(".wave-mesh canvas");
-      const sample = () => el.getContext("2d").getImageData(Math.floor(el.width * 0.8), 0, 1, el.height).data;
-      const first = sample();
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const next = sample();
-      return first.some((value, i) => value && value !== next[i]);
-    });
+    // Lưới được vẽ trong Worker và không tải ảnh tĩnh thay thế.
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains("mesh-live")));
+    assert.equal(await layer.evaluate((el) => getComputedStyle(el).backgroundImage), "none");
+    assert.ok(
+      !(await page.evaluate(() =>
+        performance.getEntriesByType("resource").some(({ name }) => name.includes("wave-mesh.svg")),
+      )),
+    );
+    // So sánh ảnh chụp một lát cắt của lưới khi không có thao tác chuột hay cuộn trang.
+    const box = await canvas.boundingBox();
+    const clip = { x: box.x + Math.floor(box.width * 0.8), y: box.y, width: 2, height: Math.min(box.height, 600) };
+    const first = await page.screenshot({ clip });
+    let moved = false;
+    for (let attempt = 0; attempt < 30 && !moved; attempt++) {
+      await page.waitForTimeout(100);
+      moved = !first.equals(await page.screenshot({ clip }));
+    }
+    assert.ok(moved, "Lưới nền không chuyển động.");
     assert.equal(await page.evaluate(() => scrollY), 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await canvas.waitFor({ state: "detached" });

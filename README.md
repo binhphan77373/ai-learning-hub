@@ -116,7 +116,7 @@ Mở [127.0.0.1:5173](http://127.0.0.1:5173/). Máy chủ chạy ở chế độ
 
 Khi chạy `npm run dev`, mở [Tài liệu](http://127.0.0.1:5173/tai-lieu/) và [Resources](http://127.0.0.1:5173/en/resources/) trong hai cửa sổ để thử. Tệp và thông tin tài liệu nằm trong `.data/resources.sqlite` trên máy chủ. Thư mục này được bỏ qua khi commit và dựng trang. Dùng `npm run check:uploads` để kiểm tra với kho tạm.
 
-**Dùng trong mạng nội bộ.** Lệnh `npm start` phục vụ cả website và API, mặc định ở `127.0.0.1:5180`. Để chia sẻ trong mạng tin cậy, thay địa chỉ IP trong lệnh sau bằng địa chỉ mạng nội bộ của máy chủ. Những người cùng mạng mở `http://192.168.1.20:5180/tai-lieu/` khi máy chủ đang chạy.
+**Dùng trong mạng nội bộ.** Lệnh `npm start` phục vụ cả website và API, mặc định ở `127.0.0.1:5180`. Khác với `npm run dev`, lệnh này dựng mẫu trang một lần, nén văn bản bằng gzip và dùng ETag để trình duyệt không tải lại tệp chưa đổi. Sau khi sửa mã nguồn, khởi động lại máy chủ. Để chia sẻ trong mạng tin cậy, thay địa chỉ IP trong lệnh sau bằng địa chỉ mạng nội bộ của máy chủ. Những người cùng mạng mở `http://192.168.1.20:5180/tai-lieu/` khi máy chủ đang chạy.
 
 ```bash
 HOST=192.168.1.20 PORT=5180 npm start
@@ -154,7 +154,7 @@ npm run check:browser
 | `npm run lint` | Kiểm tra JavaScript trong giao diện, máy chủ, công cụ và kiểm thử bằng ESLint. |
 | `npm run format:check` | Kiểm tra định dạng bằng Prettier. Dùng `npm run format` để ghi lại các tệp cần chỉnh. Xem [danh sách loại trừ](.prettierignore) cho học liệu, dữ liệu và mẫu HTML. |
 | `npm test` | Chạy `check` và `check:uploads` để kiểm tra dữ liệu, mẫu HTML, máy chủ và tính năng tải tài liệu bằng kho tạm. |
-| `npm run build` | Dựng website cho GitHub Pages vào `pages-build/`. |
+| `npm run build` | Dựng website cho GitHub Pages vào `pages-build/`. JavaScript và CSS được nén bằng [esbuild](scripts/site/minify.mjs). Mã nguồn và máy chủ cục bộ vẫn dùng bản dễ đọc. |
 | `npm run check:build` | Kiểm tra liên kết nội bộ, sitemap, tiêu đề và mô tả trong `pages-build/`. |
 | `npm run check:browser` | Dùng Playwright và Chrome để kiểm tra bản GitHub Pages ở nhiều độ rộng màn hình. Có thể đặt `CHROME_PATH` trỏ tới Chrome hoặc Chromium. |
 | `npm run build:sites` | Dựng và kiểm tra bản ChatGPT Sites trong `build/`. |
@@ -172,7 +172,8 @@ Cấu hình thư mục và địa chỉ công khai nằm trong [`scripts/site/co
 | [`src/scripts/`](src/scripts/) | [`app.js`](src/scripts/app.js) khởi tạo giao diện. Các thư mục con chứa mã theo tính năng. |
 | [`src/styles/`](src/styles/) | CSS theo tính năng. Thứ tự ghép tệp nằm trong [`assets.mjs`](scripts/site/assets.mjs). |
 | [`public/assets/docs/`](public/assets/docs/) | Bài học JSON, PDF, mã thực hành, tệp âm thanh và gói tải về. |
-| [`public/assets/images/`](public/assets/images/) | Biểu tượng, cờ, ảnh chia sẻ và hình nền. |
+| [`public/assets/images/`](public/assets/images/) | Biểu tượng, cờ, ảnh chia sẻ, linh vật (AVIF, dự phòng WebP) và hình nền tĩnh. |
+| [`public/assets/fonts/`](public/assets/fonts/) | Phông Tinos tự lưu trữ theo [SIL OFL 1.1](public/assets/fonts/OFL.txt). Mỗi bảng chữ là một tệp riêng, khai báo trong [`fonts.css`](src/styles/fonts.css), nên trình duyệt chỉ tải phần cần dùng. |
 | [`server/`](server/) | Máy chủ website và API lưu tài liệu bằng SQLite. `npm run dev` và `npm start` chạy [`site.mjs`](server/site.mjs). |
 | [`scripts/site/`](scripts/site/) | Dựng HTML, xử lý tài nguyên và cấu hình triển khai. [`scripts/build.mjs`](scripts/build.mjs) tạo bản dựng `pages` hoặc `sites`. |
 | [`scripts/content/`](scripts/content/) | Khai báo nguồn dữ liệu, nhập học liệu, đóng gói bài thực hành và tạo bản dịch. |
@@ -182,7 +183,7 @@ Cấu hình thư mục và địa chỉ công khai nằm trong [`scripts/site/co
 
 ### Khi sửa giao diện
 
-- [`core/`](src/scripts/core/) chứa định tuyến, mô hình dữ liệu, trạng thái URL và xử lý ngôn ngữ. [`ui/`](src/scripts/ui/) chứa menu, hiệu ứng gương, sóng nền, biểu tượng và linh vật.
+- [`core/`](src/scripts/core/) chứa định tuyến, mô hình dữ liệu, trạng thái URL và xử lý ngôn ngữ. [`ui/`](src/scripts/ui/) chứa menu, hiệu ứng gương, sóng nền, biểu tượng và linh vật. Sóng nền vẽ trong Web Worker ([`wave-mesh-worker.js`](src/scripts/ui/wave-mesh-worker.js)) để không chiếm luồng chính. Khi trình duyệt không hỗ trợ `OffscreenCanvas` hoặc người dùng chọn giảm chuyển động, trang hiển thị ảnh tĩnh `wave-mesh.svg`.
 - [`planning/`](src/scripts/planning/) quản lý [kế hoạch học](src/scripts/planning/study-plan.js), bảng học phần và xuất tệp. [`maps/`](src/scripts/maps/) xử lý sơ đồ. [`search/`](src/scripts/search/) xử lý tìm kiếm.
 - [`library/`](src/scripts/library/) phụ trách dự án và tài liệu. [`guides/`](src/scripts/guides/) chứa giao diện bài viết và hướng dẫn. [`engineering/`](src/scripts/engineering/) phụ trách lộ trình AI Engineering và trình đọc bài học.
 

@@ -2,13 +2,16 @@ import { defaultTreeAdapter as tree, parse, parseFragment, serialize } from "par
 import { escapeHtml } from "../../src/scripts/core/model.js";
 import { interactiveViews, localizedSection } from "../../src/scripts/core/routes.js";
 import { positionMenu, showStaticView, viewAssets } from "../../src/scripts/ui/navigation.js";
+import { liveMesh, meshMotion } from "../../src/scripts/ui/wave-mesh.js";
 import { modulePreloads, pathHref } from "./assets.mjs";
 import { englishRoutes, languages } from "./catalog.mjs";
 import { pageContent } from "./content.mjs";
 
-const earlyNavigation = `<script>
+const earlyNavigation = `
       // CSS giữ chỗ cho các điều khiển chờ JavaScript để bố cục không bị đẩy khi chúng hiện ra.
       document.documentElement.classList.add("js");
+      // Lưới nền sẽ vẽ trong Worker: không tải ảnh tĩnh thay thế (wave-mesh.js gỡ lớp này nếu không vẽ được).
+      if ((${liveMesh})(${JSON.stringify(meshMotion)})) document.documentElement.classList.add("mesh-live");
       const skipBeforeMain = (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
             !event.target.closest(".skip-link") || document.getElementById("main")) return;
@@ -49,7 +52,7 @@ const earlyNavigation = `<script>
         });
         observer.observe(document.documentElement, { childList: true, subtree: true });
       }
-    </script>`;
+`;
 
 const navParents = {
   guide: "roadmap",
@@ -95,8 +98,12 @@ function compileView(template, { english, model, assets, messages, translateMark
       }
       for (const attribute of node.attrs) {
         if (attribute.name === "href") attribute.value = model.href(attribute.value);
-        if (["href", "src", "srcset", "data-src"].includes(attribute.name))
-          attribute.value = model.sourceUrl(attribute.value);
+        if (["href", "src", "data-src"].includes(attribute.name)) attribute.value = model.sourceUrl(attribute.value);
+        if (["srcset", "data-srcset"].includes(attribute.name))
+          attribute.value = attribute.value
+            .split(/\s*,\s*/)
+            .map(model.sourceUrl)
+            .join(", ");
       }
       const icon = attr("data-icon");
       if (icon && node.tagName === "span") {
@@ -114,13 +121,17 @@ function compileView(template, { english, model, assets, messages, translateMark
   return english ? translateMarkup(markup, { ...messages, "Dự án": "Projects" }) : markup;
 }
 
-export function prepareTemplate(template, language, scriptsPath, stylesheet) {
+// minifyScript chỉ được truyền khi build. Máy chủ cục bộ giữ nguyên mã để dễ đọc khi gỡ lỗi.
+export function prepareTemplate(template, language, scriptsPath, stylesheet, { minifyScript = (code) => code } = {}) {
   const { english } = language;
   const root = english ? "../" : "";
   const views = new Map();
   return {
     stylesheet: root + stylesheet,
     runtime: root + scriptsPath,
+    earlyNavigation: `<script>${minifyScript(earlyNavigation)}</script>`,
+    menuPosition: `<script>${minifyScript(`(${positionMenu})(document.getElementById("main-nav"), true)`)}</script>`,
+    staticView: escapeHtml(minifyScript(`(${showStaticView})()`)),
     forView(view, mode, hasSection) {
       const key = [view, mode, hasSection].join("/");
       if (!views.has(key)) {
@@ -178,8 +189,13 @@ export function renderPage(
     `<meta name="description" content="${metaDescription}" />`,
     `<title>${escapeHtml(pageTitle)}</title>`,
     `<link rel="canonical" href="${escapeHtml(localUrl(english))}" />`,
-    ...["vi", "en"].map(
-      (lang) => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(lang === "en"))}" />`,
+    // Bản tiếng Việt là bản gốc, dùng cho người đọc không khớp ngôn ngữ nào (x-default).
+    ...[
+      ["vi", false],
+      ["en", true],
+      ["x-default", false],
+    ].map(
+      ([lang, isEnglish]) => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(isEnglish))}" />`,
     ),
     ...(siteUrl
       ? socialTags({ t, english, title, description: metaDescription, url: localUrl(english), siteUrl })
@@ -205,9 +221,9 @@ export function renderPage(
     lang,
     base,
     stylesheet: template.stylesheet,
-    "early-navigation": earlyNavigation,
-    "menu-position": `<script>(${positionMenu})(document.getElementById("main-nav"), true)</script>
-    <script type="module" async src="${template.runtime}ui/wave-mesh.js"></script>`,
+    "early-navigation": template.earlyNavigation,
+    "menu-position": `${template.menuPosition}
+    <script type="module" async src="${template.runtime}ui/wave-mesh.js" onerror="document.documentElement.classList.remove('mesh-live')"></script>`,
     "other-lang": other,
     "other-name": english ? "Tiếng Việt" : "English",
     "language-url": `${english ? "../" : "en/"}${pathHref(counterpart)}${escapeHtml(search)}`,
@@ -216,7 +232,7 @@ export function renderPage(
     section: escapeHtml(section),
     brand: english ? '<span class="brand-accent">AI</span> Roadmap' : 'Lộ trình<span class="brand-accent"> AI</span>',
     scripts: [
-      `<script type="module" src="${template.runtime}app.js" onerror="(${escapeHtml(showStaticView.toString())})()"></script>`,
+      `<script type="module" src="${template.runtime}app.js" onerror="${template.staticView}"></script>`,
       ...preloads.map((file) => `<link rel="modulepreload" href="${file}" />`),
     ].join("\n    "),
   });
@@ -228,12 +244,13 @@ export function renderPage(
     });
 }
 
-export function renderAlias(target, { legacyFragments, fragment }, search = "") {
+export function renderAlias(target, { english, legacyFragments, fragment }, search = "") {
   const fallback = escapeHtml(target + search + fragment);
+  const label = english ? "Continue to AI Roadmap" : "Tiếp tục tới Lộ trình AI";
   return `<!doctype html>
-<html lang="en">
+<html lang="${english ? "en" : "vi"}">
 <meta charset="utf-8">
-<title>Continue to AI Roadmap</title>
+<title>${label}</title>
 <link rel="canonical" href="${escapeHtml(target)}">
 <script>
   let bookmark = location.hash;
@@ -243,7 +260,7 @@ export function renderAlias(target, { legacyFragments, fragment }, search = "") 
   location.replace(${JSON.stringify(target)} + location.search + fragment);
 </script>
 <meta http-equiv="refresh" content="0; url=${fallback}">
-<a href="${fallback}">Continue to AI Roadmap</a>
+<a href="${fallback}">${label}</a>
 </html>\n`;
 }
 

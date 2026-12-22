@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 import { routePath } from "../src/scripts/core/routes.js";
 import { createResourceApi, uploadOrigins } from "./resource-uploads.mjs";
@@ -38,6 +40,7 @@ export function serve({
   const tracks = new Set(languages[0].model.tracks.map(({ id }) => id));
   const api = createResourceApi({ tracks, origins, directory: uploadDirectory });
   const types = {
+    ".avif": "image/avif",
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
     ".json": "application/json; charset=utf-8",
@@ -46,12 +49,54 @@ export function serve({
     ".png": "image/png",
     ".svg": "image/svg+xml",
     ".txt": "text/plain; charset=utf-8",
+    ".wav": "audio/wav",
     ".webp": "image/webp",
+    ".woff2": "font/woff2",
+    ".zip": "application/zip",
   };
   const stylesheet = "assets/styles/site-dev.css";
   const runtime = "assets/runtime/dev/";
   let modules = runtimeSources();
   const contentAssets = new Map(languages.flatMap(({ assets }) => assets.map(({ path, script }) => [path, script])));
+  // Bản dev đọc lại mẫu, module và CSS ở mỗi yêu cầu để thấy ngay thay đổi. Bản serve dựng một lần rồi dùng lại.
+  const cached = (load) => {
+    let value;
+    return () => (dev ? load() : (value ??= load()));
+  };
+  const templates = languages.map((language) =>
+    cached(() => prepareTemplate(sourceHtml(), language, runtime, stylesheet)),
+  );
+  const scriptGraph = cached(() => readScriptGraph(modules));
+  const styles = cached(combinedStyles);
+  // Bản serve dùng trong mạng nội bộ: nén văn bản bằng gzip, trình duyệt hỏi lại bằng ETag thay vì tải lại cả tệp.
+  // ETag yếu (W/) dùng chung cho bản nén và bản gốc. Bản nén của tệp tĩnh được giữ trong bộ nhớ, tối đa khoảng 32 MB.
+  const compressed = new Map();
+  let compressedBytes = 0;
+  const send = (request, response, type, body, { reuse = false } = {}) => {
+    const bytes = typeof body === "string" ? Buffer.from(body) : body;
+    if (dev) return response.writeHead(200, { "Content-Type": type }).end(bytes);
+    const tag = `W/"${createHash("sha256").update(bytes).digest("base64url").slice(0, 22)}"`;
+    const compress = bytes.length >= 1024 && /^(?:text\/|application\/json|image\/svg)/.test(type);
+    const headers = compress ? { ETag: tag, Vary: "Accept-Encoding" } : { ETag: tag };
+    if (request.headers["if-none-match"]?.split(/\s*,\s*/).includes(tag)) return response.writeHead(304, headers).end();
+    headers["Content-Type"] = type;
+    if (!compress || !/\bgzip\b/.test(request.headers["accept-encoding"] ?? "")) {
+      return response.writeHead(200, headers).end(bytes);
+    }
+    let gzip = compressed.get(tag);
+    if (!gzip) {
+      gzip = gzipSync(bytes);
+      if (reuse) {
+        if (compressedBytes + gzip.length > 32 * 1024 * 1024) {
+          compressed.clear();
+          compressedBytes = 0;
+        }
+        compressed.set(tag, gzip);
+        compressedBytes += gzip.length;
+      }
+    }
+    response.writeHead(200, { ...headers, "Content-Encoding": "gzip" }).end(gzip);
+  };
   const server = createServer(async (request, response) => {
     if (request.url.startsWith("/api/")) return api.handler(request, response);
     const url = URL.parse(request.url, "http://localhost");
@@ -61,14 +106,14 @@ export function serve({
     const path = english ? requestPath.slice(3) : requestPath;
     const language = languages[Number(english)];
     const route = language.pages.get(path);
-    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Cache-Control", dev ? "no-store" : "no-cache");
     try {
       const alias = findAlias(path, english);
       if (alias) {
         const target = `/${english ? "en/" : ""}${pathHref(alias.destination)}`;
         if (alias.fragment) {
           // The browser can preserve an explicit fragment that the HTTP request never includes.
-          response.writeHead(200, { "Content-Type": types[".html"] }).end(renderAlias(target, alias, url.search));
+          send(request, response, types[".html"], renderAlias(target, alias, url.search));
         } else {
           response.writeHead(308, { Location: target + url.search }).end();
         }
@@ -80,18 +125,17 @@ export function serve({
           return;
         }
         if (dev) modules = runtimeSources();
-        const template = prepareTemplate(sourceHtml(), language, runtime, stylesheet);
-        const page = renderPage(template, path, route, language, {
+        const page = renderPage(templates[Number(english)](), path, route, language, {
           search: url.search,
-          scriptGraph: readScriptGraph(modules),
+          scriptGraph: scriptGraph(),
           resourceApi: "/api/resources",
         });
-        response.writeHead(200, { "Content-Type": types[".html"] }).end(page);
+        send(request, response, types[".html"], page);
         return;
       }
       if (requestPath === stylesheet || contentAssets.has(requestPath)) {
-        const bytes = requestPath === stylesheet ? combinedStyles() : contentAssets.get(requestPath);
-        response.writeHead(200, { "Content-Type": types[extname(requestPath)] }).end(bytes);
+        const bytes = requestPath === stylesheet ? styles() : contentAssets.get(requestPath);
+        send(request, response, types[extname(requestPath)], bytes, { reuse: true });
         return;
       }
       const file = requestPath.startsWith(runtime)
@@ -100,7 +144,7 @@ export function serve({
       if (file) {
         const bytes = await readFile(file);
         const type = types[extname(file instanceof URL ? file.pathname : file).toLowerCase()];
-        response.writeHead(200, { "Content-Type": type ?? "application/octet-stream" }).end(bytes);
+        send(request, response, type ?? "application/octet-stream", bytes, { reuse: true });
         return;
       }
     } catch (error) {

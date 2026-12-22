@@ -1,105 +1,72 @@
-const layer = document.querySelector(".wave-mesh");
-const motion = matchMedia(
-  "screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more))",
-);
+// Lưới nền chuyển động được vẽ trong wave-mesh-worker.js bằng OffscreenCanvas nên không chiếm luồng chính.
+// Khi giảm chuyển động, tăng tương phản hoặc trình duyệt không hỗ trợ, trang giữ ảnh tĩnh wave-mesh.svg.
+export const meshMotion =
+  "screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more))";
 
-function animateMesh(canvas, ctx) {
-  const { sin, cos, PI } = Math;
-  let samples;
-  let lastTime;
-  let frame;
+// Hàm độc lập, được chèn vào <head> lúc build để trình duyệt không tải ảnh tĩnh khi lưới động sẽ hiện.
+export function liveMesh(query) {
+  return Boolean(
+    window.Worker && window.HTMLCanvasElement?.prototype.transferControlToOffscreen && matchMedia(query).matches,
+  );
+}
 
-  function resize() {
-    cancelAnimationFrame(frame);
+function animateMesh(layer) {
+  const root = document.documentElement;
+  const motion = matchMedia(meshMotion);
+  let supported = liveMesh("all");
+  let canvas;
+  let worker;
+  let observing = false;
+  const observer = new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = layer;
-    if (!width || !height) return;
-    // Giới hạn số điểm ảnh phải vẽ lại trên màn hình mật độ cao.
-    const ratio = Math.min(devicePixelRatio, 2, 2048 / Math.max(width, height));
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    const scaleX = Math.max(width / 1000, height / 920);
-    const scaleY = height / 860;
-    const centerX = width < height ? 0.56 : 0.74;
-    ctx.setTransform(scaleX * ratio, 0, 0, scaleY * ratio, canvas.width * centerX, canvas.height * 0.46);
-    ctx.lineWidth = 0.85 / Math.max(scaleX, scaleY);
-    ctx.lineJoin = "round";
-    const count = width < 600 ? 120 : 160;
-    samples = Array.from({ length: count }, (_, i) => {
-      const angle = (2 * PI * i) / count;
-      return { angle, x: cos(angle), y: sin(angle) };
-    });
-    draw();
-    lastTime = performance.now();
-    frame = requestAnimationFrame(tick);
-  }
+    worker?.postMessage({ size: { width, height, ratio: devicePixelRatio } });
+  });
 
-  function draw() {
-    // Cùng mốc thời gian trên mọi trang, kể cả khi quay lại từ bộ nhớ của trình duyệt.
-    const phase = (performance.timeOrigin + performance.now()) * 0.000115;
-    ctx.save();
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.restore();
-
-    // Các vòng dùng chung một tiết diện xoắn, mỗi vòng lệch nhau một bước.
-    // Tính trước các hệ số để chỉ cần nhân và cộng khi nối các điểm.
-    const twist = -0.31 - 0.9 * sin(phase);
-    const bend = 0.48 * sin(phase) + 0.24;
-    for (const point of samples) {
-      const a = point.angle + phase * 0.61;
-      const fold = cos(2 * a + twist);
-      const roll = 2 * a - phase + 1.75;
-      const lift = 142 * sin(a + phase);
-      point.radius = 502 + 174 * cos(a) - 112 * fold;
-      point.tilt = 198 + 60 * cos(a - 0.15) + 30 * fold + 64 * cos(roll);
-      point.sway = 64 * sin(roll) - lift;
-      point.offset = 0.39 * lift;
-      point.bend = -45 * sin(2 * point.angle + bend);
-    }
-    const count = samples.length;
-    for (let i = 0; i < count; i++) {
-      const hue = 198 + 28 * cos(3 * samples[i].angle + phase);
-      ctx.strokeStyle = `hsla(${hue}, 89%, 55%, 0.43)`;
-      ctx.beginPath();
-      for (let j = 0; j < count; j++) {
-        const axis = samples[j];
-        const section = samples[(i + j) % count];
-        ctx.lineTo(section.radius * axis.x, section.tilt * axis.y + section.sway * axis.x + section.offset + axis.bend);
-      }
-      ctx.closePath();
-      ctx.stroke();
+  function start() {
+    try {
+      canvas = document.createElement("canvas");
+      const offscreen = canvas.transferControlToOffscreen();
+      worker = new Worker(new URL("wave-mesh-worker.js", import.meta.url));
+      worker.addEventListener("error", stop);
+      worker.postMessage({ canvas: offscreen }, [offscreen]);
+    } catch (error) {
+      console.error(error);
+      stop();
     }
   }
 
-  function tick(time) {
-    frame = requestAnimationFrame(tick);
-    const elapsed = time - lastTime;
-    if (elapsed < 1000 / 30 - 1) return;
-    lastTime = time;
-    draw();
+  // Worker không chạy được thì dùng ảnh tĩnh cho đến khi tải lại trang.
+  function stop() {
+    supported = false;
+    worker?.terminate();
+    worker = undefined;
+    sync();
   }
 
   function sync() {
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    if (!motion.matches) {
-      canvas.remove();
+    if (supported && motion.matches && !worker) start();
+    const live = Boolean(worker) && motion.matches;
+    root.classList.toggle("mesh-live", live);
+    worker?.postMessage({ running: live && !document.hidden });
+    if (!live) {
+      observer.disconnect();
+      observing = false;
+      canvas?.remove();
       return;
     }
-    if (document.hidden) return;
     if (!canvas.isConnected) layer.append(canvas);
-    // Chỉ bắt đầu vẽ khi đã có kích thước và các điểm của lưới.
-    observer.observe(layer);
+    // Lần quan sát đầu tiên gửi kích thước để Worker bắt đầu vẽ.
+    if (!observing) observer.observe(layer);
+    observing = true;
   }
 
-  const observer = new ResizeObserver(resize);
   motion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   sync();
 }
 
-if (layer && window.ResizeObserver) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (ctx) animateMesh(canvas, ctx);
+if (typeof document !== "undefined") {
+  const layer = document.querySelector(".wave-mesh");
+  if (layer && window.ResizeObserver) animateMesh(layer);
+  else document.documentElement.classList.remove("mesh-live");
 }

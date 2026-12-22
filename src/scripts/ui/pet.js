@@ -114,12 +114,15 @@
     });
   }
 
-  // Linh vật chỉ để trang trí: tải ảnh (khoảng 110 KB) sau khi app.js báo nội dung chính đã sẵn sàng
-  // để không tranh băng thông với dữ liệu trang trên mạng chậm.
+  // Linh vật chỉ để trang trí: tải ảnh sau khi app.js báo nội dung chính đã sẵn sàng
+  // để không tranh băng thông với dữ liệu trang trên mạng chậm, và bỏ qua khi người dùng bật Tiết kiệm dữ liệu.
   document.addEventListener(
     "roadmap-content-ready",
     () => {
+      if (navigator.connection?.saveData) return;
       sprite.addEventListener("load", start, { once: true });
+      // <source> AVIF nhẹ bằng nửa WebP; trình duyệt không đọc được AVIF sẽ dùng data-src của <img>.
+      for (const source of pet.querySelectorAll("source[data-srcset]")) source.srcset = source.dataset.srcset;
       sprite.src = sprite.dataset.src;
     },
     { once: true },

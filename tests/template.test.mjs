@@ -24,7 +24,8 @@ test("Thay đổi khoảng trắng, dấu nháy và thứ tự thuộc tính kh�
       </section>
       <section data-page='planner' id="planner">B</section>
     </main>
-    <img data-src='assets/images/cu-la-ban.webp'>
+    <picture><source data-srcset='assets/images/cu-la-ban.avif'><img data-src='assets/images/cu-la-ban.webp'></picture>
+    <img srcset='assets/images/brand-72.webp 2x,assets/images/brand-108.webp 3x'>
   </body></html>`;
   for (const language of languages) {
     const template = prepare(source, language);
@@ -33,7 +34,10 @@ test("Thay đổi khoảng trắng, dấu nháy và thứ tự thuộc tính kh�
     const html = render(template, language, `${maps}/${mode}/ML01`);
     assert.ok(html.includes(`href="${maps}/" aria-current="page"`));
     assert.ok(html.includes(`href="${maps}/${mode}/" aria-current="page"`));
-    assert.ok(html.includes(`data-src="${language.english ? "../" : ""}assets/images/cu-la-ban.webp"`));
+    const up = language.english ? "../" : "";
+    assert.ok(html.includes(`data-src="${up}assets/images/cu-la-ban.webp"`));
+    assert.ok(html.includes(`data-srcset="${up}assets/images/cu-la-ban.avif"`));
+    assert.ok(html.includes(`srcset="${up}assets/images/brand-72.webp 2x, ${up}assets/images/brand-108.webp 3x"`));
     assert.match(html, /<svg .*?<path/s);
     assert.match(html, /data-module="ML01"/);
     assert.doesNotMatch(html, /id="planner"|data-page=|\{\{|<!--\s*slot:/);

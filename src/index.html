@@ -7,15 +7,8 @@
     <meta name="theme-color" content="#f4f8ff" />
     <!-- slot:metadata -->
     <!-- slot:early-navigation -->
-    <link rel="icon" type="image/png" href="assets/images/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=optional"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
-    />
+    <link rel="icon" type="image/png" sizes="128x128" href="assets/images/favicon.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48.png" />
     <link rel="stylesheet" href="{{stylesheet}}" />
     <!-- slot:scripts -->
   </head>
@@ -27,7 +20,8 @@
         <a class="brand" href="./" aria-label="Lộ trình AI, trang chủ">
           <img
             class="brand-mark"
-            src="assets/images/favicon.png"
+            src="assets/images/brand-72.webp"
+            srcset="assets/images/brand-72.webp 2x, assets/images/brand-108.webp 3x"
             width="36"
             height="36"
             alt=""
@@ -514,7 +508,10 @@
     </button>
     <button type="button" class="roadmap-pet" aria-label="Cho Cú La Bàn nhảy" title="Cho Cú La Bàn nhảy" hidden>
       <span class="roadmap-pet-frame" aria-hidden="true">
-        <img data-src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
+        <picture>
+          <source type="image/avif" data-srcset="assets/images/cu-la-ban.avif" />
+          <img data-src="assets/images/cu-la-ban.webp" width="768" height="520" alt="" decoding="async" fetchpriority="low" draggable="false" />
+        </picture>
       </span>
     </button>
     <p id="detail-status" class="detail-status" role="status" data-loading="Đang mở học phần…"></p>

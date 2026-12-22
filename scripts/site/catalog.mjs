@@ -25,21 +25,33 @@ const data = {
 };
 const routes = createRoutes(data);
 export const englishRoutes = createEnglishRoutes(routes);
-const vietnamesePages = new Map([...routes].map(([path, route]) => [path, { path, route }]));
+// Đường dẫn kien-thuc-N cũ trùng hẳn nội dung trang chủ đề. Như bản tiếng Anh, chúng chỉ còn là trang chuyển hướng
+// nhỏ thay vì hơn 400 bản sao đầy đủ.
+export const vietnameseAliases = new Map(
+  [...routes].filter(([, route]) => route.topic && route.canonical).map(([path, route]) => [path, route.canonical]),
+);
+const vietnamesePages = new Map(
+  [...routes].filter(([path]) => !vietnameseAliases.has(path)).map(([path, route]) => [path, { path, route }]),
+);
 export const previewPath = "chuyen-nganh/audio/en";
 const previewTarget = `en/${englishRoutes.paths.get("chuyen-nganh/audio")}`;
 
 export function findAlias(path, english) {
-  const destination = english ? englishRoutes.aliases.get(path) : path === previewPath ? previewTarget : undefined;
+  const destination = english
+    ? englishRoutes.aliases.get(path)
+    : path === previewPath
+      ? previewTarget
+      : vietnameseAliases.get(path);
   if (!destination) return undefined;
-  const route = english ? routes.get(path) : undefined;
+  const route = routes.get(path);
   const section = route?.section;
   const legacyFragments = section ? [`#${section}`] : [];
   if (route?.topic?.legacy) legacyFragments.push(`#${route.id}-kien-thuc-${route.topic.legacy}`);
   return {
     destination,
+    english: english || path === previewPath,
     legacyFragments,
-    fragment: section ? `#${localizedSection(route, true)}` : "",
+    fragment: section ? `#${localizedSection(route, english)}` : "",
   };
 }
 

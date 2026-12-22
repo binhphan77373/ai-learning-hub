@@ -84,7 +84,16 @@ export function initTable(model, { $, siteRoot }) {
       missing.forEach((module, index) => cache.set(module.id, buffer.rows[index]));
       if (allMissing) return;
     }
-    moduleTableBody.replaceChildren(...shown.map((module) => cache.get(module.id)));
+    // Chỉ gỡ hoặc chèn các hàng thay đổi. Hàng vẫn hiển thị được giữ nguyên nên trình duyệt dùng lại kết quả
+    // bố cục của chúng, mỗi lần gõ khi lọc không phải tính lại kích thước của cả bảng.
+    const rows = shown.map((module) => cache.get(module.id));
+    const keep = new Set(rows);
+    for (const row of [...moduleTableBody.rows]) if (!keep.has(row)) row.remove();
+    let next = moduleTableBody.firstElementChild;
+    for (const row of rows) {
+      if (row === next) next = next.nextElementSibling;
+      else moduleTableBody.insertBefore(row, next);
+    }
   }
 
   function renderRows(resetScroll = false) {

@@ -184,6 +184,10 @@ body[data-view="engineering"] > .roadmap-pet {
 .ae-phase ul {
   margin: 0;
   padding: 0 20px;
+  /* Hơn 500 bài: khi lọc mở nhiều giai đoạn cùng lúc, trình duyệt bỏ qua các danh sách ngoài màn hình.
+     Kích thước tạm gần với một giai đoạn trung bình, sau lần hiển thị đầu trình duyệt nhớ kích thước thật. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1700px;
 }
 .ae-lesson {
   display: flex;
@@ -273,6 +277,9 @@ body[data-view="engineering"] > .roadmap-pet {
   .ae-phase ul,
   .ae-task {
     padding-inline: 10px;
+  }
+  .ae-phase ul {
+    contain-intrinsic-size: auto 2500px;
   }
   .ae-lesson {
     display: grid;
