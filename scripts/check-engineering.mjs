@@ -10,7 +10,15 @@ const literals = [
   /\b(?:[A-Za-z_]\w*_\w+|[a-z]+[A-Z]\w+|[a-zA-Z_]+\(\)|[a-zA-Z_]\w*\.[a-zA-Z_]\w+)(?!\w)/g,
   /\b[A-Z]\w*[a-z]+[A-Z]\w*\b/g,
 ];
+// Chỉ kiểm tra nghĩa kỹ thuật khi bản gốc nói về điều phối.
+function checkOrchestration(original, translated, field) {
+  if (!/\borchestrat\w*\b/i.test(original)) return;
+  assert.doesNotMatch(translated, /dàn nhạc|nhạc trưởng|(?:nhà|người) soạn nhạc|nhạc công|phối khí/iu,
+    field + " / kiểm tra bản dịch orchestration hoặc orchestrator");
+}
+
 function checkQuizText(original, translated, field) {
+  checkOrchestration(original, translated, field);
   for (const pattern of literals) {
     for (const token of original.match(pattern) ?? []) {
       if (token === "e.g" || token === "i.e" || token === "X-rays") continue;
@@ -48,6 +56,7 @@ function checkTranslation(name, en, vi) {
     for (const key of Object.keys(en)) {
       assert(vi[key].every(([label]) => label.trim()), key);
       assert.deepEqual(vi[key].map(row => row[1]), en[key].map(row => row[1]), key);
+      vi[key].forEach(([label], i) => checkOrchestration(en[key][i][0], label, key + " / " + i));
     }
     return;
   }
@@ -67,6 +76,7 @@ function checkTranslation(name, en, vi) {
       if (!original[key]) continue;
       const field = name + " / " + key;
       assert(translation[key].trim() && translation[key] !== original[key], field);
+      checkOrchestration(original[key], translation[key], field);
       assert.deepEqual(translation[key].match(protectedParts), original[key].match(protectedParts), field);
       assert.deepEqual(inlineMath(translation[key]), inlineMath(original[key]), field + " / công thức trong câu");
     }
