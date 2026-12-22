@@ -37,6 +37,21 @@
   font-size: 0.84rem;
   font-weight: 700;
 }
+.path-scope-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+#paths-view .path-scope-field {
+  max-width: 350px;
+  margin: 0 0 18px;
+}
+html:not(.js) .path-scope-field {
+  display: none;
+}
 .plan-summary {
   display: grid;
   gap: 10px;

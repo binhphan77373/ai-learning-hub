@@ -36,7 +36,7 @@
     dockObserver.disconnect();
     dockObserver.takeRecords();
     visibleDocks.clear();
-    docks = [...document.querySelectorAll(".view:not([hidden]) .roadmap-pet-dock")];
+    docks = [...document.querySelectorAll(".view:not([hidden]) .roadmap-pet-dock, .footer-bottom .roadmap-pet-dock")];
     placePet();
     for (const dock of docks) dockObserver.observe(dock);
   }

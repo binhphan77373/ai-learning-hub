@@ -1,80 +1,24 @@
-import { planScope, readPlanPreferences, savePlanPreferences } from "./plan-preferences.js";
+import { planQuery, planScope, readPlanPreferences, savePlanPreferences } from "./plan-preferences.js";
+import { planGoal, studyPlan } from "./study-plan.js";
 import { moduleHref, projectHref } from "./routes.js";
-import { bindSpreadsheetDownloads, resourceUrls, spreadsheetSelection, withResourceColumns } from "./spreadsheet.js";
+import { bindSpreadsheetDownloads, planSelection, resourceUrls, withResourceColumns } from "./spreadsheet.js";
 import { readQuery, writeQuery } from "./url-state.js";
 
 export function initPlannerView(model, { $, siteRoot }) {
-  const {
-    esc, t, html, href, tracks, paths, pathById, trackById, guideById, modulesByTrack, projectById,
-    stages, coreIds, optionList, withPrerequisites, english,
-  } = model;
-  const coreRoute = stages.flatMap((stage) => stage.modules);
+  const { esc, t, html, href, tracks, paths, trackById, optionList, english } = model;
   const tableLink = $("#plan-table-link");
-
-  function planGoal(id) {
-    const path = pathById.get(id);
-    if (path) {
-      return {
-        core: path.id === "core",
-        title: t`Chuyên sâu: ${path.name}`,
-        about: path.about,
-        goals: path.id === "core" ? [] : path.goals,
-        project: projectById.get(path.project),
-        table: `bang-hoc/?path=${path.id}`,
-      };
-    }
-    const track = typeof id === "string" && id.startsWith("track:") && trackById.get(id.slice(6));
-    if (!track) return undefined;
-    const guide = guideById.get(track.id);
-    return {
-      core: false,
-      title: t`Chuyên ngành: ${track.name}`,
-      about: guide.outcome,
-      goals: modulesByTrack.get(track.id).map((module) => module.id),
-      project: projectById.get(guide.project),
-      table: `bang-hoc/?track=${track.id}`,
-    };
-  }
 
   function readPlan() {
     const params = readQuery();
     const preferences = params.has("goal") || params.has("scope")
       ? { goal: params.get("goal"), scope: planScope(params.get("scope")) }
       : readPlanPreferences();
-    return { goal: planGoal(preferences.goal) ? preferences.goal : "core", scope: preferences.scope };
+    return { goal: planGoal(model, preferences.goal) ? preferences.goal : "core", scope: preferences.scope };
   }
 
   let planner = readPlan();
   let renderedGoal;
-
-  function planPhases() {
-    const goal = planGoal(planner.goal);
-    const target = withPrerequisites(goal.goals.concat(goal.project?.prereq ?? []));
-    const targetIds = new Set(target.map((module) => module.id));
-    const optional = goal.core ? [] : coreRoute.filter((module) => !targetIds.has(module.id));
-    const included = goal.core || planner.scope === "full" ? coreIds : targetIds;
-    const item = (module) => ({ id: module.id, name: module.name, module });
-    const phases = stages.map((stage) => ({
-      key: stage.id,
-      title: stage.title,
-      note: stage.result,
-      items: stage.modules.filter((module) => included.has(module.id)).map(item),
-    }));
-    const extra = target.filter((module) => !coreIds.has(module.id));
-    if (extra.length) {
-      phases.push({ key: "chuyen-sau", title: goal.title, note: goal.about, items: extra.map(item) });
-    }
-    if (goal.project) {
-      const { project } = goal;
-      phases.push({
-        key: "du-an",
-        title: t`Dự án: ${project.name}`,
-        note: project.deliver,
-        items: [{ id: project.id, name: project.name, project }],
-      });
-    }
-    return { goal, optional, phases: phases.filter((phase) => phase.items.length) };
-  }
+  let plan;
 
   function planItem(item) {
     const attribute = item.project ? "data-project" : "data-module";
@@ -84,10 +28,10 @@ export function initPlannerView(model, { $, siteRoot }) {
   }
 
   function renderPlan() {
-    const { goal, optional, phases } = planPhases();
-    const items = phases.flatMap((phase) => phase.items);
-    const moduleCount = items.filter((item) => item.module).length;
-    const project = items.find((item) => item.project);
+    plan = studyPlan(model, planGoal(model, planner.goal), planner.scope);
+    const { goal, optional, modules, phases } = plan;
+    const moduleCount = modules.length;
+    const { project } = goal;
     const stageCount = phases.filter((phase) => phase.key !== "du-an").length;
     const scopeNote = !optional.length
       ? ""
@@ -126,7 +70,7 @@ export function initPlannerView(model, { $, siteRoot }) {
       )
       .join("");
 
-    tableLink.href = href(goal.table);
+    tableLink.href = href(`bang-hoc/?${planQuery(planner.goal, planner.scope)}`);
   }
 
   function initPlanner() {
@@ -137,7 +81,7 @@ export function initPlannerView(model, { $, siteRoot }) {
   }
 
   function spreadsheetData() {
-    const rows = planPhases().phases.flatMap((phase) =>
+    const rows = plan.phases.flatMap((phase) =>
       phase.items.map((item) => {
         const source = item.project ?? item.module;
         const destination = item.project ? projectHref(item.id) : moduleHref(item.id);
@@ -157,10 +101,7 @@ export function initPlannerView(model, { $, siteRoot }) {
       }),
     );
     const name = english ? "ai-study-plan" : "lo-trinh-ai-ca-nhan";
-    const scope = english ? planner.scope : { full: "day-du", lean: "rut-gon" }[planner.scope];
-    const track = planner.goal.startsWith("track:") ? planner.goal.slice("track:".length) : "";
-    const goal = spreadsheetSelection(track ? "" : planner.goal, track, english);
-    const filename = planner.goal === "core" ? `${name}-core` : `${name}-${goal}-${scope}`;
+    const filename = `${name}-${planSelection(planner.goal, planner.scope, english)}`;
     const columns = [t("Chặng"), t("Mã"), t("Học phần"), t("Liên kết"), t("Cấp độ"), t("Chuyên ngành"), t("Tiên quyết")];
     return { filename, sheet: t("Lộ trình của bạn"), ...withResourceColumns(columns, rows, t) };
   }

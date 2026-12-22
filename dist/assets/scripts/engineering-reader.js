@@ -8,6 +8,27 @@ const external = (label, url) =>
   `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const section = (title, contents, open = false) =>
   `<details class="study-panel"${open ? " open" : ""}><summary>${esc(title)}</summary>${contents}</details>`;
+
+function studyPager(items, at, labels, describe) {
+  if (items.length < 2) return "";
+  function neighbor(index, rel) {
+    if (index < 0 || index >= items.length) return "";
+    const { query, code, title } = describe(items[index], index);
+    return `<a class="button ${rel === "prev" ? "secondary" : "primary"}" rel="${rel}" data-study href="${localHref(query)}">
+      <svg class="study-pager-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="study-pager-copy">
+        <span class="study-pager-meta">${esc(labels[rel])} · ${esc(code)}</span>
+        <span>${esc(title).replaceAll(" → ", "&nbsp;→&nbsp;")}</span>
+      </span>
+    </a>`;
+  }
+  return `<nav class="study-pager" aria-label="${esc(labels.nav)}">
+    ${neighbor(at - 1, "prev")}${neighbor(at + 1, "next")}
+  </nav>`;
+}
+
 function quizView(host, questions, key, word, signal, onScore) {
   const total = questions.length;
   const valid = (answer, i) => Number.isInteger(answer) && Boolean(questions[i].options[answer]);
@@ -134,11 +155,6 @@ export async function openStudy({ reader, params, collection, signal, english, s
   const pathsTitle = word("Lộ trình theo mục tiêu", "Learning paths");
   const resourceTitle = word("Thư viện tra cứu", "Reference library");
   const minutes = word("phút", "min");
-  const pagination = (prev, next) =>
-    `<div class="study-links study-pager">${prev || ""}${next || ""}</div>`;
-  const buttons = (items, at, href, label) => pagination(
-    at > 0 && link("← " + label(items[at - 1], at - 1), href(items[at - 1], at - 1), "button secondary"),
-    at + 1 < items.length && link(label(items[at + 1], at + 1) + " →", href(items[at + 1], at + 1), "button primary"));
   const jump = (to, label) => `<button type="button" data-jump="${to}">${esc(label)}</button>`;
   const body = content => `<article class="study-body" data-place="article">${content}</article>`;
   const render = markup => {
@@ -169,6 +185,13 @@ export async function openStudy({ reader, params, collection, signal, english, s
     const { article, prerequisites, type, illustration, mission, tests, origin, quiz } = entry;
     const path = track?.lessons.includes(id) ? track : null;
     const order = path?.lessons ?? [...collection.keys()];
+    const pager = studyPager(order, order.indexOf(id), {
+      nav: word("Điều hướng bài học", "Lesson navigation"),
+      prev: word("Bài trước", "Previous lesson"),
+      next: word("Bài tiếp theo", "Next lesson"),
+    }, lesson => ({
+      query: { lesson, ...(path && { track: path.id }) }, code: lesson, title: name(lesson),
+    }));
     const meta = original.row.querySelector(".lesson-meta").textContent.trim();
     const phaseRoot = original.row.closest("details");
     const phase = phaseRoot.querySelector(".ae-title").textContent;
@@ -196,7 +219,7 @@ export async function openStudy({ reader, params, collection, signal, english, s
        ${quiz.length ? '<div data-place="quiz" class="study-quiz"></div>' : ""}
        <label class="study-complete"><input type="checkbox" id="ae-mark" ${done(id) ? "checked" : ""}>${word("Tôi đã hoàn thành bài này", "I completed this lesson")}</label>
        <small>© 2026 Rohit Ghumare · ${external("MIT", new URL("../ai-engineering-LICENSE.txt", new URL(library, document.baseURI)).href)}</small>
-       ${buttons(order, order.indexOf(id), lesson => ({ lesson, ...(path && { track: path.id }) }), lesson => lesson + " · " + name(lesson))}
+       ${pager}
       </div>`);
     const mark = reader.querySelector("#ae-mark");
     mark.onchange = () => {
@@ -250,7 +273,11 @@ export async function openStudy({ reader, params, collection, signal, english, s
     const at = Math.max(0, Math.min(steps.length - 1, Number.parseInt(params.get("step"), 10) - 1 || 0));
     const step = steps[at];
     const url = (_, i) => ({ work: project.id, step: i + 1 });
-    const stepLabel = (_, i) => word("Bước ", "Step ") + (i + 1);
+    const pager = studyPager(steps, at, {
+      nav: word("Điều hướng các bước", "Step navigation"),
+      prev: word("Bước trước", "Previous step"),
+      next: word("Bước tiếp theo", "Next step"),
+    }, (item, i) => ({ query: url(item, i), code: `${i + 1}/${steps.length}`, title: item.name }));
     render(heading(project.title, project.languages.join(" · "), backTo(workTitle, "projects"), `<p>${esc(summary)}</p>`) +
       `<div class="study-paper">
         ${prerequisites.length ? section(word("Kiến thức cần có", "Prerequisites"), list(prerequisites.map(r => r.lesson ? lessonLink(r.lesson) : esc(r.title)))) : ""}
@@ -259,7 +286,7 @@ export async function openStudy({ reader, params, collection, signal, english, s
         <div class="study-links">${external(word("Mã khởi đầu", "Starter code"), tree(step.path + "/starter"))}
           ${external(word("Kiểm thử", "Tests"), tree(step.path + "/tests"))}
           ${external(word("Lời giải", "Solution"), tree("projects/" + project.id + "/solution"))}</div>
-        ${body(step.article)}${buttons(steps, at, url, stepLabel)}
+        ${body(step.article)}${pager}
       </div>`);
     return;
   }
@@ -285,8 +312,8 @@ export async function openStudy({ reader, params, collection, signal, english, s
     return;
   }
   const [title, items, card] = resources ? [resourceTitle] : collections[key];
-  const filters = resources ? `<select aria-label="${resourceTitle}">${Object.entries(groups).map(([k, label]) =>
-    `<option value="${k}">${label} (${resources[k].length})</option>`).join("")}</select>` : "";
+  const filters = resources ? `<span class="select-field"><select aria-label="${resourceTitle}">${Object.entries(groups).map(([k, label]) =>
+    `<option value="${k}">${label} (${resources[k].length})</option>`).join("")}</select></span>` : "";
   const placeholder = word("Tìm trong danh sách", "Search this list");
   render(heading(title, "AI Engineering", "", resources ? `<p>${word("Mở tài liệu gốc trên GitHub hoặc xem trang của từng công cụ.", "Open the original GitHub resources or visit each tool’s website.")}</p>` : "") +
     `<div class="study-filters">${filters}<input type="search" placeholder="${placeholder}" aria-label="${placeholder}"><output></output></div>

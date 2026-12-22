@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { resourceFilterIds, sortResources } from "../dist/assets/scripts/resources.js";
 import { codeMatches, compactCatalogs } from "../dist/assets/scripts/code-catalogs.js";
-import { createCatalogModel } from "../dist/assets/scripts/model.js";
+import { createCatalogModel, createModel } from "../dist/assets/scripts/model.js";
+import { planGoal, studyPlan } from "../dist/assets/scripts/study-plan.js";
 import { matches, searchable, searchTerms } from "../dist/assets/scripts/search-utils.js";
 import { createEnglishRoutes, createRoutes } from "../dist/assets/scripts/routes.js";
 import { descent } from "../dist/assets/scripts/engineering.js";
@@ -446,7 +447,39 @@ try {
   errors.push(error.message);
 }
 
-// 6. Tóm tắt
+// 6. Mỗi mục tiêu phải có đủ tiên quyết, đúng thứ tự và cùng mã học phần ở VI/EN.
+if (errors.length) finish();
+const planIds = [...paths.map(({ id }) => id), ...tracks.map(({ id }) => `track:${id}`)];
+const orders = new Map();
+for (const english of [false, true]) {
+  const { text: t, localize } = window.AI_LOCALE.create(english && window.AI_UI_EN, english && window.AI_CONTENT_EN);
+  const data = localize({ roadmap: window.ROADMAP, guides: window.AI_GUIDES, mapData: window.AI_MAPS });
+  const model = createModel(data, createCatalogModel(data, { t, english }));
+  for (const id of planIds) {
+    const goal = planGoal(model, id);
+    for (const scope of ["full", "lean"]) {
+      const key = `${id}/${scope}`;
+      const plan = studyPlan(model, goal, scope);
+      const seen = new Set();
+      for (const module of plan.modules) {
+        if (seen.has(module.id)) errors.push(`${key} lặp học phần ${module.id}`);
+        for (const required of module.prereq) {
+          if (!seen.has(required)) errors.push(`${key} thiếu ${required} trước ${module.id}`);
+        }
+        seen.add(module.id);
+      }
+      const required = [...goal.goals, ...(goal.project?.prereq ?? [])];
+      if (goal.core || scope === "full") required.push(...coreOrder);
+      for (const target of required) if (!seen.has(target)) errors.push(`${key} thiếu ${target}`);
+      const order = [...seen].join(",");
+      if (english && order !== orders.get(key)) errors.push(`${key} khác thứ tự giữa hai ngôn ngữ`);
+      orders.set(key, order);
+    }
+  }
+}
+console.log(`Đã đối chiếu ${orders.size} kế hoạch VI/EN cho ${planIds.length} mục tiêu.`);
+
+// 7. Tóm tắt
 const topicTotal = Object.values(knowledge).reduce((sum, topics) => sum + topics.length, 0);
 const itemTotal = Object.values(knowledge)
   .flat()

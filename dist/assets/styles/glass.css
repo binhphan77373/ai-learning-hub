@@ -1,0 +1,445 @@
+/* Giữ giao diện nền đặc khi in, khi tăng tương phản hoặc khi tắt độ trong suốt. */
+@media screen and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+  :root {
+    --glass-fill: linear-gradient(132deg, #ffffffce, #ffffff42 52%, #cfe8ff59);
+    --glass-panel: linear-gradient(135deg, #ffffffb8, #f1f8ff9e 56%, #cceeff96);
+    --glass-row: linear-gradient(114deg, #ffffffde, #f3faff9e 58%, #d7ebff9c);
+    --glass-selected: linear-gradient(115deg, #d0e4ffda, #cbf2ffb0);
+    --glass-edge: inset 0 1px 1px #fff, inset 1px 0 1px #ffffffad, inset 0 -1px 2px #689dd030;
+    --glass-shadow: 0 0 0 1px #739ad339, 0 2px 4px #163b6908, 0 8px 20px -10px #164d903d;
+    --glass-raised: 0 0 0 1px #79a7e04a, 0 2px 6px #163b6912, 0 14px 30px -12px #164d9047;
+    --glass-ease: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Giữ màu nền ổn định cả khi cuộn bài dài. */
+  body::before, .wave-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before {
+    content: "";
+    background:
+      radial-gradient(ellipse 62% 76% at 98% 0%, #a2d9ff52, transparent),
+      radial-gradient(ellipse 48% 67% at 100% 86%, #a4eee451, transparent),
+      radial-gradient(ellipse 42% 56% at 0% 56%, #c6dafe54, transparent);
+  }
+
+  .wave-mesh {
+    top: 4rem;
+    opacity: 0.75;
+    mask-image: linear-gradient(90deg, #000a, #0004 14%, #0005 44%, #000b 78%, #000);
+  }
+  /* Giữ lưới tĩnh khi giảm chuyển động hoặc khi Canvas không khả dụng. */
+  .wave-mesh:empty {
+    background: url("../images/wave-mesh.svg") right center / clamp(100%, 180vh, 332vw) 100% no-repeat;
+  }
+  .wave-mesh canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Bài Xu thế AI đặt chữ trực tiếp trên nền, không có khung giấy như trang bài học. */
+  body[data-view="trend"] .wave-mesh {
+    mask-image: linear-gradient(90deg, #000, #0001 max(4%, 50% - 540px), #0001 65%, #000 97%);
+  }
+
+  @media (max-width: 900px) {
+    .wave-mesh {
+      top: 5.5rem;
+      opacity: 0.6;
+    }
+    body[data-view="trend"] .wave-mesh {
+      mask-image: linear-gradient(90deg, #0008, #0001 5% 95%, #0008);
+    }
+  }
+
+  @supports not (mask-image: linear-gradient(black, transparent)) {
+    body[data-view="trend"] .wave-mesh { opacity: 0.08; }
+  }
+  @media (prefers-contrast: more) {
+    .wave-mesh { display: none; }
+  }
+
+  /* Thanh điều hướng vẫn đọc được khi nội dung cuộn phía sau. */
+  .topbar {
+    background: linear-gradient(115deg, #ffffffeb, #f4faffdb 66%, #f8ffffeb);
+    border-color: #ffffffd9;
+    box-shadow: inset 0 -1px 0 #ffffffab, 0 1px 0 #739ad342, 0 6px 24px -12px #18447335;
+  }
+  .main-nav a {
+    border-radius: 14px;
+  }
+  .main-nav a[aria-current="page"]:focus-visible {
+    outline-color: white;
+    outline-offset: -4px;
+  }
+
+  /* Vẽ phản sáng bên dưới chữ. Nút bên trong thẻ có tọa độ riêng. */
+  :is(.guide-card, .trend-card, .card, .reading-sequence, .ae-lab, .ae-phase summary,
+      .ae-sections a, .study-grid > a, .trend-preview, .trend-project-link, .trend-feature-button,
+      .main-nav a, .map-tabs a, .button, .search-trigger, .language-switch, .nav-scroll, .to-top,
+      .select-field, .select-field option, .search-field, .study-filters input, .search-box, .not-found-search input,
+      .search-option, .search-filters button, :where(#upload-form) input[type="text"], :where(#upload-form) textarea,
+      .guide-aside > nav, .guide-aside > section, .guide-resources a, .foundation-links a, .related-links a,
+      .knowledge-toc a, .knowledge-trigger, .trend-toc a, .detail-links :is(a, button), .gate-controls button,
+      .plan-phase summary, .plan-item, .research-topic summary, .study-panel summary, .trend-example summary,
+      .map-stage summary, .prerequisite-chain summary, .branch-link, .map-lesson, .goal-module,
+      .dependency-link, .map-search-match, .track-filter, .sheet tbody tr, .ae-lesson,
+      .study-quiz label, .study-complete, .icon-button, .detail-back, .search-clear, .upload-picker,
+      .study-links a, .study-list a, [data-jump], .text-button, .footer-nav a, .footer-to-top) {
+    --glass-at: -1000px -1000px;
+    --glass-spot: radial-gradient(ellipse var(--light-size, 172px 102px) at var(--glass-at),
+      var(--light-color, #fff), transparent);
+    transition: background-color var(--glass-ease), border-color var(--glass-ease),
+      box-shadow var(--glass-ease), color var(--glass-ease), transform var(--glass-ease);
+  }
+
+  :is(.button.primary, .map-tabs a[aria-current="page"],
+      .gate-controls button[aria-pressed="true"]) {
+    --light-size: 104px 62px;
+    --light-color: #a0e6ff35;
+    color: white;
+    background-color: #1056ce;
+    background-image: var(--glass-spot), linear-gradient(162deg, #ffffff2b, transparent 49%, #002d9d36);
+    border-color: #125ad6;
+    box-shadow: inset 0 1px 1px #ffffff80, inset 0 -2px 4px #06257929, 0 5px 13px -5px #084fce88;
+  }
+  .main-nav { isolation: isolate; }
+  .main-nav a[aria-current="page"] {
+    --light-size: 104px 62px;
+    --light-color: #a0e6ff35;
+    position: relative;
+    background: transparent;
+    color: white;
+  }
+  .main-nav a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--glass-spot), linear-gradient(162deg, #ffffff2b, transparent 49%, #002d9d36), #1056ce;
+    box-shadow: inset 0 1px 1px #ffffff85, inset 0 -2px 4px #06257929;
+    transform-origin: left center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .main-nav a.arriving::before { animation: move-tab 210ms cubic-bezier(.22,.8,.3,1); }
+    .main-nav a.arriving { animation: select-tab 210ms ease-out; }
+    @keyframes move-tab {
+      from { transform: translateX(var(--tab-start)) scaleX(var(--tab-scale)); opacity: .38; }
+      45% { opacity: .38; }
+    }
+    @keyframes select-tab {
+      0%, 32% { color: var(--muted); }
+      70%, 100% { color: white; }
+    }
+  }
+  :is(.button.secondary, .search-trigger, .language-switch, .nav-scroll, .to-top,
+      .trend-project-link, .trend-feature-button, :where(.main-nav, .map-tabs) a:where(:not([aria-current])):hover,
+      .icon-button, .detail-back, .search-clear, .gate-controls button:not([aria-pressed="true"])) {
+    --light-size: 105px 58px;
+    background-color: #ffffff94;
+    background-image: var(--glass-spot), var(--glass-fill);
+    border-color: #ffffffe0;
+    box-shadow: var(--glass-edge), 0 0 0 1px #6694ce45, 0 4px 10px -5px #23558b40;
+  }
+  .trend-feature .trend-feature-button {
+    background-color: #f1f8ff;
+  }
+  :is(.button.secondary, .search-trigger, .language-switch, .nav-scroll, .to-top,
+      .trend-project-link, .trend-feature-button, .icon-button, .detail-back, .search-clear,
+      .gate-controls button:not([aria-pressed="true"])):not(:disabled):hover {
+    border-color: #98c4ff;
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+  }
+
+  /* Viền kép và hai vệt sáng chéo trên nền xanh của phần giới thiệu. */
+  :is(.editorial-hero, .page-intro, .guide-header, .study-top) {
+    background:
+      linear-gradient(132deg, #ffffff9e, transparent 38%, #ffffff30 55%, transparent 55.25%),
+      radial-gradient(ellipse 65% 108% at 108% 97%, #9dece692, transparent),
+      linear-gradient(115deg, #f4faffcc, #e6f3ff94 38%, #c5e3ff50 65%, #dfeeff59);
+    border-color: #ffffffeb;
+    box-shadow: var(--glass-edge), var(--glass-raised);
+  }
+  :is(.trend-feature, .branch-foundations) {
+    background:
+      radial-gradient(ellipse at 90% 130%, #286cbfa6, transparent 58%),
+      linear-gradient(115deg, #0b224a, #10366c 55%, #144895);
+    box-shadow: inset 0 1px 2px #ffffff75, inset 0 -2px 5px #00215342, var(--glass-raised);
+  }
+  .trend-preview {
+    --light-color: #bcefff1f;
+    background-color: #0a336c66;
+    background-image: var(--glass-spot), linear-gradient(145deg, #d4f6ff24, transparent 53%, #56abff26),
+      radial-gradient(#c5cdff30 1px, transparent 1px);
+    background-size: auto, auto, 14px 14px;
+    border-color: #cef2ff63;
+    box-shadow: inset 0 1px 1px #ffffff57, inset 0 -1px 2px #08264e66, 0 10px 22px -9px #00183961;
+  }
+
+  :is(.guide-card, .trend-card, .card, .ae-sections a, .study-grid > a, .reading-sequence, .ae-lab) {
+    background-color: #ffffffb0;
+    background-image: var(--glass-spot), var(--glass-fill);
+    border-color: #ffffffdf;
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+  }
+  :is(.guide-card, .trend-card, .card, .ae-sections a, .study-grid > a):is(:hover, :focus-visible) {
+    background-color: #e1efff80;
+    border-color: #9ac6ff;
+    box-shadow: var(--glass-edge), var(--glass-raised);
+  }
+  .editorial-hero .reading-sequence, .ae-intro .ae-lab {
+    --light-size: 200px 135px;
+    --light-color: #ffffffbd;
+    background-color: #f9fcff73;
+    box-shadow: var(--glass-edge), var(--glass-raised);
+  }
+  .reading-sequence li:not(:last-child) {
+    border-color: #abc7e761;
+  }
+  /* Khung bên và mục lục có lớp kính riêng, mỗi liên kết bắt sáng độc lập. */
+  .guide-aside > :is(nav, section), .trend-toc {
+    background: var(--glass-spot, none), var(--glass-fill),
+      linear-gradient(120deg, #ffffffa6, #e6f4ff94 58%, #b9edf6a8);
+    border-color: #ffffffeb;
+    border-radius: 15px;
+    box-shadow: var(--glass-edge), var(--glass-raised);
+  }
+  .guide-resources ul, .trend-toc ul { display: grid; gap: 5px; }
+  .guide-resources li + li { border-block-start: 0; }
+  .guide-resources h2 { margin-bottom: 10px; }
+  .guide-resources a::after { color: var(--blue); }
+  .guide-aside .guide-resources { padding-bottom: 9px; }
+  .foundation-links a, .related-links a, .study-list a, .study-list [data-jump] {
+    display: block;
+    padding: 8px 10px;
+    line-height: 1.35;
+  }
+  .study-list [data-jump] { width: 100%; }
+  .study-links, .footer-nav { gap: 7px; }
+  .footer-nav a, .footer-to-top, .text-button, .study-links a:not(.button), .study-links [data-jump],
+  .quiz-feedback [data-jump] {
+    padding: 7px 11px;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+  .skip-link {
+    background: var(--glass-fill), #eef7ff;
+    border-radius: 12px;
+    box-shadow: var(--glass-edge), var(--glass-raised);
+  }
+  .knowledge-toc {
+    padding: 5px;
+    border-radius: 13px;
+    background: var(--glass-panel);
+    box-shadow: var(--glass-edge), inset 0 0 0 1px #a2c4ea75;
+  }
+
+  /* Dùng chung lớp nền cho danh sách dài để tránh làm mờ từng hàng. */
+  :is(.map-tabs, .ae-phase, .resource-filters, .resource-empty, .detail-status:not(:empty)) {
+    background: var(--glass-panel), #ffffff87;
+    border-color: #ffffffde;
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+  }
+  .ae-phase:is([open], :hover) {
+    border-color: var(--blue-outline);
+  }
+  :is(.guide-body, .study-paper, .board, .planner, .map-panel):not(.reading-sequence) {
+    background: var(--glass-panel), #ffffffc4;
+    border-color: #fff;
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+  }
+  :is(.plan-summary, .role-summary, .branch-column, .map-controls, .dependency-column, .prerequisite-chain,
+      .map-stage, .flow-step, .graph-rank, .trend-practice, .study-panel, .knowledge-topic, .research-topic,
+      .plan-phase details, .plan-phase details[open]), #map-search-results, #replay-gate {
+    background: var(--glass-panel), #dceeff80;
+    box-shadow: var(--glass-edge), 0 4px 12px -9px #18509355;
+  }
+  .sidebar, .ae-task, .route-counts, .study-body blockquote {
+    background: var(--glass-fill), #ddecff91;
+    box-shadow: var(--glass-edge);
+  }
+  .dependency-current {
+    background-image: var(--glass-fill);
+    box-shadow: var(--glass-edge);
+  }
+  .sheet th, .study-body th, .research-table thead th, .gate-results thead th {
+    /* Nền tiêu đề cố định đủ đậm để che các hàng đang cuộn bên dưới. */
+    background: var(--glass-fill), #d5eaff;
+    box-shadow: var(--glass-edge);
+  }
+  .sheet tbody tr:is(:hover, :focus-within), .ae-lesson:is(:hover, :focus-within),
+  .gate-results .is-replayed {
+    background: var(--glass-spot, none), var(--glass-selected);
+  }
+
+  /* Hàng tương tác trong thanh bên, sơ đồ, lộ trình và các hộp chi tiết. */
+  :is(.guide-resources a, .foundation-links a, .related-links a, .knowledge-toc a, .trend-toc a,
+      .track-filter, .plan-item, .map-lesson, .map-search-match, .goal-module, .dependency-link,
+      .branch-link, .branch-link[data-relation="outside"], .detail-links :is(a, button),
+      .study-links a:not(.button), .study-list a, [data-jump], .text-button, .footer-nav a, .footer-to-top,
+      .trend-modules .detail-links :is(a, button), .upload-picker, .study-quiz label, .study-complete) {
+    --light-size: 118px 62px;
+    background: var(--glass-spot), var(--glass-row);
+    box-shadow: var(--glass-edge), inset 0 0 0 1px #89b3df52;
+    border-radius: 10px;
+  }
+  .branch-foundations .branch-link {
+    background-color: #edf7ff;
+  }
+  .branch-link[data-relation="goal"], .dependency-link.graph-goal {
+    background: var(--glass-spot), var(--glass-fill), var(--wash);
+  }
+  :is(.ae-phase, .plan-phase, .map-stage, .prerequisite-chain, .study-panel, .trend-example, .research-topic) summary,
+  .knowledge-trigger {
+    background-image: var(--glass-spot);
+    border-radius: 10px;
+  }
+  :is(.guide-resources a, .foundation-links a, .related-links a, .knowledge-toc a, .trend-toc a,
+      .track-filter, .plan-item, .map-lesson, .map-search-match, .goal-module, .dependency-link,
+      .branch-link, .detail-links :is(a, button), .trend-modules .detail-links :is(a, button),
+      .study-links a:not(.button), .study-list a, [data-jump], .text-button, .footer-nav a, .footer-to-top,
+      .upload-picker, .study-quiz label:has(:enabled), .study-complete, .knowledge-trigger:enabled,
+      details > summary):is(:hover, :focus-within) {
+    background: var(--glass-spot), var(--glass-fill), #b1d9ffad;
+    border-color: var(--blue-outline);
+    box-shadow: var(--glass-edge), inset 0 0 0 1px #75abf19c, 0 4px 10px -6px #1759bb61;
+  }
+  :is(.track-filter[aria-pressed="true"], .knowledge-toc a[aria-current], .trend-toc a[aria-current],
+      .foundation-links a[aria-current], .study-quiz label:has(:enabled:checked), .study-complete:has(:checked)) {
+    background: var(--glass-spot), var(--glass-selected);
+    color: var(--blue-strong);
+    box-shadow: var(--glass-edge), inset 0 0 0 1px #7bb1f4;
+  }
+  :is(.track-filter[aria-pressed] .track-count, .eyebrow, .source-tag, .level, .code-source, .code-group-count, .filter-chip, .branch-fork,
+      .ae-number, .plan-phase-index, .map-step-marker, .search-trigger kbd, .search-hint kbd) {
+    background-image: linear-gradient(145deg, #fff6, transparent 60%, #669cee1f);
+    box-shadow: inset 0 1px 1px #ffffffbf, inset 0 -1px 1px #4b88bd29;
+  }
+  /* Dùng chung mặt kính cho ô tìm kiếm và bộ chọn, kể cả trong hộp thoại. */
+  :is(.select-field, .search-field, .search-box, .study-filters input, .not-found-search input),
+  #upload-form input[type="text"], #upload-form textarea {
+    --light-size: 110px 58px;
+    --light-color: #c5f3ffad;
+    border: 1px solid #88addd;
+    border-radius: 12px;
+    background: var(--glass-spot), var(--glass-fill),
+      linear-gradient(105deg, #ffffffb8, #dceeff8c 80%, #c7e5ff7d);
+    box-shadow: var(--glass-edge), 0 3px 8px -5px #23558b55;
+  }
+  .search-box { padding-inline: 10px; }
+  :is(.select-field, .search-field, .search-box, .study-filters input):is(:hover, :focus-within):not(:has(:disabled)),
+  #upload-form :is(input[type="text"], textarea):is(:hover, :focus) {
+    border-color: var(--blue-focus);
+    box-shadow: var(--glass-edge), 0 0 0 2px #87bcff38, 0 5px 13px -6px #145ab557;
+  }
+  .search-filters button:not([aria-pressed="true"]) {
+    background: var(--glass-spot), var(--glass-fill), #ffffff7d;
+    box-shadow: var(--glass-edge);
+  }
+  .search-filters button:hover { border-color: var(--blue-outline); }
+  .search-option[aria-selected="true"], .search-filters button[aria-pressed="true"] {
+    background: var(--glass-spot), var(--glass-selected);
+    box-shadow: var(--glass-edge), inset 0 0 0 1px #8eb9f5;
+  }
+
+  /* Danh sách xổ xuống nằm ở lớp riêng của trình duyệt, ngoài khung .select-field. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    .select-field select::picker(select) {
+      min-inline-size: min(13.5rem, 100vw - 32px);
+      margin-block: 6px;
+      padding: 5px;
+      border: 1px solid #fffe;
+      border-radius: 15px;
+      background: var(--glass-fill), #eaf4ff;
+      box-shadow: var(--glass-edge), 0 0 0 1px #639bd36b, 0 12px 28px -8px #123f7661;
+      overscroll-behavior: contain;
+    }
+    .library-page-jump select::picker(select) { min-inline-size: 7.25rem; }
+    @supports (backdrop-filter: blur(1px)) {
+      .select-field select::picker(select) {
+        background: var(--glass-fill), linear-gradient(140deg, #ebf4ffc9, #d8f5ff99);
+        backdrop-filter: blur(20px) saturate(150%);
+      }
+    }
+    .select-field select option {
+      min-block-size: 38px;
+      border-radius: 10px;
+      background: transparent;
+      line-height: 1.3;
+      gap: 9px;
+    }
+    .select-field select option:enabled:not(:checked):is(:hover, :focus-visible) {
+      background: var(--glass-spot), var(--glass-fill), #b8dafe7a;
+      box-shadow: var(--glass-edge), inset 0 0 0 1px #91bfff8a;
+    }
+    .select-field select option:checked {
+      color: var(--blue-strong);
+      background: var(--glass-spot), linear-gradient(115deg, #c8ddffed, #a8ebf9a8);
+      box-shadow: var(--glass-edge), inset 0 0 0 1px #7bb1f4;
+    }
+    .select-field select option::checkmark {
+      flex: 0 0 17px;
+      text-align: center;
+      color: white;
+      font: bold 12px/17px system-ui, sans-serif;
+      border-radius: 50%;
+      background: linear-gradient(150deg, #3886f9, #0948bb);
+      box-shadow: inset 0 1px 1px #fff7, 0 2px 4px #1751ac3d;
+    }
+    .select-field select option:focus-visible {
+      outline: 2px solid var(--blue-focus);
+      outline-offset: -2px;
+    }
+    @media (pointer: coarse) {
+      .select-field select option { min-block-size: 44px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .select-field::after { transition: transform var(--glass-ease); }
+      .select-field select::picker(select) {
+        transition: opacity var(--glass-ease);
+        @starting-style { opacity: 0; }
+      }
+    }
+  }
+  dialog[open] {
+    background: var(--glass-fill), #f6faffed;
+    border-color: #ffffffed;
+    box-shadow: var(--glass-edge), 0 20px 70px #102b5954;
+  }
+  dialog[open]::backdrop {
+    background: #0c235065;
+  }
+  .dialog-bar, .search-head {
+    background: #e4f2ff73;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .topbar {
+      background: linear-gradient(120deg, #ffffffdc, #f4faffb3 65%, #f8ffffce);
+      backdrop-filter: blur(20px) saturate(145%);
+    }
+    .reading-sequence, .ae-lab, .trend-preview, .trend-toc, .to-top, .guide-aside > :is(nav, section) {
+      backdrop-filter: blur(18px) saturate(145%);
+    }
+    dialog[open]::backdrop {
+      backdrop-filter: blur(7px);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.guide-card, .trend-card, .card, .ae-sections a, .study-grid > a):hover {
+      transform: translateY(-2px);
+    }
+    :is(.button, .trend-project-link):not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    :is(.button, .trend-project-link):not(:disabled):active {
+      transform: none;
+    }
+  }
+}

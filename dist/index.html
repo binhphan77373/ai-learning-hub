@@ -1,15 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <base href="./" />
+    <base href="{{base}}" />
     <meta name="theme-color" content="#f4f8ff" />
-    <meta
-      name="description"
-      content="Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành."
-    />
-    <title>Lộ trình AI</title>
+    <!-- slot:metadata -->
     <!-- slot:early-navigation -->
     <link rel="icon" type="image/png" href="assets/images/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,17 +16,12 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="assets/styles/styles.css" />
-    <link rel="stylesheet" href="assets/styles/diagrams.css" />
-    <link rel="stylesheet" href="assets/styles/route-plan.css" />
-    <link rel="stylesheet" href="assets/styles/ui.css" />
-    <link rel="stylesheet" href="assets/styles/trends.css" />
-    <link rel="stylesheet" href="assets/styles/engineering.css" />
-    <link rel="stylesheet" href="assets/styles/guide-research.css" />
-    <script type="module" src="assets/scripts/app.js"></script>
+    <link rel="stylesheet" href="{{stylesheet}}" />
+    <!-- slot:scripts -->
   </head>
   <body>
-    <a class="skip-link" href="#main">Đến nội dung</a>
+    <a class="skip-link" href="{{skip-target}}">Đến nội dung</a>
+    <div class="wave-mesh" aria-hidden="true"></div>
     <header class="topbar">
       <div class="shell topbar-inner">
         <a class="brand" href="./" aria-label="Lộ trình AI, trang chủ">
@@ -41,7 +32,7 @@
             height="36"
             alt=""
           />
-          <span>Lộ trình<span class="brand-accent"> AI</span></span>
+          <span><!-- slot:brand --></span>
         </a>
         <div class="topbar-actions">
           <button
@@ -56,10 +47,11 @@
             <span data-icon="search"></span><span class="search-trigger-text">Tìm kiến thức</span
             ><kbd id="search-shortcut">Ctrl K</kbd>
           </button>
-          <span class="language-picker">
-            <span aria-current="true" lang="vi">VI</span>
-            <a href="en/" id="language-switch" class="language-switch" lang="en" hreflang="en" aria-label="English">EN</a>
-          </span>
+          <a href="{{language-url}}" id="language-switch" class="language-switch"
+            lang="{{other-lang}}" hreflang="{{other-lang}}" aria-label="{{other-name}}" title="{{other-name}}">
+            <img src="assets/images/flag-{{other-lang}}.png" srcset="assets/images/flag-{{other-lang}}.svg"
+              width="27" height="18" alt="" />
+          </a>
         </div>
         <div class="main-nav-frame">
           <button type="button" class="nav-scroll" data-nav-scroll="-1" aria-controls="main-nav" aria-label="Cuộn menu sang trái" hidden>
@@ -81,10 +73,10 @@
         </div>
       </div>
     </header>
+    <!-- slot:menu-position -->
 
     <main id="main" class="shell" tabindex="-1">
-      <!-- view:roadmap -->
-      <div id="roadmap-view" class="view">
+      <div data-page="roadmap" id="roadmap-view" class="view">
         <section class="editorial-hero" aria-labelledby="hero-title">
           <div class="roadmap-pet-host">
             <div class="roadmap-pet-dock"></div>
@@ -112,14 +104,10 @@
 
         <div class="guide-index" id="guide-index"><!-- slot:guide-index --></div>
       </div>
-      <!-- /view -->
 
-      <!-- view:foundation -->
-      <section id="foundation-view" class="view guide-view" aria-labelledby="foundation-title"><!-- slot:foundation --></section>
-      <!-- /view -->
+      <section data-page="foundation" id="foundation-view" class="view guide-view" aria-labelledby="foundation-title"><!-- slot:foundation --></section>
 
-      <!-- view:planner -->
-      <section id="planner-view" class="view" aria-labelledby="planner-title">
+      <section data-page="planner" id="planner-view" class="view" aria-labelledby="planner-title">
         <div id="planner" class="planner">
           <div class="planner-head roadmap-pet-host">
             <div class="roadmap-pet-dock"></div>
@@ -161,10 +149,9 @@
         </div>
         <!-- slot:loading -->
       </section>
-      <!-- /view -->
 
-      <!-- view:maps -->
       <section
+        data-page="maps"
         id="maps-view"
         class="view maps-view"
         aria-labelledby="maps-title"
@@ -180,19 +167,14 @@
           <a href="so-do/chang-nen-tang/" data-map-mode="chang-nen-tang"><span data-icon="layers"></span> Chặng nền tảng</a>
           <a href="so-do/quy-trinh/" data-map-mode="quy-trinh"><span data-icon="route"></span> Quy trình dự án</a>
         </nav>
-        <div id="map-content"><!-- slot:map-content --></div>
-        <!-- slot:loading -->
+        <div id="map-content" data-mode="{{map-mode}}" data-site-root="{{site-root}}"><!-- slot:map-content --></div>
       </section>
 
-      <!-- /view -->
 
-      <!-- view:guide -->
-      <section id="guide-view" class="view guide-view"><!-- slot:guide --></section>
+      <section data-page="guide" id="guide-view" class="view guide-view"><!-- slot:guide --></section>
 
-      <!-- /view -->
 
-      <!-- view:table -->
-      <section id="table-view" class="view library-view" aria-labelledby="table-title">
+      <section data-page="table" id="table-view" class="view library-view" aria-labelledby="table-title">
         <div class="section-heading roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <h1 id="table-title" tabindex="-1">Bảng học phần</h1>
@@ -200,14 +182,10 @@
             Lọc theo chuyên ngành hoặc cấp độ. Tải kết quả hiện tại dưới dạng Excel hoặc CSV.
           </p>
         </div>
-        <div class="board" hidden>
+        <div class="board" aria-busy="true">
           <aside class="sidebar" aria-label="Lọc theo chuyên ngành">
             <div class="sidebar-title"><span data-icon="layers"></span> Chuyên ngành</div>
-            <div id="track-filters" class="track-list">
-              <div class="track-filter track-placeholder" aria-hidden="true">
-                <span></span><span>&nbsp;</span><span class="track-count">&nbsp;</span>
-              </div>
-            </div>
+            <div id="track-filters" class="track-list" inert><!-- slot:table-tracks --></div>
           </aside>
           <div class="board-main">
             <div class="filters" aria-label="Bộ lọc học phần">
@@ -231,10 +209,11 @@
                 </select></label
               >
             </div>
-            <div data-view-controls hidden>
+            <!-- slot:loading -->
+            <div class="table-results">
               <div class="board-info">
                 <div class="board-results">
-                  <div id="active-filter" class="active-filter" aria-live="polite"></div>
+                  <div id="active-filter" class="active-filter" aria-live="polite"><!-- slot:table-count --></div>
                   <button type="button" class="text-button" id="clear-filters" hidden>
                     Xóa bộ lọc
                   </button>
@@ -259,7 +238,7 @@
                       <th scope="col">Tiên quyết</th>
                     </tr>
                   </thead>
-                  <tbody id="module-rows"></tbody>
+                  <tbody id="module-rows"><!-- slot:table-rows --></tbody>
                 </table>
               </div>
               <div id="module-empty" class="empty" hidden>
@@ -270,13 +249,10 @@
             </div>
           </div>
         </div>
-        <!-- slot:loading -->
       </section>
 
-      <!-- /view -->
 
-      <!-- view:paths -->
-      <section id="paths-view" class="view library-view" aria-labelledby="paths-title">
+      <section data-page="paths" id="paths-view" class="view library-view" aria-labelledby="paths-title">
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="compass"></span> Chọn mục tiêu</div>
@@ -286,19 +262,16 @@
             xem thứ tự học đầy đủ, gồm cả các học phần tiên quyết.
           </p>
         </div>
+        <!-- slot:path-scope -->
         <div id="path-cards" class="card-grid"><!-- slot:paths --></div>
       </section>
 
-      <!-- /view -->
 
-      <!-- view:engineering -->
-      <section id="engineering-view" class="view library-view" aria-labelledby="engineering-title">
+      <section data-page="engineering" id="engineering-view" class="view library-view" aria-labelledby="engineering-title">
         <!-- slot:engineering -->
       </section>
-      <!-- /view -->
 
-      <!-- view:projects -->
-      <section id="projects-view" class="view library-view" aria-labelledby="projects-title">
+      <section data-page="projects" id="projects-view" class="view library-view" aria-labelledby="projects-title">
         <div class="page-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <div class="eyebrow"><span data-icon="flask"></span> Xây hồ sơ dự án</div>
@@ -324,6 +297,7 @@
             ><span class="sr-only">Chuyên ngành dự án</span
             ><select id="project-track">
               <option value="">Mọi chuyên ngành</option>
+              <!-- slot:project-tracks -->
             </select></label
           >
           <label class="select-field">
@@ -340,19 +314,13 @@
         <!-- slot:code-catalogs -->
       </section>
 
-      <!-- /view -->
 
-      <!-- view:project -->
-      <section id="project-view" class="view guide-view" aria-labelledby="project-page-title"><!-- slot:project --></section>
-      <!-- /view -->
+      <section data-page="project" id="project-view" class="view guide-view" aria-labelledby="project-page-title"><!-- slot:project --></section>
 
-      <!-- view:module -->
-      <section id="module-view" class="view guide-view" aria-labelledby="module-title"><!-- slot:module --></section>
+      <section data-page="module" id="module-view" class="view guide-view" aria-labelledby="module-title"><!-- slot:module --></section>
 
-      <!-- /view -->
 
-      <!-- view:trends -->
-      <section id="trends-view" class="view trends-view" aria-labelledby="trends-title">
+      <section data-page="trends" id="trends-view" class="view trends-view" aria-labelledby="trends-title">
         <header class="trends-intro roadmap-pet-host">
           <div class="roadmap-pet-dock"></div>
           <h1 id="trends-title" tabindex="-1">Xu thế AI</h1>
@@ -362,15 +330,12 @@
         <div id="trend-cards" class="trend-groups"><!-- slot:trend-cards --></div>
       </section>
 
-      <!-- /view -->
 
-      <!-- view:trend -->
-      <section id="trend-view" class="view trend-view" aria-labelledby="trend-title"><!-- slot:trend --></section>
+      <section data-page="trend" id="trend-view" class="view trend-view" aria-labelledby="trend-title"><!-- slot:trend --></section>
 
-      <!-- /view -->
 
-      <!-- view:resources -->
       <section
+        data-page="resources"
         id="resources-view"
         class="view library-view"
         aria-labelledby="resources-title"
@@ -395,7 +360,7 @@
               />
             </label>
             <button id="resource-upload" class="button primary" type="button" aria-haspopup="dialog"
-              aria-controls="upload-dialog" data-api="<!-- slot:resource-api -->" hidden>
+              aria-controls="upload-dialog" data-api="{{resource-api}}" hidden>
               <span data-icon="upload"></span>Tải tài liệu lên
             </button>
           </div>
@@ -417,6 +382,7 @@
                 <select id="resource-track">
                   <button type="button"><selectedcontent></selectedcontent></button>
                   <option value="">Mọi chuyên ngành</option>
+                  <!-- slot:resource-tracks -->
                 </select>
               </span>
             </label>
@@ -438,6 +404,7 @@
                 <select id="resource-kind">
                   <button type="button"><selectedcontent></selectedcontent></button>
                   <option value="">Mọi loại tài liệu</option>
+                  <!-- slot:resource-kinds -->
                 </select>
               </span>
             </label>
@@ -510,14 +477,13 @@
           <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
         </nav>
       </section>
-      <!-- /view -->
       <p id="page-status" role="status" hidden>Không tải được dữ liệu. Hãy tải lại trang.</p>
     </main>
 
     <footer class="footer shell">
       <div class="footer-about">
         <a class="brand" href="./" aria-label="Lộ trình AI, trang chủ">
-          <span>Lộ trình<span class="brand-accent"> AI</span></span>
+          <span><!-- slot:brand --></span>
         </a>
         <p>Bản đồ kiến thức AI tiếng Việt: chuyên ngành, học phần, dự án và tài liệu.</p>
       </div>
@@ -531,6 +497,7 @@
         <a href="bang-hoc/">Bảng học phần</a>
       </nav>
       <div class="footer-bottom">
+        <div class="roadmap-pet-dock"></div>
         <button type="button" class="footer-to-top" id="footer-to-top" hidden>Lên đầu trang</button>
         <p class="footer-author">
           Thực hiện bởi

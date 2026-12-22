@@ -266,6 +266,19 @@ h3,
 p {
   margin: 0;
 }
+/* Căn đều phần văn bản, để dòng cuối mỗi đoạn theo lề đầu dòng. */
+:where(.view, .dialog-content, .footer-about) p:not(:where(
+  [role], .empty, .empty p, .guide-breadcrumb, .trend-updated, .plan-stats p, .knowledge-label, table p
+)),
+:where(.study-body, .step-sources, .knowledge-items, .detail-resources, .trend-points) li,
+:where(.detail-list dd, .reading-sequence li span, .guide-summary, .quiz-feedback) {
+  text-align: justify;
+  text-justify: inter-word;
+}
+/* Mã nguồn, bảng và liên kết điều hướng có thể nằm trong danh sách hoặc phần mô tả. */
+:where(.study-body pre, .study-body table, .detail-links) {
+  text-align: start;
+}
 h1,
 h2,
 h3 {
@@ -318,7 +331,7 @@ h1 {
   color: var(--white);
 }
 .primary:not(:disabled):hover {
-  background: var(--blue-strong);
+  background-color: var(--blue-strong);
 }
 .secondary {
   --icon-accent: #2478ee;
@@ -327,7 +340,7 @@ h1 {
   border-color: var(--blue-line);
 }
 .secondary:not(:disabled):hover {
-  background: var(--blue-tint);
+  background-color: var(--blue-tint);
   border-color: var(--blue-focus);
   color: var(--blue-strong);
 }
@@ -463,10 +476,15 @@ h1 {
   font-weight: 600;
   line-height: 1.25;
 }
-.track-placeholder {
+/* Không hiển thị kết quả chưa lọc khi mở đường dẫn chứa bộ lọc. */
+.js:not(.has-query) .board [data-view-loading],
+.js.has-query .board[aria-busy="true"] .table-results {
   display: none;
-  visibility: hidden;
 }
+.board [data-view-loading] { padding-inline: 16px; color: var(--muted); }
+.js.has-query .board[aria-busy="true"] { min-height: 65vh; }
+:root:not(.js) .board :is(.filters, .spreadsheet-actions, .sidebar) { display: none; }
+:root:not(.js) .board { grid-template-columns: 1fr; }
 .track-filter:hover {
   background: var(--blue-tint);
 }
@@ -872,7 +890,7 @@ h1 {
   border-radius: var(--radius);
   background: var(--white);
 }
-.resource-filters .search-field {
+.resource-filters :where(.search-field) {
   min-width: 0;
   min-block-size: 44px;
   background: var(--bg);
@@ -1298,9 +1316,6 @@ dialog::backdrop {
     gap: 6px;
     padding: 0 11px 9px;
   }
-  .track-placeholder {
-    display: grid;
-  }
   .track-filter {
     width: auto;
     white-space: nowrap;
@@ -1481,9 +1496,6 @@ dialog::backdrop {
 .editorial-hero .hero-actions {
   margin-top: 21px;
 }
-.editorial-hero .primary {
-  box-shadow: 0 3px 8px #0b57d02b;
-}
 .reading-sequence {
   background: #fffffff2;
   border: 1px solid var(--white);
@@ -1552,7 +1564,7 @@ dialog::backdrop {
   color: var(--ink);
 }
 .guide-card:hover {
-  background: var(--bg);
+  background-color: var(--bg);
 }
 .guide-card .card-icon {
   grid-row: 1/3;
@@ -1679,7 +1691,7 @@ dialog::backdrop {
   display: grid;
   gap: 11px;
 }
-.guide-aside :is(section, .guide-resources) {
+.guide-aside > :is(section, nav) {
   padding: 15px 17px;
   border-radius: 11px;
   border: 1px solid var(--line);
@@ -1832,6 +1844,16 @@ dialog::backdrop {
 .code-catalog {
   scroll-margin-top: 88px;
 }
+/* Trì hoãn dàn trang các nhóm ngoài màn hình. Giữ chỗ theo số cột của lưới thẻ. */
+@media screen {
+  .code-group {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 330px;
+    overflow-clip-margin: 20px;
+  }
+  /* Chiều cao thực của nhóm trước quyết định vị trí liên kết #catalog-… */
+  .code-catalog:is(:target, :has(~ .code-catalog:target)) .code-group { content-visibility: visible; }
+}
 .code-catalog + .code-catalog,
 .code-group + .code-group {
   margin-top: 30px;
@@ -1906,8 +1928,10 @@ html:not(.js) .code-more {
   .code-catalog {
     scroll-margin-top: 108px;
   }
+  .code-group { contain-intrinsic-block-size: auto 540px; }
 }
 @media (max-width: 570px) {
+  .code-group { contain-intrinsic-block-size: auto 815px; }
   .code-catalogs {
     margin-top: 32px;
     padding-top: 22px;

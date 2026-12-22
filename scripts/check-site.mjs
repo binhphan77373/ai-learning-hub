@@ -36,14 +36,19 @@ function checkLink(path, base, value) {
 }
 
 const selfCanonical = new Set();
+const titles = new Map();
+const descriptions = new Map();
 for (const path of [...pages, "404.html"]) {
   const markup = readFileSync(join(output, path), "utf8");
   const url = new URL(path, root);
-  const base = path === "404.html" ? root : new URL(markup.match(/<base href="([^"]+)" \/>/)?.[1] ?? "./", url);
+  const base = path === "404.html" ? root : new URL(markup.match(/<base\b[^>]*\shref="([^"]+)"/)?.[1] ?? "./", url);
   for (const [, href] of markup.matchAll(/<(?!base\b)[\w-]+\b[^>]*?\s(?:href|src|data-src|action)="([^"]+)"/g)) {
     checkLink(path, base, href);
   }
-  for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search|codes)="([^"]+)"/g)) {
+  for (const [, sources] of markup.matchAll(/\ssrcset="([^"]+)"/g)) {
+    for (const candidate of sources.split(",")) checkLink(path, base, candidate.trim().split(/\s+/)[0]);
+  }
+  for (const [, asset] of markup.matchAll(/\bdata-(?:catalog|details|search|codes|metadata|references|reading)="([^"]+)"/g)) {
     checkLink(path, base, asset);
   }
   for (const [, link] of markup.matchAll(/<meta property="og:(?:url|image)" content="([^"]+)"/g)) {
@@ -52,8 +57,26 @@ for (const path of [...pages, "404.html"]) {
   }
   const canonical = markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   const ownUrl = siteUrl + path.replace(/index\.html$/, "");
-  if (canonical === ownUrl) selfCanonical.add(ownUrl);
-  else if (canonical?.includes("://")) assert.ok(canonical.startsWith(siteUrl), `${path} có canonical ngoài site: ${canonical}`);
+  if (canonical === ownUrl) {
+    selfCanonical.add(ownUrl);
+    const title = markup.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title && !titles.has(title), `${path} thiếu tiêu đề hoặc trùng với ${titles.get(title)}: ${title}`);
+    titles.set(title, path);
+    const description = markup.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(description && !descriptions.has(description), `${path} thiếu mô tả hoặc trùng với ${descriptions.get(description)}`);
+    descriptions.set(description, path);
+  } else if (canonical?.includes("://")) {
+    assert.ok(canonical.startsWith(siteUrl), `${path} có canonical ngoài site: ${canonical}`);
+  }
+  if (markup.includes('<body data-view="maps"')) {
+    assert.ok(markup.includes('class="map-panel'), `${path} thiếu nội dung sơ đồ tĩnh`);
+    assert.ok(canonical, path);
+    const module = path.match(/\/(?:tien-quyet|prerequisites)\/([^/]+)\/(?:chuoi\/|chain\/)?index\.html$/)?.[1];
+    if (module) {
+      assert.ok(markup.includes(`data-module="${module}"`), path);
+      assert.equal(canonical, ownUrl.replace(/\/(?:chuoi|chain)\/$/, "/"), path);
+    }
+  }
 }
 
 // Sitemap gồm đúng các trang tự trỏ canonical về chính mình.
@@ -62,6 +85,7 @@ const sitemap = [...readFileSync(join(output, "sitemap.xml"), "utf8").matchAll(/
 assert.equal(new Set(sitemap).size, sitemap.length, "sitemap.xml có URL trùng.");
 for (const loc of sitemap) assert.ok(selfCanonical.has(loc), `sitemap.xml có URL không phải canonical: ${loc}`);
 assert.equal(sitemap.length, selfCanonical.size, "sitemap.xml thiếu trang có canonical.");
+assert.ok(selfCanonical.has(siteUrl + "so-do/") && selfCanonical.has(siteUrl + "en/diagrams/"), "Sitemap thiếu trang sơ đồ.");
 if (new URL(siteUrl).pathname === "/") {
   assert.ok(readFileSync(join(output, "robots.txt"), "utf8").includes(`Sitemap: ${siteUrl}sitemap.xml`), "robots.txt thiếu sitemap.");
 }
@@ -117,8 +141,9 @@ for (const english of [false, true]) {
     assert.ok(files.has(libraryDir + name + ".json"), name);
   }
   const course = readFileSync(join(output, prefix, "ai-engineering/index.html"), "utf8");
-  assert.ok(course.includes(english ? 'aria-current="true" lang="en">EN</span>' : 'aria-current="true" lang="vi">VI</span>'));
-  assert.ok(course.includes(english ? 'hreflang="vi" aria-label="Tiếng Việt">VI</a>' : 'hreflang="en" aria-label="English">EN</a>'));
+  assert.ok(course.includes(english ? 'hreflang="vi" aria-label="Tiếng Việt"' : 'hreflang="en" aria-label="English"'));
+  const flags = [...course.matchAll(/src="([^"]*assets\/images\/flag-[a-z]+\.png)"/g)];
+  assert.deepEqual(flags.map((match) => match[1]), [english ? "../assets/images/flag-vi.png" : "assets/images/flag-en.png"]);
   const kit = english ? "../assets/docs/ai-engineering-labs.en.zip" : "assets/docs/ai-engineering-labs.zip";
   assert.ok(course.includes(`download href="${kit}"`), kit);
   const total = Number(course.match(/id="ae-meter"[^>]+max="(\d+)"/)?.[1]);

@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: lts/*
 
+      - name: Cài thư viện
+        run: npm ci --ignore-scripts
+
       - name: Kiểm tra dữ liệu lộ trình
         run: npm run check
 
@@ -33,7 +36,7 @@ jobs:
         run: npm run check:uploads
 
       - name: Kiểm tra cú pháp JavaScript
-        run: find dist scripts \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+        run: find dist scripts tests \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
       - name: Tạo các trang với đường dẫn tĩnh
         run: npm run build
@@ -42,6 +45,9 @@ jobs:
 
       - name: Kiểm tra liên kết trong bản build
         run: npm run check:build
+
+      - name: Kiểm tra điều hướng trên Chrome
+        run: npm run check:browser
 
       - name: Đóng gói site
         uses: actions/upload-artifact@v7

@@ -99,7 +99,7 @@ export function renderEngineering(model, course, source) {
     ${sections.map(([key, label, symbol]) => `<a data-study href="ai-engineering/?study=${key}">${icon(symbol)}${label}</a>`).join("")}
   </nav>
   <div class="ae-progress" data-view-controls hidden>
-    <strong id="ae-completed" aria-live="polite"></strong>
+    <strong id="ae-completed" aria-live="polite">${t`Đã hoàn thành ${0}/${total} bài`}</strong>
     <progress id="ae-meter" value="0" max="${total}" aria-labelledby="ae-completed"></progress>
     <span id="ae-storage">Trình duyệt này tự động lưu tiến độ học của bạn.</span>
   </div>
@@ -116,7 +116,7 @@ export function renderEngineering(model, course, source) {
         <option value="todo">Chưa hoàn thành</option><option value="done">Đã hoàn thành</option>
       </select>
     </label>
-    <span id="ae-count" role="status"></span>
+    <span id="ae-count" role="status">${total} bài học</span>
     <button type="button" class="button secondary" id="ae-clear" hidden>Xóa bộ lọc</button>
   </div>
   <div id="ae-phases">${phaseList}</div>

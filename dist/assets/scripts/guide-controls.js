@@ -6,7 +6,7 @@ const isPlainClick = (event) =>
   !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 // Mỗi lúc mở một chủ đề. Nội dung chủ đề đang đóng dùng hidden="until-found" để Ctrl+F vẫn tìm thấy và tự mở.
-export function initKnowledge(section, t) {
+export function initKnowledge(section, t, languageLink) {
   const topics = [...section.querySelectorAll(".knowledge-topic")];
   const links = new Map(Array.from(section.querySelectorAll("[data-knowledge-target]"), (link) => [link.dataset.knowledgeTarget, link]));
   const input = section.querySelector("[data-knowledge-search]");
@@ -40,15 +40,18 @@ export function initKnowledge(section, t) {
     }
   }
 
+  function rememberSelection() {
+    // Chia sẻ đúng chủ đề bằng URL, chỉ khôi phục từ khóa cho lần tải lại ở tab này.
+    const url = new URL(location.href);
+    url.hash = current?.id ?? "";
+    history.replaceState({ ...history.state, knowledgeSearch: input.value }, "", url);
+  }
+
   function open(topic, { remember = true } = {}) {
     current = topic;
     render();
-    if (remember && topic) {
-      // URL phải tuyệt đối: trang có <base> nên "#…" sẽ trỏ về gốc site.
-      const url = new URL(location.href);
-      url.hash = topic.id;
-      history.replaceState(history.state, "", url);
-    }
+    languageLink.hash = topic?.dataset.otherTopic ?? "";
+    if (remember) rememberSelection();
   }
 
   // Trên màn hình hẹp, giữ tiêu đề vừa bấm đứng yên khi chủ đề phía trên thu lại.
@@ -81,10 +84,10 @@ export function initKnowledge(section, t) {
 
   section.addEventListener("beforematch", (event) => {
     const topic = event.target.closest(".knowledge-topic");
-    if (topic && topic !== current) open(topic, { remember: false });
+    if (topic && topic !== current) open(topic);
   }, true);
 
-  input.addEventListener("input", () => {
+  function filterTopics() {
     const terms = searchTerms(searchable(input.value).trim());
     if (terms.length) {
       index ??= topics.map((topic) => searchable(
@@ -101,17 +104,25 @@ export function initKnowledge(section, t) {
       }
       return shown;
     });
-    if (!visible.includes(current) && (current || wide())) open(visible[0], { remember: false });
+    if (!visible.includes(current)) open(visible[0], { remember: false });
     else render();
     status.textContent = terms.length
       ? visible.length
         ? t`Hiển thị ${visible.length} trong ${topics.length} chủ đề`
         : t("Không tìm thấy chủ đề")
       : "";
+  }
+
+  input.addEventListener("input", () => {
+    filterTopics();
+    rememberSelection();
   });
 
   function openFromHash() {
-    const topic = topics.find((item) => item.id === decodeURIComponent(location.hash.slice(1)));
+    languageLink.hash = "";
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const topic = topics.find((item) => item.id === id);
     if (!topic) return;
     open(topic, { remember: false });
     (wide() ? section : topic).scrollIntoView({ block: "start", behavior: "instant" });
@@ -127,7 +138,9 @@ export function initKnowledge(section, t) {
     else render();
   }).observe(section);
 
-  render();
+  input.value = history.state?.knowledgeSearch ?? "";
+  if (input.value) filterTopics();
+  else render();
   openFromHash();
   section.classList.add("is-ready");
   section.querySelector(".knowledge-controls").hidden = false;

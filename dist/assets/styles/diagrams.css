@@ -1,4 +1,12 @@
 /* Sơ đồ lộ trình */
+html:not(.js) :is(.map-controls, .map-role-field, .graph-jumps, .prerequisite-chain:not(:has(.graph-viewport))) {
+  display: none;
+}
+
+.js #map-content:not(.is-ready) :is(.map-controls, .map-role-field, .path-scope-field, .graph-jumps) {
+  visibility: hidden;
+}
+
 .maps-view {
   max-width: 1232px;
   margin-inline: auto;
@@ -111,6 +119,20 @@
 
 .map-role-field {
   flex: 0 1 285px;
+}
+
+.branch-controls {
+  display: grid;
+  flex: 0 1 350px;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 1050px) {
+  .branch-controls:has(.path-scope-field) {
+    flex-basis: 600px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Các nhánh chuyên ngành */
@@ -848,6 +870,10 @@
 }
 
 @media (max-width: 520px) {
+  .map-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .map-tabs a {
     font-size: 0.87rem;
   }

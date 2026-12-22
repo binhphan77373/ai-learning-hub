@@ -44,17 +44,10 @@ export function renderProjectList(model, shown, { group = true } = {}) {
 }
 
 export function initProjects(model, { $, siteRoot }) {
-  const { t, projects, tracks, projectPlans, projectIndex } = model;
+  const { t, projects, projectPlans, projectIndex } = model;
   const fields = { track: $("#project-track"), content: $("#project-contents"), q: $("#project-search") };
   const codeRoot = $("#code-catalogs");
   const codes = codeRoot && createCodeCatalogs(model, { siteRoot }, codeRoot);
-  // Bộ lọc chuyên ngành có cả chuyên ngành chỉ có dự án trong các kho mã nguồn.
-  const codeTracks = new Set(codeRoot?.dataset.tracks.split(" "));
-  for (const track of tracks) {
-    if (codeTracks.has(track.id) || projects.some((project) => project.track === track.id)) {
-      fields.track.add(new Option(track.name, track.id));
-    }
-  }
   let sequence = 0;
   // HTML danh sách dự án lần vẽ trước: không ghi lại khi giống hệt, để popstate của link #… không thay phần tử trên trang.
   let projectMarkup;
@@ -102,5 +95,6 @@ export function initProjects(model, { $, siteRoot }) {
     renderProjects();
   }
   window.addEventListener("popstate", read);
-  read();
+  // Danh sách mặc định đã có trong HTML, giữ nguyên thẻ đang được đọc hoặc lấy nét.
+  if (location.search) read();
 }

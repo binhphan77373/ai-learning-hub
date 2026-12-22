@@ -15,9 +15,16 @@
 body[data-view="engineering"] > .roadmap-pet {
   visibility: hidden;
 }
-.js .ae-experiment[hidden],
-.js .ae-progress[hidden] {
+.js .ae-experiment[hidden] {
   display: block !important;
+  visibility: hidden;
+}
+.js .ae-progress[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
+.js .ae-sections[hidden] {
+  display: grid !important;
   visibility: hidden;
 }
 .ae-intro .ae-source {
@@ -76,6 +83,7 @@ body[data-view="engineering"] > .roadmap-pet {
 }
 #ae-verdict {
   display: block;
+  min-height: 1.4em;
   color: var(--blue-strong);
 }
 .ae-progress {
@@ -155,6 +163,8 @@ body[data-view="engineering"] > .roadmap-pet {
   color: var(--muted);
   font-size: 0.87rem;
   font-variant-numeric: tabular-nums;
+  min-inline-size: 5.6em;
+  text-align: end;
 }
 .ae-task {
   background: #f4f8ff;
@@ -295,7 +305,7 @@ body[data-view="engineering"] > .roadmap-pet {
   align-items: center;
 }
 .ae-sections a:hover, .study-grid > a:hover {
-  background: var(--blue-tint);
+  background-color: var(--blue-tint);
   border-color: var(--blue-outline);
 }
 .ae-sections svg { flex: none; width: 22px; height: 22px; }
@@ -340,7 +350,7 @@ body[data-view="engineering"] > .roadmap-pet {
   font-weight: bold;
   color: var(--blue);
 }
-#ae-reader button:not(.button) {
+:where(#ae-reader) button:not(.button) {
   text-align: start;
   border: 0;
   background: none;
@@ -348,19 +358,58 @@ body[data-view="engineering"] > .roadmap-pet {
 }
 #ae-reader button:not(.button):hover { text-decoration: underline; }
 .study-pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
   margin-top: 18px;
-  justify-content: space-between;
 }
-.study-pager a.button {
-  flex: 1 1 200px;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.4;
+.study-pager .button {
+  justify-content: flex-start;
+  gap: 14px;
   min-width: 0;
-  height: auto;
+  padding: 15px 16px;
   border-radius: 14px;
+  white-space: normal;
+  text-align: start;
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+.study-pager [rel="next"] {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+.study-pager-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  text-wrap: pretty;
+}
+.study-pager-meta {
+  font: 700 0.68rem/1.4 system-ui, sans-serif;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.study-pager [rel="prev"] .study-pager-copy { color: var(--ink); }
+.study-pager [rel="prev"] .study-pager-meta { color: var(--blue); }
+.study-pager [rel="next"] .study-pager-meta { color: var(--blue-tint); }
+.study-pager-arrow {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+}
+.study-pager [rel="prev"] .study-pager-arrow {
+  transform: rotate(180deg);
+  background: var(--blue-tint);
+}
+.study-pager [rel="prev"]:hover .study-pager-arrow { background: var(--blue-selected); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .study-pager-arrow path { transition: transform 160ms ease; }
+  .study-pager a:hover .study-pager-arrow path { transform: translateX(2px); }
 }
 .study-links a.primary { color: white; }
 .study-paper { max-width: 900px; margin: auto; }
@@ -409,15 +458,18 @@ body[data-view="engineering"] > .roadmap-pet {
 .study-list li { padding: 6px; line-height: 1.45; }
 .study-list li::marker { color: var(--soft); }
 .study-filters { margin: 16px 0; gap: 10px; }
-.study-filters :is(input, select) {
+.study-filters input {
   background: white;
   color: var(--ink);
   padding: 11px 14px;
   border: 1px solid var(--blue-line);
   border-radius: 10px;
   font: inherit;
+  flex: 1 1 210px;
+  min-width: 120px;
 }
-.study-filters input { flex: 1 1 210px; min-width: 120px; }
+.study-filters .select-field { min-height: 44px; }
+.study-filters select { font-size: 1rem; }
 .study-grid {
   display: grid;
   gap: 12px;
@@ -465,8 +517,10 @@ body[data-view="engineering"] > .roadmap-pet {
   .ae-quiz-link { display: inline-block; margin-left: 0; margin-right: 4px; }
   .study-body { font-size: 1rem; }
   .study-paper, .study-top { padding: 16px; }
-  .study-pager .button { flex-basis: 100%; }
-  .study-filters select { width: 100%; }
+  .study-pager { gap: 10px; }
+  .study-pager .button { padding: 13px 12px; gap: 11px; }
+  .study-pager-copy { text-wrap: balance; }
+  .study-filters .select-field { width: 100%; }
   .study-body :is(th, td) { min-width: 118px; }
   #engineering-view [data-place] { scroll-margin-top: 145px; }
 }

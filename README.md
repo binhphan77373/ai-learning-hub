@@ -29,6 +29,18 @@
 
 Trên website, nhấn **Ctrl+K** hoặc **⌘K** để tìm học phần, chủ đề, dự án và tài liệu từ bất kỳ trang nào. Thử tìm một mã như `PY01` hoặc một chủ đề như `RAG`.
 
+Trong **Hướng học**, **Sơ đồ** hoặc **Lộ trình của bạn**, chọn phạm vi rồi mở bảng học phần. Các trang và tệp tải về dùng chung thứ tự học, kể cả khi cần học phần tiên quyết ngoài chuyên ngành. Lần đầu, trang chọn **Học đủ nền tảng chung**. Lựa chọn sau đó được lưu trong trình duyệt. Nếu liên kết ghi rõ phạm vi thì trang dùng giá trị trong liên kết.
+
+| Liên kết | Nội dung |
+| --- | --- |
+| `bang-hoc/?goal=mleng&scope=full` | ML Engineer với toàn bộ nền tảng chung, 31 học phần. |
+| `bang-hoc/?goal=mleng&scope=lean` hoặc `bang-hoc/?path=mleng` | ML Engineer chỉ gồm các học phần cần cho mục tiêu, 20 học phần. |
+| `bang-hoc/?track=ml` | 24 học phần của chuyên ngành Machine Learning. |
+
+Khi lọc **Bản đồ kiến thức**, tải lại trang trong cùng tab sẽ khôi phục từ khóa và chủ đề. Liên kết chia sẻ mở đúng chủ đề và không kèm từ khóa tìm kiếm.
+
+Khi đổi VI/EN, trang giữ chủ đề đang mở trong **Bản đồ kiến thức** và trạng thái mở hoặc đóng của **Chuỗi từ nền tảng**. Có thể sao chép URL để chia sẻ đúng phần đang xem.
+
 Trang **Tài liệu** có mục **Sắp xếp theo ngày thêm**. Chọn “Mới nhất trước” hoặc “Cũ nhất trước” để sắp xếp toàn bộ kết quả đã lọc. Chọn “Mặc định” để trở về thứ tự của thư viện hoặc danh sách gợi ý. Khi chia sẻ đường dẫn, lựa chọn này được giữ trong `?sort=newest` hoặc `?sort=oldest`.
 
 Trên trang đã [kết nối thư viện chung](#thư-viện-tài-liệu-dùng-chung), chọn **Tải tài liệu lên**, chọn tệp PDF, TXT hoặc Markdown (.md) tối đa 25 MB, kiểm tra tên rồi bấm **Đăng công khai**. Tài liệu mới xuất hiện đầu thư viện. Chọn **Nguồn tài liệu → Cộng đồng** để xem riêng các tệp mọi người đã đăng. Hai giao diện VI và EN dùng chung tệp. Tên và mô tả được giữ nguyên khi đổi ngôn ngữ.
@@ -66,7 +78,7 @@ Mở **AI Engineering** trên thanh điều hướng để xem 542 bài học tr
 
 Nội dung gốc lấy từ [rohitg00/ai-engineering-from-scratch tại 3372635](https://github.com/rohitg00/ai-engineering-from-scratch/tree/33726353c8f555baa3bc2800ae3e5a920983af5a) theo [giấy phép MIT](dist/assets/docs/ai-engineering-LICENSE.txt). Trình duyệt chỉ tải học liệu đang mở từ `dist/assets/docs/engineering-vi/` (VI) hoặc `dist/assets/docs/engineering/` (EN). Bản tiếng Việt được dịch bằng EnViT5 trên máy cục bộ và đã biên tập một phần. Mã nguồn, lệnh trong khối mã, công thức toán và địa chỉ liên kết được giữ nguyên. Tài liệu bên ngoài có thể bằng tiếng Anh. Khi tắt JavaScript, tên bài trong mục lục vẫn liên kết đến bản gốc trên GitHub.
 
-Bản dựng và máy chủ cục bộ dùng dữ liệu đã lưu. Chỉ bước nhập học liệu cần cài các thư viện trong `devDependencies` để dựng Markdown, công thức và sơ đồ. Để nhập lại từ một bản Git cục bộ, chạy các lệnh sau trong thư mục dự án này.
+Bản dựng và máy chủ cục bộ dùng dữ liệu đã lưu. Bước nhập học liệu dùng các thư viện trong `devDependencies` để dựng Markdown, công thức và sơ đồ. Để nhập lại từ một bản Git cục bộ, chạy các lệnh sau trong thư mục dự án này.
 
 ```bash
 npm ci --ignore-scripts
@@ -93,6 +105,7 @@ Các lệnh dưới đây đã được kiểm tra với Node.js 22 và npm.
 ```bash
 git clone https://github.com/binhphan77373/ai-learning-hub.git
 cd ai-learning-hub
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -124,19 +137,30 @@ PORT=5180 npm run uploads
 
 ### Tạo và kiểm tra bản build
 
+Sau khi cài thư viện bằng `npm ci --ignore-scripts`, chạy các lệnh dưới đây.
+
 ```bash
 npm run check
 npm run build
 npm run check:build
+npm run check:browser
 ```
 
-`check` kiểm tra dữ liệu lộ trình. `build` sinh website tĩnh vào `pages-build/` và `check:build` kiểm tra liên kết nội bộ sau khi tạo trang. GitHub Actions chạy các bước này và triển khai bản dựng từ nhánh mặc định. [Workflow build](.github/workflows/build.yml)
+`check` kiểm tra dữ liệu lộ trình và mẫu HTML. `build` sinh website tĩnh vào `pages-build/`. `check:build` kiểm tra liên kết nội bộ, sitemap, tiêu đề và mô tả của các trang. [GitHub Actions](.github/workflows/build.yml) chạy các bước này và triển khai bản dựng từ nhánh mặc định.
 
 Lệnh `npm run build:sites` tạo bản dựng cho ChatGPT Sites trong `build/` và kiểm tra liên kết nội bộ.
+
+`check:browser` kiểm tra điều hướng trên màn hình 375 và 1.366 px. Playwright dùng Chrome cài sẵn. Có thể đặt `CHROME_PATH` trỏ đến tệp thực thi Chrome hoặc Chromium. Các bài kiểm tra đọc bản dựng cục bộ và chặn kết nối tới dịch vụ bên ngoài.
+
+Nội dung sơ đồ được dựng sẵn trong HTML. URL mở cả chuỗi, tab mặc định trùng nội dung và đường dẫn cũ vẫn mở được. Thẻ canonical và sitemap dùng một URL chính cho từng sơ đồ ở mỗi ngôn ngữ.
 
 Bản dựng dùng URL tuyệt đối cho canonical, hreflang, thẻ Open Graph và `sitemap.xml`. Địa chỉ mặc định của hai nơi triển khai nằm trong [`scripts/site-config.mjs`](scripts/site-config.mjs); khi triển khai ở địa chỉ khác, đặt biến môi trường `SITE_URL`, ví dụ `SITE_URL=https://example.com/ai/ npm run build`.
 
 ## Cấu trúc dự án
+
+`dist/` là thư mục nguồn được quản lý bằng Git. Hai thư mục đầu ra có thể tạo lại là `pages-build/` và `build/`.
+
+Khi thêm giao diện vào `dist/index.html`, đặt `data-page` trên phần tử bao ngoài, chẳng hạn `<section data-page="maps">`. Mỗi loại trang cần đúng một phần tử tương ứng. Trình dựng dùng `parse5` để chọn phần tử, sau đó chèn nội dung vào `<!-- slot:map-content -->` hoặc giá trị thuộc tính như `{{map-mode}}`. Tên các vị trí này khớp với dữ liệu trong `scripts/site/content.mjs` và `scripts/site/template.mjs`.
 
 Trong `dist/assets/content/roadmap.js`, mỗi dòng `@YYYY-MM-DD` ghi ngày thêm vào thư viện cho các tài liệu phía dưới, đến mốc kế tiếp hoặc hết khối `sources`. Ngày của các tài liệu đã có được lấy từ lần đầu mã tài liệu xuất hiện trong lịch sử Git.
 
@@ -146,4 +170,8 @@ Trong `dist/assets/content/roadmap.js`, mỗi dòng `@YYYY-MM-DD` ghi ngày thê
 | [`dist/assets/content/`](dist/assets/content/) | Dữ liệu học phần, dự án, tài liệu và bản dịch tiếng Anh. |
 | [`dist/assets/scripts/`](dist/assets/scripts/) | Tìm kiếm, bộ lọc, sơ đồ và trình lập lộ trình. |
 | [`dist/assets/styles/`](dist/assets/styles/) | Kiểu dáng và bố cục giao diện. |
-| [`scripts/site.mjs`](scripts/site.mjs) | Sinh trang tĩnh và chạy máy chủ phát triển. |
+| [`dist/assets/scripts/study-plan.js`](dist/assets/scripts/study-plan.js) | Tính các chặng, phạm vi và thứ tự học phần dùng chung cho trang kế hoạch, bảng và tệp tải về. |
+| [`scripts/site.mjs`](scripts/site.mjs) | Điều phối lệnh build, dev và serve. |
+| [`scripts/site/`](scripts/site/) | Tách dữ liệu theo nhu cầu từng trang, tạo nội dung, xử lý mẫu HTML, quản lý tài nguyên và phục vụ web cục bộ. |
+| [`tests/navigation.mjs`](tests/navigation.mjs) | Kiểm tra điều hướng, đổi ngôn ngữ và xuất CSV trên trình duyệt. |
+| [`tests/template.mjs`](tests/template.mjs) | Kiểm tra cách chọn trang, thay nội dung và xử lý lỗi mẫu HTML. |

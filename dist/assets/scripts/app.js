@@ -1,6 +1,8 @@
 import "./pet.js";
+import "./glass.js";
+import { initMenu } from "./navigation.js";
 import { createCatalogModel, createModel, levels } from "./model.js";
-import { planScope, readPlanPreferences, savePlanPreferences } from "./plan-preferences.js";
+import { planScope, savePlanPreferences } from "./plan-preferences.js";
 import { interactiveViews, legacyPath, localizedHref, routePath, routeView, vietnameseMapPath } from "./routes.js";
 import { readFilterQuery, restoreControls, writeQuery } from "./url-state.js";
 
@@ -29,8 +31,7 @@ const loaders = {
 };
 
 let locale;
-let catalogModel;
-let model;
+let searchCatalog;
 let detail;
 let pendingDetail;
 let search;
@@ -48,40 +49,59 @@ function loadLocale() {
   return locale;
 }
 
-function loadCatalogModel() {
-  catalogModel ??= Promise.all([
-    fetchModule(document.body.dataset.catalog),
+const loadData = async (key) => (await fetchModule(document.body.dataset[key])).default;
+
+async function loadCatalogModel(mode) {
+  const [{ tracks, resources }, catalog, fields, translations] = await Promise.all([
+    loadData("references"),
+    mode === "resources" ? {} : loadData("catalog"),
+    mode === "curriculum" ? null : loadData("metadata"),
     loadLocale(),
     import("./icons.js"),
-  ]).then(([{ default: catalog }, translations]) =>
-    createCatalogModel(catalog, { ...translations, icons: window.AI_ICONS }),
-  ).catch((error) => {
-    catalogModel = undefined;
-    throw error;
-  });
-  return catalogModel;
+  ]);
+  const { modules, projects, projectPlans } = catalog;
+  const roadmap = {
+    tracks, modules, projects,
+    resources: fields ? resources.map((source) => ({ ...source, ...fields[source.id] })) : resources,
+  };
+  return createCatalogModel({ roadmap, projectPlans }, { ...translations, icons: window.AI_ICONS });
 }
 
-function loadModel() {
-  model ??= Promise.all([loadCatalogModel(), fetchModule(document.body.dataset.details)]).then(([catalog, { default: details }]) => {
-    const { paths, moduleDetails, projectDetails, ...data } = details;
-    return createModel({
-      ...data,
-      roadmap: {
-        paths,
-        modules: catalog.modules.map((module) => ({ ...module, ...moduleDetails[module.id] })),
-        projects: catalog.projects.map((project) => ({ ...project, ...projectDetails[project.id] })),
-      },
-    }, catalog);
-  }).catch((error) => {
-    model = undefined;
+function loadSearchCatalog() {
+  searchCatalog ??= loadCatalogModel("search").catch((error) => {
+    searchCatalog = undefined;
     throw error;
   });
-  return model;
+  return searchCatalog;
+}
+
+async function loadModel(catalogPromise) {
+  const [catalog, details] = await Promise.all([catalogPromise, loadData("details")]);
+  const { paths, moduleDetails, projectDetails, ...data } = details;
+  return createModel({
+    ...data,
+    roadmap: {
+      paths,
+      modules: catalog.modules.map((module) => ({ ...module, ...moduleDetails[module.id] })),
+      projects: catalog.projects.map((project) => ({ ...project, ...projectDetails[project.id] })),
+    },
+  }, catalog);
+}
+
+async function loadViewModel() {
+  if (view === "engineering") return loadLocale();
+  if (view === "resources") {
+    const [catalog, data] = await Promise.all([loadCatalogModel("resources"), loadData("reading")]);
+    const guideReading = new Map(data.guideReading.map(([id, entries]) => [
+      id, new Map(entries.map((entry) => [entry.id, entry])),
+    ]));
+    return { ...catalog, reading: data.reading, guideReading };
+  }
+  return loadModel(loadCatalogModel("curriculum"));
 }
 
 function loadDetail() {
-  detail ??= Promise.all([loadModel(), import("./detail.js")]).then(([data, { createDetail }]) =>
+  detail ??= Promise.all([loadModel(loadSearchCatalog()), import("./detail.js")]).then(([data, { createDetail }]) =>
     createDetail(data, { $, openSearch }),
   ).catch((error) => {
     detail = undefined;
@@ -106,13 +126,13 @@ async function openSearch(resume = false) {
   status.hidden = false;
   status.textContent = status.dataset.loading;
   search ??= Promise.all([
-    loadCatalogModel(),
-    fetchModule(document.body.dataset.search),
+    loadSearchCatalog(),
+    loadData("search"),
     import("./search.js"),
-  ]).then(([data, { default: supplement }, { createSearch }]) => {
+  ]).then(([data, supplement, { createSearch }]) => {
     const controller = createSearch(data, { $, onModule: (id, href) => showDetail("showModule", id, { fromSearch: true }, href) }, supplement);
     // Dự án trong các kho mã nguồn tải sau khi ô tìm kiếm đã dùng được, để lần mở đầu không phải chờ.
-    fetchModule(document.body.dataset.codes).then(({ default: codes }) => controller.addCodes(codes), console.error);
+    loadData("codes").then(controller.addCodes, console.error);
     return controller;
   });
   try {
@@ -168,37 +188,6 @@ function updateNavigationLinks() {
   skipLink.href = content.href;
 }
 
-function initNavScroll(motion) {
-  const frame = mainNav.parentElement;
-  const [previous, next] = frame.querySelectorAll("[data-nav-scroll]");
-  const update = () => {
-    previous.disabled = mainNav.scrollLeft <= 1;
-    next.disabled = mainNav.scrollLeft + mainNav.clientWidth >= mainNav.scrollWidth - 1;
-  };
-  const resize = () => {
-    previous.hidden = next.hidden = mainNav.scrollWidth <= frame.clientWidth;
-    const active = mainNav.querySelector('[aria-current="page"]');
-    if (active && !next.hidden) {
-      const tab = active.getBoundingClientRect();
-      const nav = mainNav.getBoundingClientRect();
-      if (tab.left < nav.left || tab.right > nav.right) {
-        mainNav.scrollLeft += tab.left - nav.left - (nav.width - tab.width) / 2;
-      }
-    }
-    update();
-  };
-  for (const button of [previous, next]) {
-    button.addEventListener("click", () => mainNav.scrollBy({
-      left: Number(button.dataset.navScroll) * mainNav.clientWidth,
-      behavior: motion.matches ? "instant" : "smooth",
-    }));
-  }
-  mainNav.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(resize).observe(frame);
-  document.fonts.ready.then(resize);
-  resize();
-}
-
 function initDialogs() {
   $("#close-search").addEventListener("click", () => searchDialog.close());
   $("#close-detail").addEventListener("click", () => detailDialog.close());
@@ -231,27 +220,51 @@ function initPageControls() {
   footerButton.addEventListener("click", top);
   window.addEventListener("scroll", update, { passive: true });
   new ResizeObserver(update).observe(document.body);
-  initNavScroll(motion);
+  initMenu(mainNav, motion);
   update();
 
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $("#search-shortcut").textContent = "⌘ K";
+}
+
+// Cho phép nhập và chọn bộ lọc trong lúc tải dữ liệu. Trang sẽ đọc lại URL
+// ngay khi sẵn sàng, kể cả khi người dùng đã bấm Quay lại trong lúc chờ.
+function initEarlyFilters() {
+  const selectors = {
+    table: { q: "module-search", stage: "stage-filter" },
+    projects: { q: "project-search", track: "project-track", content: "project-contents" },
+    resources: { q: "resource-search", scope: "resource-scope", track: "resource-track",
+      origin: "resource-origin", kind: "resource-kind", sort: "resource-sort" },
+  }[view];
+  if (!selectors) return;
+  const fields = Object.fromEntries(Object.entries(selectors).map(([key, id]) => [key, document.getElementById(id)]));
+  const controller = new AbortController();
+  const { signal } = controller;
+  const restore = () => restoreControls(fields, readFilterQuery(fields.stage ? { stage: levels } : {}));
+  if (fields.stage) {
+    fields.stage.disabled = false;
+    const sync = () => document.documentElement.classList.toggle("has-query", Boolean(location.search));
+    window.addEventListener("popstate", sync, { signal });
+    window.addEventListener("roadmap-query-change", sync, { signal });
+  }
+  const filters = fields.q.closest(".library-filters, .resource-filters");
+  if (filters) filters.hidden = false;
+  restore();
+  window.addEventListener("popstate", restore, { signal });
+  for (const [key, field] of Object.entries(fields)) {
+    field.addEventListener(key === "q" ? "input" : "change", () => {
+      const updates = { [key]: field.value };
+      if (view === "resources") updates.page = "";
+      writeQuery(updates, { replace: key === "q" });
+    }, { signal });
+  }
+  return controller;
 }
 
 function init() {
   const gate = $("#replay-gate");
   if (gate) import("./replay-gate.js").then(({ initReplayGate }) => initReplayGate(gate, languageLink));
   const moduleSearch = $("#module-search");
-  const restoreModuleFilters = () => {
-    const params = readFilterQuery({ stage: levels });
-    restoreControls({ q: moduleSearch, stage: $("#stage-filter") }, params);
-  };
-  const writeEarlyModuleQuery = () => writeQuery({ q: moduleSearch.value }, { replace: true });
-  if (moduleSearch) {
-    restoreModuleFilters();
-    moduleSearch.addEventListener("input", writeEarlyModuleQuery);
-    window.addEventListener("popstate", restoreModuleFilters);
-    moduleSearch.closest(".board").hidden = false;
-  }
+  const earlyFilters = initEarlyFilters();
 
   // Keep links relative to the language root after same-document map navigation.
   $("base").href = siteRoot.href;
@@ -309,15 +322,8 @@ function init() {
     if (!isPlainClick(event)) return;
     const planLink = event.target.closest("a[data-select-plan]");
     if (planLink) {
-      const destination = new URL(planLink.href);
-      const goal = destination.searchParams.get("goal");
-      const scope = destination.searchParams.has("scope")
-        ? planScope(destination.searchParams.get("scope"))
-        : readPlanPreferences().scope;
-      savePlanPreferences({ goal, scope });
-      destination.searchParams.set("scope", scope);
-      event.preventDefault();
-      location.assign(destination);
+      const { searchParams } = new URL(planLink.href);
+      savePlanPreferences({ goal: searchParams.get("goal"), scope: planScope(searchParams.get("scope")) });
       return;
     }
     const trigger = event.target.closest("[data-module], [data-project]");
@@ -336,10 +342,17 @@ function init() {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }
+  if (view === "paths") {
+    import("./paths.js").then(({ initPaths }) => initPaths($("#path-cards"), $("#path-scope")))
+      .catch((error) => {
+        $("#page-status").hidden = false;
+        console.error(error);
+      });
+  }
   const knowledge = $(".knowledge");
   if (knowledge) {
     Promise.all([import("./guide-controls.js"), loadLocale()])
-      .then(([{ initKnowledge }, { t }]) => initKnowledge(knowledge, t))
+      .then(([{ initKnowledge }, { t }]) => initKnowledge(knowledge, t, languageLink))
       .catch(console.error);
   }
   // Prerendered stages use native links. Load the catalog only when a detail or interactive view needs it.
@@ -351,15 +364,12 @@ function init() {
     // Trang Dự án mở bằng link có bộ lọc cần ngay dữ liệu các kho mã nguồn: tải song song với catalog.
     const query = new URLSearchParams(location.search);
     if (view === "projects" && ["track", "content", "q"].some((name) => query.get(name))) {
-      fetchModule(document.body.dataset.codes).catch(() => {});
+      loadData("codes").catch(() => {});
     }
-    Promise.all([view === "engineering" ? loadLocale() : loadModel(), loaders[view]()])
+    Promise.all([loadViewModel(), loaders[view]()])
       .then(([data, start]) => {
+        earlyFilters?.abort();
         start(data, context);
-        if (moduleSearch) {
-          moduleSearch.removeEventListener("input", writeEarlyModuleQuery);
-          window.removeEventListener("popstate", restoreModuleFilters);
-        }
         loading?.remove();
         section.querySelectorAll("[data-view-controls]").forEach((item) => { item.hidden = false; });
         document.dispatchEvent(new Event("roadmap-view-change"));

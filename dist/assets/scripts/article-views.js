@@ -129,7 +129,7 @@ export function createArticleViews(model) {
   // Bản đồ kiến thức: chủ đề → các mục cần nắm, kèm học phần liên quan. Không có JavaScript, mục lục là
   // các liên kết neo và mọi chủ đề hiện đầy đủ; guide-controls.js chuyển thành mục lục cạnh khung chi tiết
   // khi đủ rộng, hoặc danh sách mở từng chủ đề trên màn hình hẹp.
-  const knowledgeTopicId = (id, topic) => `${id}-${english ? topic.englishId : topic.id}`;
+  const knowledgeTopicId = (id, topic, inEnglish = english) => `${id}-${inEnglish ? topic.englishId : topic.id}`;
   const knowledgeAnchor = (id, topic) => href(`chuyen-nganh/${id}/#${knowledgeTopicId(id, topic)}`);
   const knowledgeLabel = (topic, index) =>
     html`<span class="knowledge-number">${String(index + 1).padStart(2, "0")}</span><span class="knowledge-name">${esc(topic.title)}</span><span class="knowledge-count">${topic.items.length} mục</span>`;
@@ -156,7 +156,8 @@ export function createArticleViews(model) {
           .map((topic, index) => `<li><a href="${knowledgeAnchor(id, topic)}" data-knowledge-target="${knowledgeTopicId(id, topic)}">${knowledgeLabel(topic, index)}</a></li>`)
           .join("")}</ol></nav>
         <ol class="knowledge-topics" id="${id}-kien-thuc-list">${topics
-          .map((topic, index) => `<li class="knowledge-topic${index ? "" : " is-open"}" id="${knowledgeTopicId(id, topic)}">
+          .map((topic, index) => `<li class="knowledge-topic${index ? "" : " is-open"}" id="${knowledgeTopicId(id, topic)}"
+            data-other-topic="${knowledgeTopicId(id, topic, !english)}">
           <h3 class="knowledge-heading"><button type="button" class="knowledge-trigger" disabled>${knowledgeLabel(topic, index)}</button></h3>
           ${knowledgeDetail(id, topic, topics[index - 1], topics[index + 1])}
         </li>`)

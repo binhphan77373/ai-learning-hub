@@ -88,6 +88,17 @@ export function vietnameseMapPath(path) {
   return parts.join("/");
 }
 
+// Một sơ đồ có thể được mở từ tab mặc định, URL cũ hoặc liên kết đã mở cả chuỗi.
+export function mapRoute(path, mapData) {
+  const [, tab = "tong-quan", id, detail] = path.split("/");
+  const mode = tab === "dong-thoi-gian" ? "chang-nen-tang" : tab;
+  const selection = id ?? (mode === "tien-quyet" ? "RA02" : mode === "quy-trinh" ? mapData.flows[0].id : undefined);
+  const canonical = mode === "tong-quan" && !selection
+    ? "so-do"
+    : `so-do/${mode}${selection ? `/${selection}` : ""}`;
+  return { mode, selection, canonical, expanded: detail === "chuoi" };
+}
+
 export const guideSectionId = (id, section, english) =>
   `${id}-${english ? mapped(englishGuideSections, section) : section}`;
 
@@ -127,6 +138,10 @@ export function createRoutes({ roadmap, guides, mapData, knowledge, trends }) {
       throw new Error(`Đường dẫn không hợp lệ: ${path}`);
     }
     if (routes.has(path)) throw new Error(`Đường dẫn bị trùng: ${path}`);
+    if (view === "maps") {
+      const { canonical } = mapRoute(path, mapData);
+      if (canonical !== path) options.canonical = canonical;
+    }
     routes.set(path, { view, ...options });
   };
   for (const path of Object.keys(sections)) add(path);

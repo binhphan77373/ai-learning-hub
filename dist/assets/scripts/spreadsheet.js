@@ -3,6 +3,14 @@ export function spreadsheetSelection(path, track, english) {
   return track ? `${english ? "track" : "chuyen-nganh"}-${track}` : "";
 }
 
+export function planSelection(goal, scope, english) {
+  if (goal === "core") return "core";
+  const track = goal.startsWith("track:") ? goal.slice(6) : "";
+  const selection = spreadsheetSelection(track ? "" : goal, track, english);
+  const suffix = english ? scope : { full: "day-du", lean: "rut-gon" }[scope];
+  return `${selection}-${suffix}`;
+}
+
 export function resourceUrls(ids, { sourceById, sourceUrl }, siteRoot) {
   return [...new Set(ids.map((id) => new URL(sourceUrl(sourceById.get(id).url), siteRoot).href))];
 }

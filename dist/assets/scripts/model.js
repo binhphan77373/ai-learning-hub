@@ -15,7 +15,7 @@ export const optionList = (options, selected) => options.map(({ id, name }) =>
 const byId = (items) => new Map(items.map((item) => [item.id, item]));
 
 export function createCatalogModel({ roadmap, projectPlans }, { t, html, icons, english }) {
-  const { tracks, modules, resources, projects } = roadmap;
+  const { tracks, modules = [], resources, projects = [] } = roadmap;
   const trackById = byId(tracks);
   const sourceById = byId(resources);
 
@@ -69,9 +69,6 @@ export function createModel(data, catalog) {
   const stageIndex = new Map(
     stages.flatMap((stage, index) => stage.modules.map(({ id }) => [id, index])),
   );
-  const guideReading = new Map(guides.guides.map(({ id, steps }) => [
-    id, new Map(steps.flatMap(({ reading }) => reading).map((entry) => [entry.id, entry])),
-  ]));
 
   const detailList = (fields) => `<dl class="detail-list">${fields
     .map(([term, definition]) => `<div><dt>${term}</dt><dd>${definition}</dd></div>`).join("")}</dl>`;
@@ -101,23 +98,10 @@ export function createModel(data, catalog) {
   const projectModuleSummary = ({ prereq }) =>
     t`${prereq.length} học phần trực tiếp · ${withPrerequisites(prereq).length} tính cả tiên quyết`;
 
-  const pathModules = (path) => path.id === "core"
-    ? coreRoute
-    : withPrerequisites(path.goals.concat(projectById.get(path.project).prereq));
-
-  function pathSummary(path) {
-    const route = pathModules(path);
-    return {
-      route,
-      project: projectById.get(path.project),
-      extra: route.filter((module) => !coreIds.has(module.id)),
-    };
-  }
-
   return {
     ...catalog, engineering,
-    detailList, sourceLinks, prerequisiteLinks, withPrerequisites, projectModuleSummary, pathModules, pathSummary,
-    modules, projects, paths, guides, guideReading, reading, mapData, knowledge, trends,
+    detailList, sourceLinks, prerequisiteLinks, withPrerequisites, projectModuleSummary,
+    modules, projects, paths, guides, reading, mapData, knowledge, trends,
     moduleById, projectById, pathById, guideById, trendById, modulesByTrack, dependentsById,
     stages, coreIds, stageIndex,
   };

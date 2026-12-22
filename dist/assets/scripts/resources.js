@@ -83,7 +83,7 @@ export function renderResourceCards(model, page, notes) {
 }
 
 export function initResources(model, { $ }) {
-  const { t, tracks, resources, guideReading, resourceIndex, english } = model;
+  const { t, resources, guideReading, resourceIndex } = model;
   const guided = new Set([...guideReading.values()].flatMap((entries) => [...entries.keys()]));
   const scopeField = $("#resource-scope");
   const fields = {
@@ -93,11 +93,6 @@ export function initResources(model, { $ }) {
     kind: $("#resource-kind"),
     sort: $("#resource-sort"),
   };
-  for (const { id, name } of tracks) fields.track.add(new Option(name, id));
-  const kinds = [...new Set(resources.map((source) => source.kind))];
-  kinds.sort((first, second) => t(first).localeCompare(t(second), english ? "en" : "vi"));
-  for (const kind of kinds) fields.kind.add(new Option(t(kind), resourceFilterIds.kind[kind]));
-
   const resourceCount = $("#resource-count");
   const resourceCards = $("#resource-cards");
   const resourceEmpty = $("#resource-empty");
@@ -255,5 +250,9 @@ export function initResources(model, { $ }) {
       read();
     }
   });
-  read();
+  if (location.search) read();
+  else {
+    shown = library;
+    renderResourcePagination(Math.ceil(shown.length / resourcePageSize));
+  }
 }
