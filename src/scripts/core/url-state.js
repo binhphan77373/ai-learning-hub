@@ -2,6 +2,15 @@ export function readQuery() {
   return new URL(location.href).searchParams;
 }
 
+// Chèn cạnh ô tìm kiếm của bảng để giữ thao tác ngay cả khi app.js tải chậm hoặc bị ngắt.
+export function prepareModuleSearch(write) {
+  const field = document.getElementById("module-search");
+  field.value = new URLSearchParams(location.search).get("q")?.replace(/[\r\n]+/g, " ") ?? "";
+  const save = () => write({ q: field.value }, { replace: true });
+  field.addEventListener("input", save);
+  document.addEventListener("DOMContentLoaded", () => field.removeEventListener("input", save), { once: true });
+}
+
 export function readFilterQuery(aliases = {}) {
   const params = readQuery();
   const updates = {};
@@ -41,7 +50,7 @@ export function restoreControls(fields, params = readQuery()) {
     if (control instanceof HTMLSelectElement) {
       control.value = Array.from(control.options).some((option) => option.value === value) ? value : "";
       if (control.selectedIndex === -1) control.selectedIndex = 0;
-    } else {
+    } else if (control.value !== (value ?? "")) {
       control.value = value ?? "";
     }
   }

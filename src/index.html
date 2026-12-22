@@ -76,6 +76,10 @@
     <!-- slot:menu-position -->
 
     <main id="main" class="shell" tabindex="-1">
+      <div id="page-status" class="page-status" role="alert" hidden>
+        <span data-error="Chưa tải được bộ lọc. Trang đang hiển thị danh sách mặc định.">Không tải được dữ liệu.</span>
+        <button type="button" class="button secondary" onclick="location.reload()">Thử lại</button>
+      </div>
       <div data-page="roadmap" id="roadmap-view" class="view">
         <section class="editorial-hero" aria-labelledby="hero-title">
           <div class="roadmap-pet-host">
@@ -197,6 +201,7 @@
                   placeholder="Tìm học phần, công cụ…"
                   aria-label="Tìm học phần hoặc công cụ"
                 />
+                <!-- slot:table-search -->
                 <kbd aria-hidden="true">/</kbd>
               </label>
               <label class="select-field"
@@ -477,7 +482,6 @@
           <button class="button secondary" type="button" id="resource-next" aria-controls="resource-cards" disabled>Trang sau</button>
         </nav>
       </section>
-      <p id="page-status" role="status" hidden>Không tải được dữ liệu. Hãy tải lại trang.</p>
     </main>
 
     <footer class="footer shell">

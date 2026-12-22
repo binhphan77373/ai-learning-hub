@@ -1,5 +1,6 @@
 import { mapPage } from "../../src/scripts/maps/map-views.js";
 import { escapeHtml } from "../../src/scripts/core/model.js";
+import { prepareModuleSearch, writeQuery } from "../../src/scripts/core/url-state.js";
 import { renderPaths } from "../../src/scripts/planning/paths.js";
 import { pathScopeField } from "../../src/scripts/planning/study-plan.js";
 import { codeMatches, renderCodeCatalogs } from "../../src/scripts/library/code-catalogs.js";
@@ -97,6 +98,7 @@ export function pageContent(language, path, route, resourceApi = "") {
     );
     slots.engineering = renderEngineering(model, language.course, language.engineeringSource);
   } else if (view === "table") {
+    slots["table-search"] = `<script>(${prepareModuleSearch})(${writeQuery})</script>`;
     slots["table-tracks"] = renderTracks(model);
     slots["table-count"] = t`${model.modules.length} học phần`;
     slots["table-rows"] = renderTableRows(model, model.modules);

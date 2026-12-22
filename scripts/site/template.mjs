@@ -1,7 +1,7 @@
 import { defaultTreeAdapter as tree, parse, parseFragment, serialize } from "parse5";
 import { escapeHtml } from "../../src/scripts/core/model.js";
 import { interactiveViews, localizedSection } from "../../src/scripts/core/routes.js";
-import { positionMenu, viewAssets } from "../../src/scripts/ui/navigation.js";
+import { positionMenu, showStaticView, viewAssets } from "../../src/scripts/ui/navigation.js";
 import { modulePreloads, pathHref } from "./assets.mjs";
 import { englishRoutes, languages } from "./catalog.mjs";
 import { pageContent } from "./content.mjs";
@@ -216,7 +216,7 @@ export function renderPage(
     section: escapeHtml(section),
     brand: english ? '<span class="brand-accent">AI</span> Roadmap' : 'Lộ trình<span class="brand-accent"> AI</span>',
     scripts: [
-      `<script type="module" src="${template.runtime}app.js"></script>`,
+      `<script type="module" src="${template.runtime}app.js" onerror="(${escapeHtml(showStaticView.toString())})()"></script>`,
       ...preloads.map((file) => `<link rel="modulepreload" href="${file}" />`),
     ].join("\n    "),
   });

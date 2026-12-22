@@ -1,6 +1,6 @@
 import "./ui/pet.js";
 import "./ui/glass.js";
-import { initMenu } from "./ui/navigation.js";
+import { initMenu, showStaticView } from "./ui/navigation.js";
 import { createCatalogModel, createModel, levels } from "./core/model.js";
 import { planScope, savePlanPreferences } from "./planning/plan-preferences.js";
 import {
@@ -254,6 +254,7 @@ function initEarlyFilters() {
     const sync = () => document.documentElement.classList.toggle("has-query", Boolean(location.search));
     window.addEventListener("popstate", sync, { signal });
     window.addEventListener("roadmap-query-change", sync, { signal });
+    sync();
   }
   const filters = fields.q.closest(".library-filters, .resource-filters");
   if (filters) filters.hidden = false;
@@ -324,7 +325,7 @@ function init() {
     const interactive = event.target.closest("input,select,textarea,[contenteditable]");
     if (event.key !== "/" || interactive || detailDialog.open || searchDialog.open) return;
     event.preventDefault();
-    if (!moduleSearch) {
+    if (!moduleSearch || !document.documentElement.classList.contains("js")) {
       openSearch();
       return;
     }
@@ -359,7 +360,7 @@ function init() {
     import("./planning/paths.js")
       .then(({ initPaths }) => initPaths($("#path-cards"), $("#path-scope")))
       .catch((error) => {
-        $("#page-status").hidden = false;
+        showStaticView();
         console.error(error);
       });
   }
@@ -392,8 +393,8 @@ function init() {
         document.dispatchEvent(new Event("roadmap-view-change"));
       })
       .catch((error) => {
-        if (loading) loading.hidden = true;
-        $("#page-status").hidden = false;
+        earlyFilters?.abort();
+        showStaticView();
         console.error(error);
       })
       .finally(contentReady);

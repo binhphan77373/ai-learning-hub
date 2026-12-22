@@ -393,7 +393,7 @@
   }
 
   /* Dùng chung lớp nền cho danh sách dài để tránh làm mờ từng hàng. */
-  :is(.map-tabs, .ae-phase, .resource-filters, .resource-empty, .detail-status:not(:empty)) {
+  :is(.map-tabs, .ae-phase, .resource-filters, .resource-empty, .page-status, .detail-status:not(:empty)) {
     background: var(--glass-panel), #ffffff87;
     border-color: #ffffffde;
     box-shadow: var(--glass-edge), var(--glass-shadow);

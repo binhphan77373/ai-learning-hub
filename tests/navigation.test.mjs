@@ -562,6 +562,101 @@ async function delayResource(page, pattern) {
   return release;
 }
 
+for (const [width, path] of [
+  [390, "bang-hoc/"],
+  [1406, "en/modules/?stage=foundation&q=ML01"],
+]) {
+  test(`Bảng học phần giữ từ khóa nhập trước khi app.js tải xong ở ${width}px`, async (t) => {
+    const page = await openPage(t, width);
+    const release = await delayResource(page, "**/runtime/*/app.js");
+    const url = new URL(path, root);
+    try {
+      await page.goto(url.href, { waitUntil: "commit" });
+      assert.equal(await page.inputValue("#module-search"), url.searchParams.get("q") ?? "");
+      await page.fill("#module-search", "ML02");
+      await page.locator("#module-search").evaluate((input) => input.setSelectionRange(1, 3));
+    } finally {
+      release();
+    }
+    await page.waitForSelector(".board:not([aria-busy])");
+    url.searchParams.set("q", "ML02");
+    assert.equal(page.url(), url.href);
+    assert.equal(await page.inputValue("#module-search"), "ML02");
+    assert.deepEqual(
+      await page.locator("#module-search").evaluate((input) => [input.selectionStart, input.selectionEnd]),
+      [1, 3],
+    );
+    assert.deepEqual(await ids(page, "#module-rows"), ["ML02"]);
+    assert.equal(await page.inputValue("#stage-filter"), url.searchParams.get("stage") ?? "");
+  });
+}
+
+async function checkStaticList(page, filters, firstResult) {
+  const status = page.locator("#page-status");
+  await status.waitFor();
+  const box = await status.boundingBox();
+  assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, page.url());
+  assert.match(await status.innerText(), /danh sách mặc định|default list/);
+  assert.ok(await page.locator(filters).isHidden());
+  assert.ok(await page.locator(firstResult).first().isVisible());
+  assert.equal(await page.locator('[aria-busy="true"], [data-view-loading]:visible').count(), 0);
+  await checkWidth(page);
+}
+
+test("Bảng học phần giữ lần sửa cuối nếu app.js mất kết nối trong lúc nhập", async (t) => {
+  const page = await openPage(t, 390);
+  const pattern = "**/runtime/*/app.js";
+  await page.route(pattern, (route) => route.abort("internetdisconnected"));
+  const release = await delayResource(page, pattern);
+  try {
+    await page.goto(root + "bang-hoc/?q=ML01&track=ml", { waitUntil: "commit" });
+    await page.fill("#module-search", "");
+    assert.equal(page.url(), root + "bang-hoc/?track=ml");
+    await page.fill("#module-search", "ML02");
+  } finally {
+    release();
+  }
+  await page.waitForSelector("#page-status");
+  await page.unroute(pattern);
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await page.waitForSelector(".board:not([aria-busy]) #stage-filter:enabled");
+  assert.equal(page.url(), root + "bang-hoc/?track=ml&q=ML02");
+  assert.deepEqual(await ids(page, "#module-rows"), ["ML02"]);
+});
+
+test("Bảng học phần vẫn đọc được khi mất kết nối và áp dụng lại bộ lọc khi thử lại", async (t) => {
+  const page = await openPage(t, 390);
+  const url = root + "bang-hoc/?stage=foundation&q=ML02";
+  for (const pattern of ["**/runtime/*/app.js", "**/assets/content/references-*.js"]) {
+    const offline = (route) => route.abort("internetdisconnected");
+    await page.route(pattern, offline);
+    await page.goto(url);
+    await checkStaticList(page, "#module-search", "#module-rows a[data-module]");
+    assert.ok((await ids(page, "#module-rows")).length > 1);
+    await page.unroute(pattern, offline);
+    await page.getByRole("button", { name: "Thử lại" }).click();
+    await page.waitForSelector(".board:not([aria-busy]) #stage-filter:enabled");
+    assert.ok(await page.locator("#page-status").isHidden());
+    assert.equal(page.url(), url);
+    assert.equal(await page.inputValue("#module-search"), "ML02");
+    assert.deepEqual(await ids(page, "#module-rows"), ["ML02"]);
+  }
+});
+
+test("Dự án và Tài liệu báo lỗi ngay đầu trang khi bộ lọc chưa tải được", async (t) => {
+  const page = await openPage(t, 375);
+  await page.route("**/assets/content/references-*.js", (route) => route.abort("internetdisconnected"));
+  for (const [path, filters, result] of [
+    ["en/projects/?q=voicebox", "#project-search", "#project-cards .card a[href]"],
+    ["tai-lieu/?scope=featured", "#resource-scope", "#resource-cards .card"],
+  ]) {
+    await page.goto(root + path);
+    await checkStaticList(page, filters, result);
+    assert.equal(await page.innerText("#page-status button"), path.startsWith("en/") ? "Retry" : "Thử lại");
+    assert.equal(page.url(), root + path);
+  }
+});
+
 test("Danh sách giai đoạn AI Engineering giữ nguyên vị trí khi công cụ xuất hiện", async (t) => {
   const page = await openPage(t, 1406);
   const release = await delayResource(page, "**/runtime/*/engineering/engineering.js");

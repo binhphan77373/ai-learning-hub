@@ -5,6 +5,23 @@ export function viewAssets(view) {
   return [];
 }
 
+// Dùng cả khi app.js không tải được, nên hàm này chỉ phụ thuộc vào HTML có sẵn.
+export function showStaticView() {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showStaticView, { once: true });
+    return;
+  }
+  document.documentElement.classList.remove("js");
+  document.querySelector(".board")?.removeAttribute("aria-busy");
+  for (const item of document.querySelectorAll("[data-view-controls], [data-view-loading]")) item.hidden = true;
+  const status = document.getElementById("page-status");
+  if (document.querySelector(".board, .library-filters, .resource-filters")) {
+    const message = status.querySelector("span");
+    message.textContent = message.dataset.error;
+  }
+  status.hidden = false;
+}
+
 // Hàm độc lập được chèn ngay sau header để đặt đúng vị trí trước khi vẽ trang.
 export function positionMenu(nav, initial = false) {
   const frame = nav.parentElement;
