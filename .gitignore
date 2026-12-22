@@ -1,10 +1,19 @@
+# Đầu ra có thể tạo lại và thư viện cài bằng npm
 /pages-build/
 /build/
+/node_modules/
+
+# Dữ liệu và cấu hình riêng trên máy
+/.data/
+.env
+.env.*
+!.env.example
+/src/content/content-en.tmp
+__pycache__/
+.DS_Store
+
 # Bản PDF Olympic AI lưu cục bộ.
 /OlympicAI_Exercise_Book.pdf
 
-# Bản dùng trên website nằm trong dist/assets/docs/. Bỏ qua bản gốc ở thư mục dự án.
+# Bản dùng trên website nằm trong public/assets/docs/.
 /\[Reading_v1\]-Overview-and-Research-Directions-Continual-Learning.pdf
-
-/node_modules/
-/.data/

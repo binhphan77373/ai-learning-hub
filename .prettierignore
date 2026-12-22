@@ -1,0 +1,14 @@
+# Bản dựng, học liệu, nội dung biên tập và dữ liệu cục bộ
+/pages-build/
+/build/
+/public/
+/src/content/
+/src/scripts/core/ui-en.js
+/.data/
+/package-lock.json
+
+# Giữ khoảng trắng của mẫu HTML và hướng dẫn đi kèm gói tải về
+/src/index.html
+/docs/
+/README.md
+/.openai/

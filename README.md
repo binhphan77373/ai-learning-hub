@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="dist/assets/images/favicon.png" width="72" height="72" alt="Cú La Bàn, biểu tượng của AI Learning Hub">
+  <img src="public/assets/images/favicon.png" width="72" height="72" alt="Cú La Bàn, biểu tượng của AI Learning Hub">
 </p>
 
 <h1 align="center">AI Learning Hub</h1>
@@ -10,7 +10,8 @@
   <a href="https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/"><strong>ChatGPT Sites</strong></a> ·
   <a href="https://binhphan77373.github.io/ai-learning-hub/">GitHub Pages</a> ·
   <a href="https://binhphan77373.github.io/ai-learning-hub/en/">English (GitHub Pages)</a> ·
-  <a href="#chạy-cục-bộ">Chạy cục bộ</a>
+  <a href="#chạy-cục-bộ">Chạy cục bộ</a> ·
+  <a href="#cấu-trúc-dự-án">Cấu trúc dự án</a>
 </p>
 
 [![Trang chủ tiếng Việt với lộ trình tự học AI và thứ tự học gợi ý](docs/readme/roadmap.webp)](https://binhphan77373.github.io/ai-learning-hub/)
@@ -49,17 +50,17 @@ Trên trang đã [kết nối thư viện chung](#thư-viện-tài-liệu-dùng-
 
 Mở học phần **ML14** hoặc tìm “Continual Learning” bằng Ctrl+K. Chuyên đề trong mục **Xu thế AI** hướng dẫn đọc ma trận điểm, chẩn đoán lỗi trên TRACE và chọn ngưỡng phát lại. Đổi VI/EN để đọc cùng nội dung bằng tiếng Anh hoặc tiếng Việt.
 
-Trong [dự án P41](dist/assets/docs/p41-continual-learning.py), một bộ phân loại học lần lượt trên bốn miền dữ liệu giả lập. Chạy trên CPU bằng Python 3.10 trở lên, chỉ cần thư viện chuẩn.
+Trong [dự án P41](public/assets/docs/p41-continual-learning.py), một bộ phân loại học lần lượt trên bốn miền dữ liệu giả lập. Chạy trên CPU bằng Python 3.10 trở lên, chỉ cần thư viện chuẩn.
 
 ```bash
-python3 dist/assets/docs/p41-continual-learning.py --seed 42 --threshold 10 --validation-only
-python3 dist/assets/docs/p41-continual-learning.py --seed 42 --threshold 10
-python3 -B -m doctest dist/assets/docs/p41-continual-learning.py
+python3 public/assets/docs/p41-continual-learning.py --seed 42 --threshold 10 --validation-only
+python3 public/assets/docs/p41-continual-learning.py --seed 42 --threshold 10
+python3 -B -m doctest public/assets/docs/p41-continual-learning.py
 ```
 
 Thử các ngưỡng với `--validation-only` để so sánh ba cách huấn luyện trên tập xác thực. Với ngưỡng 100, cả ba ma trận điểm phải trùng nhau. Khi đã chọn xong ngưỡng, bỏ `--validation-only` để lấy điểm kiểm thử. Thanh trượt trên trang chỉ mô phỏng quyết định đầu tiên sau miền 4 trong lần chạy với hạt giống 42 và ngưỡng 10.
 
-Chuyên đề dựa trên [Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)](dist/assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf) (AI VIET NAM, 2026). Số liệu TRACE lấy từ bảng 14 và [notebook của tác giả](https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view). Mở mục **Tài liệu** và tìm “Continual Learning PDF” để đọc bản gốc tiếng Việt trên cả hai giao diện. P41 là bài thực hành riêng với dữ liệu giả lập.
+Chuyên đề dựa trên [Continual Learning — Tổng quan & Định hướng nghiên cứu (PDF)](public/assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf) (AI VIET NAM, 2026). Số liệu TRACE lấy từ bảng 14 và [notebook của tác giả](https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view). Mở mục **Tài liệu** và tìm “Continual Learning PDF” để đọc bản gốc tiếng Việt trên cả hai giao diện. P41 là bài thực hành riêng với dữ liệu giả lập.
 
 ## AI Engineering from Scratch
 
@@ -70,26 +71,26 @@ Mở **AI Engineering** trên thanh điều hướng để xem 542 bài học tr
 - **Viết mã** với 51 bài tập Python. Mỗi bài có đề, mã khởi đầu, gợi ý và lời giải. Chạy mã và kiểm thử trên máy theo hướng dẫn trong kho nguồn.
 - **Tra cứu thêm** trong thư viện chứng chỉ, câu hỏi phỏng vấn, tài liệu ngắn, sổ tay và công cụ AI. Các liên kết này và hình tương tác của tác giả cần kết nối Internet.
 - **Thử ngay** với ba mức tốc độ học 0,5, 1 và 1,1. Quan sát đường biểu diễn trọng số và giải thích vì sao giá trị hàm mất mát sau tám bước khác nhau ở mỗi mức.
-- **Chạy ngoại tuyến** với [gói tiếng Việt](dist/assets/docs/ai-engineering-labs.zip) hoặc [gói tiếng Anh](dist/assets/docs/ai-engineering-labs.en.zip). Cả hai gói đều có sáu ví dụ Python 3.11 trở lên và các kiểm thử cho MCP và agent. Bạn có thể xem trước hướng dẫn bằng [tiếng Việt](docs/ai-engineering.md) hoặc [tiếng Anh](docs/ai-engineering.en.md).
+- **Chạy ngoại tuyến** với [gói tiếng Việt](public/assets/docs/ai-engineering-labs.zip) hoặc [gói tiếng Anh](public/assets/docs/ai-engineering-labs.en.zip). Cả hai gói đều có sáu ví dụ Python 3.11 trở lên và các kiểm thử cho MCP và agent. Bạn có thể xem trước hướng dẫn bằng [tiếng Việt](docs/ai-engineering.md) hoặc [tiếng Anh](docs/ai-engineering.en.md).
 - **Tìm bài theo chủ đề** bằng mã bài, tên tiếng Việt hoặc tên tiếng Anh. Thử tìm `AE1001` để học cách tách token, `AE1306` để tìm hiểu MCP, `AE1401` để viết vòng lặp cho agent hoặc `AE1701` để so sánh các phương án triển khai. Mỗi giai đoạn đều có liên kết đến các học phần và dự án liên quan.
 - **Làm dự án** trong mục “Dự án từng bước” hoặc mở liên kết “Hướng dẫn” trên thẻ dự án. Có 79 dự án với 326 bước, kèm liên kết đến mã khởi đầu, kiểm thử và lời giải.
 
 ### Nguồn và cách cập nhật
 
-Nội dung gốc lấy từ [rohitg00/ai-engineering-from-scratch tại 3372635](https://github.com/rohitg00/ai-engineering-from-scratch/tree/33726353c8f555baa3bc2800ae3e5a920983af5a) theo [giấy phép MIT](dist/assets/docs/ai-engineering-LICENSE.txt). Trình duyệt chỉ tải học liệu đang mở từ `dist/assets/docs/engineering-vi/` (VI) hoặc `dist/assets/docs/engineering/` (EN). Bản tiếng Việt được dịch bằng EnViT5 trên máy cục bộ và đã biên tập một phần. Mã nguồn, lệnh trong khối mã, công thức toán và địa chỉ liên kết được giữ nguyên. Tài liệu bên ngoài có thể bằng tiếng Anh. Khi tắt JavaScript, tên bài trong mục lục vẫn liên kết đến bản gốc trên GitHub.
+Nội dung gốc lấy từ [rohitg00/ai-engineering-from-scratch tại 3372635](https://github.com/rohitg00/ai-engineering-from-scratch/tree/33726353c8f555baa3bc2800ae3e5a920983af5a) theo [giấy phép MIT](public/assets/docs/ai-engineering-LICENSE.txt). Trình duyệt chỉ tải học liệu đang mở từ `public/assets/docs/engineering-vi/` (VI) hoặc `public/assets/docs/engineering/` (EN). Bản tiếng Việt được dịch bằng EnViT5 trên máy cục bộ và đã biên tập một phần. Mã nguồn, lệnh trong khối mã, công thức toán và địa chỉ liên kết được giữ nguyên. Tài liệu bên ngoài có thể bằng tiếng Anh. Khi tắt JavaScript, tên bài trong mục lục vẫn liên kết đến bản gốc trên GitHub.
 
 Bản dựng và máy chủ cục bộ dùng dữ liệu đã lưu. Bước nhập học liệu dùng các thư viện trong `devDependencies` để dựng Markdown, công thức và sơ đồ. Để nhập lại từ một bản Git cục bộ, chạy các lệnh sau trong thư mục dự án này.
 
 ```bash
 npm ci --ignore-scripts
-node scripts/import-engineering.mjs /path/to/ai-engineering-from-scratch
+npm run import:engineering -- /path/to/ai-engineering-from-scratch
 ```
 
-Lệnh nhập chỉ cập nhật học liệu gốc trong `engineering/`. Khi thay đổi phiên bản nguồn, hãy cập nhật các tệp tiếng Việt tương ứng trong `engineering-vi/`, giữ nguyên mã bài, thứ tự lựa chọn và chỉ số đáp án. Trong `library.json`, giữ `locale` là `vi`, đồng bộ `revision` với bản gốc và lưu tên tiếng Anh ở `originalTitle` để hỗ trợ tìm kiếm. Chạy `npm run check` để đối chiếu hai bộ học liệu trước khi dựng trang.
+Lệnh nhập cập nhật dữ liệu gốc trong `src/content/engineering-data.js`, học liệu trong `public/assets/docs/engineering/` và giấy phép đi kèm. Khi thay đổi phiên bản nguồn, hãy cập nhật các tệp tiếng Việt tương ứng trong `engineering-vi/`, giữ nguyên mã bài, thứ tự lựa chọn và chỉ số đáp án. Trong `library.json`, giữ `locale` là `vi`, đồng bộ `revision` với bản gốc và lưu tên tiếng Anh ở `originalTitle` để hỗ trợ tìm kiếm. Chạy `npm run check` để đối chiếu hai bộ học liệu trước khi dựng trang.
 
 Khi nhập dữ liệu, tập lệnh đối chiếu hai mục lục, thời lượng trong `ROADMAP.md`, tệp bài học và trạng thái `ready` của dự án. Khi thời lượng khác nhau, trình nhập dùng số phút ghi trong từng bài ở `docs/en.md`. Bản hiện tại có 80 bài khác bảng tổng hợp. Các tiêu đề tiếng Việt đã biên tập nằm riêng trong `engineering-titles-vi.js` để tránh bị ghi đè khi cập nhật. Người học vẫn tìm được bài bằng tên trong mục lục gốc.
 
-Nếu số bài, câu hỏi hoặc dự án thay đổi, đối chiếu với nguồn trước khi cập nhật mốc trong `scripts/check-engineering.mjs` và `scripts/check-site.mjs`. Khi nguồn thay đổi, rà lại tiêu đề, bài tập trong `engineering-phases.js`, nhóm dự án trong `code-ai-engineering.js` và bản dịch. Gói ngoại tuyến dùng một phiên bản mã nguồn cố định để các lệnh trong hướng dẫn khớp với ví dụ. Có thể tạo lại gói bằng `python3 scripts/pack-engineering.py /path/to/ai-engineering-from-scratch` nếu bản Git chứa commit đã chọn.
+Nếu số bài, câu hỏi hoặc dự án thay đổi, đối chiếu với nguồn trước khi cập nhật mốc trong `scripts/check/engineering.mjs` và `scripts/check/site.mjs`. Khi nguồn thay đổi, rà lại tiêu đề, bài tập trong `engineering-phases.js`, nhóm dự án trong `code-ai-engineering.js` và bản dịch. Gói ngoại tuyến dùng một phiên bản mã nguồn cố định để các lệnh trong hướng dẫn khớp với ví dụ. Có thể tạo lại gói bằng `npm run pack:engineering -- /path/to/ai-engineering-from-scratch` nếu bản Git chứa commit đã chọn.
 
 ## Xem trước giao diện
 
@@ -100,7 +101,7 @@ Nếu số bài, câu hỏi hoặc dự án thay đổi, đối chiếu với ng
 
 ## Chạy cục bộ
 
-Các lệnh dưới đây đã được kiểm tra với Node.js 22 và npm.
+Dùng Node.js từ 22.13 trở lên và npm. Máy chủ cục bộ lưu tài liệu bằng `node:sqlite`.
 
 ```bash
 git clone https://github.com/binhphan77373/ai-learning-hub.git
@@ -113,7 +114,7 @@ Mở [127.0.0.1:5173](http://127.0.0.1:5173/). Máy chủ chạy ở chế độ
 
 ### Thư viện tài liệu dùng chung
 
-Dùng Node.js 22.13 trở lên có `node:sqlite`. Khi chạy `npm run dev`, mở [Tài liệu](http://127.0.0.1:5173/tai-lieu/) và [Resources](http://127.0.0.1:5173/en/resources/) trong hai cửa sổ để thử. Tệp và thông tin tài liệu nằm trong `.data/resources.sqlite` trên máy chủ. Thư mục này được bỏ qua khi commit và dựng trang. Dùng `npm run check:uploads` để kiểm tra với kho tạm.
+Khi chạy `npm run dev`, mở [Tài liệu](http://127.0.0.1:5173/tai-lieu/) và [Resources](http://127.0.0.1:5173/en/resources/) trong hai cửa sổ để thử. Tệp và thông tin tài liệu nằm trong `.data/resources.sqlite` trên máy chủ. Thư mục này được bỏ qua khi commit và dựng trang. Dùng `npm run check:uploads` để kiểm tra với kho tạm.
 
 **Dùng trong mạng nội bộ.** Lệnh `npm start` phục vụ cả website và API, mặc định ở `127.0.0.1:5180`. Để chia sẻ trong mạng tin cậy, thay địa chỉ IP trong lệnh sau bằng địa chỉ mạng nội bộ của máy chủ. Những người cùng mạng mở `http://192.168.1.20:5180/tai-lieu/` khi máy chủ đang chạy.
 
@@ -137,41 +138,61 @@ PORT=5180 npm run uploads
 
 ### Tạo và kiểm tra bản build
 
-Sau khi cài thư viện bằng `npm ci --ignore-scripts`, chạy các lệnh dưới đây.
+Sau khi cài thư viện bằng `npm ci --ignore-scripts`, chạy lần lượt các lệnh sau.
 
 ```bash
-npm run check
+npm run lint
+npm run format:check
+npm test
 npm run build
 npm run check:build
 npm run check:browser
 ```
 
-`check` kiểm tra dữ liệu lộ trình và mẫu HTML. `build` sinh website tĩnh vào `pages-build/`. `check:build` kiểm tra liên kết nội bộ, sitemap, tiêu đề và mô tả của các trang. [GitHub Actions](.github/workflows/build.yml) chạy các bước này và triển khai bản dựng từ nhánh mặc định.
+| Lệnh | Tác dụng |
+| --- | --- |
+| `npm run lint` | Kiểm tra JavaScript trong giao diện, máy chủ, công cụ và kiểm thử bằng ESLint. |
+| `npm run format:check` | Kiểm tra định dạng bằng Prettier. Dùng `npm run format` để ghi lại các tệp cần chỉnh. Xem [danh sách loại trừ](.prettierignore) cho học liệu, dữ liệu và mẫu HTML. |
+| `npm test` | Chạy `check` và `check:uploads` để kiểm tra dữ liệu, mẫu HTML, máy chủ và tính năng tải tài liệu bằng kho tạm. |
+| `npm run build` | Dựng website cho GitHub Pages vào `pages-build/`. |
+| `npm run check:build` | Kiểm tra liên kết nội bộ, sitemap, tiêu đề và mô tả trong `pages-build/`. |
+| `npm run check:browser` | Dùng Playwright và Chrome để kiểm tra bản GitHub Pages ở nhiều độ rộng màn hình. Có thể đặt `CHROME_PATH` trỏ tới Chrome hoặc Chromium. |
+| `npm run build:sites` | Dựng và kiểm tra bản ChatGPT Sites trong `build/`. |
 
-Lệnh `npm run build:sites` tạo bản dựng cho ChatGPT Sites trong `build/` và kiểm tra liên kết nội bộ.
+[GitHub Actions](.github/workflows/build.yml) triển khai GitHub Pages từ nhánh mặc định. [ChatGPT Sites](.openai/hosting.json) dùng thư mục `build/`. Cả hai thư mục đầu ra đều được tạo lại khi build và được Git bỏ qua.
 
-`check:browser` kiểm tra điều hướng trên màn hình 375 và 1.366 px. Playwright dùng Chrome cài sẵn. Có thể đặt `CHROME_PATH` trỏ đến tệp thực thi Chrome hoặc Chromium. Các bài kiểm tra đọc bản dựng cục bộ và chặn kết nối tới dịch vụ bên ngoài.
-
-Nội dung sơ đồ được dựng sẵn trong HTML. URL mở cả chuỗi, tab mặc định trùng nội dung và đường dẫn cũ vẫn mở được. Thẻ canonical và sitemap dùng một URL chính cho từng sơ đồ ở mỗi ngôn ngữ.
-
-Bản dựng dùng URL tuyệt đối cho canonical, hreflang, thẻ Open Graph và `sitemap.xml`. Địa chỉ mặc định của hai nơi triển khai nằm trong [`scripts/site-config.mjs`](scripts/site-config.mjs); khi triển khai ở địa chỉ khác, đặt biến môi trường `SITE_URL`, ví dụ `SITE_URL=https://example.com/ai/ npm run build`.
+Cấu hình thư mục và địa chỉ công khai nằm trong [`scripts/site/config.mjs`](scripts/site/config.mjs). Để triển khai ở địa chỉ khác, dùng `SITE_URL=https://example.com/ai/ npm run build`. Trình dựng dùng URL này cho canonical, hreflang, Open Graph và sitemap.
 
 ## Cấu trúc dự án
 
-`dist/` là thư mục nguồn được quản lý bằng Git. Hai thư mục đầu ra có thể tạo lại là `pages-build/` và `build/`.
-
-Khi thêm giao diện vào `dist/index.html`, đặt `data-page` trên phần tử bao ngoài, chẳng hạn `<section data-page="maps">`. Mỗi loại trang cần đúng một phần tử tương ứng. Trình dựng dùng `parse5` để chọn phần tử, sau đó chèn nội dung vào `<!-- slot:map-content -->` hoặc giá trị thuộc tính như `{{map-mode}}`. Tên các vị trí này khớp với dữ liệu trong `scripts/site/content.mjs` và `scripts/site/template.mjs`.
-
-Trong `dist/assets/content/roadmap.js`, mỗi dòng `@YYYY-MM-DD` ghi ngày thêm vào thư viện cho các tài liệu phía dưới, đến mốc kế tiếp hoặc hết khối `sources`. Ngày của các tài liệu đã có được lấy từ lần đầu mã tài liệu xuất hiện trong lịch sử Git.
-
 | Vị trí | Nội dung |
 | --- | --- |
-| [`dist/index.html`](dist/index.html) | Mẫu HTML dùng chung cho hai ngôn ngữ. |
-| [`dist/assets/content/`](dist/assets/content/) | Dữ liệu học phần, dự án, tài liệu và bản dịch tiếng Anh. |
-| [`dist/assets/scripts/`](dist/assets/scripts/) | Tìm kiếm, bộ lọc, sơ đồ và trình lập lộ trình. |
-| [`dist/assets/styles/`](dist/assets/styles/) | Kiểu dáng và bố cục giao diện. |
-| [`dist/assets/scripts/study-plan.js`](dist/assets/scripts/study-plan.js) | Tính các chặng, phạm vi và thứ tự học phần dùng chung cho trang kế hoạch, bảng và tệp tải về. |
-| [`scripts/site.mjs`](scripts/site.mjs) | Điều phối lệnh build, dev và serve. |
-| [`scripts/site/`](scripts/site/) | Tách dữ liệu theo nhu cầu từng trang, tạo nội dung, xử lý mẫu HTML, quản lý tài nguyên và phục vụ web cục bộ. |
-| [`tests/navigation.mjs`](tests/navigation.mjs) | Kiểm tra điều hướng, đổi ngôn ngữ và xuất CSV trên trình duyệt. |
-| [`tests/template.mjs`](tests/template.mjs) | Kiểm tra cách chọn trang, thay nội dung và xử lý lỗi mẫu HTML. |
+| [`src/index.html`](src/index.html) | Mẫu trang chung cho tiếng Việt và tiếng Anh. |
+| [`src/content/`](src/content/) | Học phần, dự án, chuyên ngành, bài viết và bản dịch dùng để dựng trang. |
+| [`src/scripts/`](src/scripts/) | [`app.js`](src/scripts/app.js) khởi tạo giao diện. Các thư mục con chứa mã theo tính năng. |
+| [`src/styles/`](src/styles/) | CSS theo tính năng. Thứ tự ghép tệp nằm trong [`assets.mjs`](scripts/site/assets.mjs). |
+| [`public/assets/docs/`](public/assets/docs/) | Bài học JSON, PDF, mã thực hành, tệp âm thanh và gói tải về. |
+| [`public/assets/images/`](public/assets/images/) | Biểu tượng, cờ, ảnh chia sẻ và hình nền. |
+| [`server/`](server/) | Máy chủ website và API lưu tài liệu bằng SQLite. `npm run dev` và `npm start` chạy [`site.mjs`](server/site.mjs). |
+| [`scripts/site/`](scripts/site/) | Dựng HTML, xử lý tài nguyên và cấu hình triển khai. [`scripts/build.mjs`](scripts/build.mjs) tạo bản dựng `pages` hoặc `sites`. |
+| [`scripts/content/`](scripts/content/) | Khai báo nguồn dữ liệu, nhập học liệu, đóng gói bài thực hành và tạo bản dịch. |
+| [`scripts/check/`](scripts/check/) | Kiểm tra dữ liệu lộ trình, học liệu và bản dựng. |
+| [`tests/`](tests/) | Kiểm thử mẫu trang, máy chủ, API và điều hướng trên trình duyệt. |
+| [`docs/`](docs/) | Ảnh minh họa cho README và hướng dẫn dùng gói ngoại tuyến. |
+
+### Khi sửa giao diện
+
+- [`core/`](src/scripts/core/) chứa định tuyến, mô hình dữ liệu, trạng thái URL và xử lý ngôn ngữ. [`ui/`](src/scripts/ui/) chứa menu, hiệu ứng gương, sóng nền, biểu tượng và linh vật.
+- [`planning/`](src/scripts/planning/) quản lý [kế hoạch học](src/scripts/planning/study-plan.js), bảng học phần và xuất tệp. [`maps/`](src/scripts/maps/) xử lý sơ đồ. [`search/`](src/scripts/search/) xử lý tìm kiếm.
+- [`library/`](src/scripts/library/) phụ trách dự án và tài liệu. [`guides/`](src/scripts/guides/) chứa giao diện bài viết và hướng dẫn. [`engineering/`](src/scripts/engineering/) phụ trách lộ trình AI Engineering và trình đọc bài học.
+
+Máy chủ và trình dựng giữ nguyên thư mục con của module JavaScript. Dùng đường dẫn tương đối khi import. Với trang tương tác mới, khai báo đường dẫn tính từ `app.js` và tên hàm khởi tạo trong [`viewModules`](src/scripts/core/routes.js) để trang và trình dựng dùng chung thông tin tải trước.
+
+CSS được ghép thành một tệp khi phục vụ trang. Khi thêm tệp, đăng ký theo thứ tự áp dụng trong [`scripts/site/assets.mjs`](scripts/site/assets.mjs). Các quy tắc cơ bản nằm trong `base.css`, bố cục chung trong `layout.css`, điều chỉnh theo kích thước màn hình trong `responsive.css` và hiệu ứng gương trong `glass.css`.
+
+### Khi thêm nội dung
+
+- **Thêm trang** trong [`src/index.html`](src/index.html) bằng một phần tử có `data-page` duy nhất, chẳng hạn `<section data-page="maps">`. Khai báo nội dung cho các vị trí như `<!-- slot:map-content -->` hoặc `{{map-mode}}` trong [`content.mjs`](scripts/site/content.mjs) và [`template.mjs`](scripts/site/template.mjs).
+- **Thêm tài liệu** trong [`src/content/roadmap.js`](src/content/roadmap.js). Mỗi dòng `@YYYY-MM-DD` ghi ngày thêm cho các tài liệu phía dưới đến mốc kế tiếp hoặc hết khối `sources`. Tệp đặt dưới `public/` giữ nguyên đường dẫn khi xuất bản, chẳng hạn `public/assets/docs/gradient-descent.py` có URL tương đối `assets/docs/gradient-descent.py`.
+- **Thêm kho dự án** bằng tệp `src/content/code-*.js` theo mẫu các kho hiện có. [`sources.mjs`](scripts/content/sources.mjs) tự tìm các tệp này khi dựng trang, kiểm tra dữ liệu và dịch nội dung.
+- **Lưu dữ liệu cục bộ** trong `.data/` hoặc thư mục riêng đặt bằng `RESOURCE_UPLOAD_DIR`. Giữ dữ liệu này bên ngoài `public/` vì trình dựng sao chép tài nguyên công khai vào cả hai bản triển khai.

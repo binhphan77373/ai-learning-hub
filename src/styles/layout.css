@@ -1,0 +1,83 @@
+.shell {
+  width: min(1360px, calc(100% - 88px));
+  margin-inline: auto;
+}
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.topbar-inner {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  justify-self: start;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
+}
+.brand-accent {
+  color: var(--blue);
+}
+.main-nav-frame {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.main-nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.main-nav a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 42px;
+  padding: 6px clamp(8px, 0.95vw, 13px);
+  border-radius: 24px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.main-nav a:hover {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+.main-nav a[aria-current="page"] {
+  background: var(--blue-selected);
+  color: var(--blue-strong);
+}
+.main-nav a:focus-visible {
+  outline-offset: -2px;
+}
+main {
+  min-height: calc(100vh - 155px);
+}
+#main,
+.guide-header h1 {
+  scroll-margin-block-start: 88px;
+}

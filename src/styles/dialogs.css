@@ -1,0 +1,104 @@
+dialog {
+  width: min(690px, calc(100% - 24px));
+  max-height: min(86dvh, 810px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 65px #12234755;
+  background: #fff;
+  color: var(--ink);
+}
+/* Thanh tiêu đề đứng yên, chỉ phần nội dung cuộn. */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: #17284875;
+}
+.dialog-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg);
+  padding: 8px 17px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #4a6088;
+}
+.dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 23px 24px;
+}
+.dialog-content::-webkit-scrollbar-track {
+  margin-block: 4px 10px;
+}
+.dialog-content h2 {
+  font-size: 1.63rem;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.detail-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.detail-list {
+  margin: 0;
+  display: grid;
+  gap: 13px;
+}
+.detail-list dt,
+.detail-resources :is(h2, h3) {
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  letter-spacing: 0;
+}
+.detail-list dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.58;
+  font-size: 0.93rem;
+}
+.detail-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.detail-links :is(a, button) {
+  border: 1px solid var(--blue-line);
+  border-radius: 6px;
+  background: var(--blue-tint);
+  color: var(--blue-strong);
+  font-size: 0.82rem;
+  padding: 4px 7px;
+}
+.detail-links :is(a, button):hover {
+  background: var(--blue-selected);
+}
+.detail-resources {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.detail-resources ul {
+  padding-left: 20px;
+  margin: 7px 0 0;
+  line-height: 1.65;
+  font-size: 0.9rem;
+}
+.detail-resources a:hover {
+  text-decoration: underline;
+}

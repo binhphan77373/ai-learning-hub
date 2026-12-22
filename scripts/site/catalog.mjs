@@ -1,34 +1,24 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { createArticleViews } from "../../dist/assets/scripts/article-views.js";
-import { createMapViews } from "../../dist/assets/scripts/map-views.js";
-import { createCatalogModel, createModel } from "../../dist/assets/scripts/model.js";
-import { compactCatalogs } from "../../dist/assets/scripts/code-catalogs.js";
+import { readFileSync } from "node:fs";
+import { createArticleViews } from "../../src/scripts/guides/article-views.js";
+import { createMapViews } from "../../src/scripts/maps/map-views.js";
+import { createCatalogModel, createModel } from "../../src/scripts/core/model.js";
+import { compactCatalogs } from "../../src/scripts/library/code-catalogs.js";
 import {
-  createEnglishRoutes, createRoutes, localizedHref, localizedSection, topicPath,
-} from "../../dist/assets/scripts/routes.js";
-import { engineeringCourse } from "../engineering.mjs";
-import { source, version } from "./assets.mjs";
+  createEnglishRoutes,
+  createRoutes,
+  localizedHref,
+  localizedSection,
+  topicPath,
+} from "../../src/scripts/core/routes.js";
+import { engineeringCourse } from "./engineering.mjs";
+import { docsDir, sourceDir } from "../paths.mjs";
+import { version } from "./assets.mjs";
+import { contentFiles, siteFiles } from "../content/sources.mjs";
 
-const contentFiles = {
-  roadmap: ["roadmap", "ROADMAP"],
-  guides: ["guides", "AI_GUIDES"],
-  mapData: ["diagrams", "AI_MAPS"],
-  knowledge: ["knowledge", "AI_KNOWLEDGE"],
-  projectPlans: ["project-plans", "AI_PROJECT_PLANS"],
-  reading: ["reading", "AI_READING"],
-  trends: ["trends", "AI_TRENDS"],
-  engineering: ["engineering-phases", "AI_ENGINEERING_PHASES"],
-};
-// Mỗi kho dự án có mã nguồn là một tệp code-*.js tự đăng ký vào window.AI_CODE_CATALOGS.
-const codeFiles = readdirSync(new URL("assets/content/", source))
-  .filter((file) => /^code-[\w-]+\.js$/.test(file)).map((file) => file.slice(0, -3));
-const window = globalThis.window = {};
-await import(new URL("assets/content/engineering-data.js", source));
-await Promise.all([
-  ...[...Object.values(contentFiles).map(([file]) => file), ...codeFiles, "ui-en", "content-en"]
-    .map((file) => import(new URL(`assets/content/${file}.js`, source))),
-  ...["locale", "icons"].map((file) => import(new URL(`assets/scripts/${file}.js`, source))),
-]);
+const window = (globalThis.window = {});
+for (const file of siteFiles) {
+  await import(new URL(file, sourceDir));
+}
 const data = {
   ...Object.fromEntries(Object.entries(contentFiles).map(([key, [, global]]) => [key, window[global]])),
   codeCatalogs: window.AI_CODE_CATALOGS.toSorted((left, right) => left.order - right.order),
@@ -80,7 +70,10 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading, enginee
     },
     catalog: { modules: searchableModules, projects: searchableProjects, projectPlans },
     details: {
-      paths, mapData, moduleDetails, projectDetails,
+      paths,
+      mapData,
+      moduleDetails,
+      projectDetails,
       engineering: engineering.map(({ id, modules, project }) => ({ id, modules, project })),
       guides: { guides: guides.guides.map(({ id, outcome, project }) => ({ id, outcome, project })) },
     },
@@ -90,10 +83,15 @@ function splitCatalog({ roadmap, guides, mapData, projectPlans, reading, enginee
 function buildSearch({ knowledge, trends }, english, course) {
   return {
     lessons: course.flatMap((phase) => phase.lessons.map(({ id, name, alias }) => [id, name, alias, phase.name])),
-    topics: Object.entries(knowledge).flatMap(([track, topics]) => topics.map((topic) => ({
-      id: `${track}-${topic.id}`, name: topic.title, track, items: topic.items,
-      href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
-    }))),
+    topics: Object.entries(knowledge).flatMap(([track, topics]) =>
+      topics.map((topic) => ({
+        id: `${track}-${topic.id}`,
+        name: topic.title,
+        track,
+        items: topic.items,
+        href: localizedHref(`chuyen-nganh/${track}/${topicPath(topic, english)}/`, english),
+      })),
+    ),
     trends: trends.map(({ id, track, name, summary, study }) => ({ id, track, name, summary, study })),
   };
 }
@@ -108,21 +106,31 @@ function prepareLanguage(english) {
   const codes = compactCatalogs(catalog.codeCatalogs, { t });
   // Dùng chung tiêu đề với thư viện. Giữ tên gốc để tìm dự án ở cả hai ngôn ngữ.
   if (!english) {
-    const library = JSON.parse(readFileSync(new URL("assets/docs/engineering-vi/library.json", source), "utf8"));
-    const titles = new Map(library.projects.map(p => [p.id, p.title]));
-    for (const item of codes.find(catalog => catalog.id === "ai-engineering").items) {
+    const library = JSON.parse(readFileSync(new URL("engineering-vi/library.json", docsDir), "utf8"));
+    const titles = new Map(library.projects.map((p) => [p.id, p.title]));
+    for (const item of codes.find((catalog) => catalog.id === "ai-engineering").items) {
       if (!titles.has(item.work)) throw new Error("Thiếu tên dự án tiếng Việt cho " + item.work);
       item.originalTitle = item.name;
       item.name = titles.get(item.work);
     }
   }
-  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english, course), codes }).map(([name, data]) => {
-    const script = `export default ${JSON.stringify(data)};\n`;
-    return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
-  });
+  const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english, course), codes }).map(
+    ([name, data]) => {
+      const script = `export default ${JSON.stringify(data)};\n`;
+      return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
+    },
+  );
   return {
-    english, messages, model, assets, articles: createArticleViews(model), maps: createMapViews(model),
-    codeCatalogs: codes, course,
+    english,
+    messages,
+    model,
+    assets,
+    articles: createArticleViews(model),
+    maps: createMapViews(model),
+    codeCatalogs: codes,
+    course,
+    engineeringSource: window.AI_ENGINEERING_SOURCE,
+    translateMarkup: window.AI_LOCALE.translateMarkup,
     pages: english ? englishRoutes.pages : vietnamesePages,
   };
 }

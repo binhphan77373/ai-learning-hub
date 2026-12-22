@@ -1,23 +1,17 @@
-import { mapPage } from "../../dist/assets/scripts/map-views.js";
-import { escapeHtml } from "../../dist/assets/scripts/model.js";
-import { renderPaths } from "../../dist/assets/scripts/paths.js";
-import { pathScopeField } from "../../dist/assets/scripts/study-plan.js";
-import { codeMatches, renderCodeCatalogs } from "../../dist/assets/scripts/code-catalogs.js";
-import { renderProjectList } from "../../dist/assets/scripts/projects.js";
-import { renderTableRows, renderTracks } from "../../dist/assets/scripts/table.js";
-import { renderResourceCards, resourceCountText, resourceFilterIds, resourcePageSize } from "../../dist/assets/scripts/resources.js";
-import { renderEngineering } from "../engineering.mjs";
-
-const resourceApi = process.argv[2] === "build"
-  ? process.env.RESOURCE_API_URL?.trim().replace(/\/+$/, "") || ""
-  : "/api/resources";
-if (resourceApi && resourceApi !== "/api/resources") {
-  const url = new URL(resourceApi);
-  const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-  if ((!local && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
-    throw new Error("RESOURCE_API_URL cần là URL HTTPS của API, không chứa thông tin đăng nhập, truy vấn hoặc đoạn neo.");
-  }
-}
+import { mapPage } from "../../src/scripts/maps/map-views.js";
+import { escapeHtml } from "../../src/scripts/core/model.js";
+import { renderPaths } from "../../src/scripts/planning/paths.js";
+import { pathScopeField } from "../../src/scripts/planning/study-plan.js";
+import { codeMatches, renderCodeCatalogs } from "../../src/scripts/library/code-catalogs.js";
+import { renderProjectList } from "../../src/scripts/library/projects.js";
+import { renderTableRows, renderTracks } from "../../src/scripts/planning/table.js";
+import {
+  renderResourceCards,
+  resourceCountText,
+  resourceFilterIds,
+  resourcePageSize,
+} from "../../src/scripts/library/resources.js";
+import { renderEngineering } from "./engineering.mjs";
 
 const pageNames = {
   planner: "Lộ trình của bạn",
@@ -33,13 +27,15 @@ const summaries = {
   roadmap: "Blog lộ trình tự học AI tiếng Việt với sơ đồ lộ trình, hướng dẫn theo chuyên ngành và dự án thực hành.",
   planner: "Chọn mục tiêu để xem các học phần cần học, xếp theo thứ tự tiên quyết.",
   table: "Lọc theo chuyên ngành hoặc cấp độ. Tải kết quả hiện tại dưới dạng Excel hoặc CSV.",
-  paths: "Chọn hướng học để xem các học phần trọng tâm và dự án gợi ý. Mở “Lập lộ trình” để xem thứ tự học đầy đủ, gồm cả các học phần tiên quyết.",
-  projects: "Tìm theo mã, dữ liệu hoặc công cụ. Mở trang dự án để xem yêu cầu, tài liệu thực hành và các bước làm nếu đã có kế hoạch.",
+  paths:
+    "Chọn hướng học để xem các học phần trọng tâm và dự án gợi ý. Mở “Lập lộ trình” để xem thứ tự học đầy đủ, gồm cả các học phần tiên quyết.",
+  projects:
+    "Tìm theo mã, dữ liệu hoặc công cụ. Mở trang dự án để xem yêu cầu, tài liệu thực hành và các bước làm nếu đã có kế hoạch.",
   trends: "Khám phá các hướng AI qua khái niệm, bài thực hành và tài liệu gốc.",
   resources: "Lọc tài liệu theo chuyên ngành, nguồn hoặc loại. Chọn “Nên đọc trước” để xem danh sách gợi ý.",
 };
 
-export function pageContent(language, path, route) {
+export function pageContent(language, path, route, resourceApi = "") {
   const { model, articles } = language;
   const { t, html, guideById, trackById, projectById, trendById, moduleById, stages, projects } = model;
   const { view, id, section } = route;
@@ -96,8 +92,10 @@ export function pageContent(language, path, route) {
     slots["map-mode"] = page.mode;
     slots["map-content"] = language.maps.renderPanel(page);
   } else if (view === "engineering") {
-    description = t("Tự viết mã, chạy thử và đánh giá các hệ thống AI, từ mô hình học máy đến ứng dụng LLM và AI agent.");
-    slots.engineering = renderEngineering(model, language.course, window.AI_ENGINEERING_SOURCE);
+    description = t(
+      "Tự viết mã, chạy thử và đánh giá các hệ thống AI, từ mô hình học máy đến ứng dụng LLM và AI agent.",
+    );
+    slots.engineering = renderEngineering(model, language.course, language.engineeringSource);
   } else if (view === "table") {
     slots["table-tracks"] = renderTracks(model);
     slots["table-count"] = t`${model.modules.length} học phần`;
@@ -107,24 +105,33 @@ export function pageContent(language, path, route) {
     const codeTotal = codeCatalogs.reduce((total, { items }) => total + items.length, 0);
     const projectTracks = new Set(codeCatalogs.flatMap(({ groups }) => groups.flatMap(({ tracks }) => tracks)));
     for (const project of projects) projectTracks.add(project.track);
-    slots["project-tracks"] = model.optionList(model.tracks.filter(track => projectTracks.has(track.id)));
+    slots["project-tracks"] = model.optionList(model.tracks.filter((track) => projectTracks.has(track.id)));
     slots["project-count"] = t`${projects.length + codeTotal} dự án`;
     slots.projects = renderProjectList(model, projects);
-    const codeLinks = codeCatalogs.map(({ id, short, items }) =>
-      `<a href="${model.href(`du-an/#catalog-${id}`)}">${escapeHtml(short)}</a> (${items.length})`).join(", ");
+    const codeLinks = codeCatalogs
+      .map(
+        ({ id, short, items }) =>
+          `<a href="${model.href(`du-an/#catalog-${id}`)}">${escapeHtml(short)}</a> (${items.length})`,
+      )
+      .join(", ");
     slots["code-link"] = html`Kèm ${codeTotal} dự án có mã nguồn từ các kho: ${codeLinks}`;
-    slots["code-catalogs"] = `<div id="code-catalogs" class="code-catalogs" data-total="${codeTotal}">${
-      renderCodeCatalogs(model, codeMatches(codeCatalogs))}</div>`;
+    slots["code-catalogs"] =
+      `<div id="code-catalogs" class="code-catalogs" data-total="${codeTotal}">${renderCodeCatalogs(
+        model,
+        codeMatches(codeCatalogs),
+      )}</div>`;
   } else if (view === "trends") {
     const { feature, cards } = articles.renderTrends();
     slots["trends-feature"] = feature;
     slots["trend-cards"] = cards;
   } else if (view === "resources") {
     const { resources } = model;
-    const kinds = [...new Set(resources.map(source => source.kind))];
+    const kinds = [...new Set(resources.map((source) => source.kind))];
     kinds.sort((a, b) => t(a).localeCompare(t(b), model.english ? "en" : "vi"));
     slots["resource-tracks"] = model.optionList(model.tracks);
-    slots["resource-kinds"] = model.optionList(kinds.map(kind => ({ id: resourceFilterIds.kind[kind], name: t(kind) })));
+    slots["resource-kinds"] = model.optionList(
+      kinds.map((kind) => ({ id: resourceFilterIds.kind[kind], name: t(kind) })),
+    );
     slots["resource-api"] = escapeHtml(resourceApi);
     slots["resource-count"] = resourceCountText(t, resources.length);
     slots.resources = renderResourceCards(model, resources.slice(0, resourcePageSize));

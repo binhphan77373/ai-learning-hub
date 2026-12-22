@@ -1,0 +1,173 @@
+@media (max-width: 1170px) {
+  .shell {
+    width: calc(100% - 56px);
+  }
+  .board {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+@media (max-width: 920px) {
+  .shell {
+    width: calc(100% - 36px);
+  }
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .sidebar-title {
+    min-height: 40px;
+    padding-top: 12px;
+  }
+  .track-list {
+    display: flex;
+    overflow-x: scroll;
+    gap: 6px;
+    padding: 0 11px 9px;
+  }
+  .track-filter {
+    width: auto;
+    white-space: nowrap;
+    flex: none;
+  }
+  .sheet-scroll {
+    border-radius: 0 0 var(--radius) var(--radius);
+    max-height: none;
+  }
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 570px) {
+  .shell {
+    width: calc(100% - 24px);
+  }
+  .brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+  .brand {
+    font-size: 1rem;
+    gap: 7px;
+  }
+  .hero-actions {
+    margin-top: 14px;
+  }
+  .hero-actions .button {
+    font-size: 0.76rem;
+    padding: 7px 8px;
+  }
+  .section-heading h1 {
+    font-size: 1.35rem;
+  }
+  .section-heading p {
+    font-size: 0.81rem;
+  }
+  .spreadsheet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+  .spreadsheet-actions .button {
+    padding-inline: 6px;
+    font-size: 0.82rem;
+    text-align: center;
+    white-space: normal;
+  }
+  .spreadsheet-actions .button [data-icon] {
+    font-size: 16px;
+  }
+  .filters {
+    padding: 10px;
+    gap: 6px;
+  }
+  .filters .search-field {
+    flex-basis: 100%;
+  }
+  .filters .select-field {
+    flex: 1;
+  }
+  .board-info,
+  .board-main .export-status {
+    padding-inline: 10px;
+  }
+  .board-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    inline-size: 100%;
+  }
+  .sheet {
+    min-width: 0;
+  }
+  .sheet th,
+  .sheet td {
+    padding-inline: 5px;
+  }
+  .sheet .lesson-id {
+    font-size: 0.66rem;
+  }
+  .sheet .lesson-title {
+    font-size: 0.81rem;
+  }
+  .sheet .lesson-sub {
+    font-size: 0.72rem;
+  }
+  .sheet .level {
+    font-size: 0.69rem;
+    padding-inline: 4px;
+  }
+  .footer {
+    font-size: 0.73rem;
+  }
+  .library-view {
+    padding-top: 18px;
+  }
+  .page-intro {
+    padding: 19px 16px;
+    border-radius: 15px;
+  }
+  .page-intro p {
+    font-size: 0.92rem;
+  }
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .library-filters .search-field {
+    flex-basis: 100%;
+  }
+  .resource-filters {
+    padding: 12px;
+  }
+  .library-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.75rem minmax(0, 1fr);
+  }
+  .library-page-list {
+    display: none;
+  }
+  .library-page-jump {
+    display: inline-flex;
+  }
+  .library-page-jump select {
+    font-variant-numeric: tabular-nums;
+  }
+  .library-pagination .button {
+    padding-inline: 6px;
+    white-space: normal;
+  }
+  .dialog-content {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

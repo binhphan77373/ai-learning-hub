@@ -1,7 +1,7 @@
 import { defaultTreeAdapter as tree, parse, parseFragment, serialize } from "parse5";
-import { escapeHtml } from "../../dist/assets/scripts/model.js";
-import { interactiveViews, localizedSection } from "../../dist/assets/scripts/routes.js";
-import { positionMenu, viewAssets } from "../../dist/assets/scripts/navigation.js";
+import { escapeHtml } from "../../src/scripts/core/model.js";
+import { interactiveViews, localizedSection } from "../../src/scripts/core/routes.js";
+import { positionMenu, viewAssets } from "../../src/scripts/ui/navigation.js";
 import { modulePreloads, pathHref } from "./assets.mjs";
 import { englishRoutes, languages } from "./catalog.mjs";
 import { pageContent } from "./content.mjs";
@@ -52,14 +52,19 @@ const earlyNavigation = `<script>
     </script>`;
 
 const navParents = {
-  guide: "roadmap", planner: "roadmap", foundation: "roadmap", project: "projects", trend: "trends", module: "table",
+  guide: "roadmap",
+  planner: "roadmap",
+  foundation: "roadmap",
+  project: "projects",
+  trend: "trends",
+  module: "table",
 };
 
 // Đọc cấu trúc HTML một lần cho mỗi kiểu trang. Chỉ các giá trị {{tên}} thay đổi theo URL.
-function compileView(template, { english, model, assets, messages }, view, mode, hasSection) {
+function compileView(template, { english, model, assets, messages, translateMarkup }, view, mode, hasSection) {
   const document = parse(template, {
     onParseError({ code, startLine }) {
-      throw new Error(`dist/index.html dòng ${startLine}: ${code}`);
+      throw new Error(`src/index.html dòng ${startLine}: ${code}`);
     },
   });
   const active = navParents[view] ?? view;
@@ -90,7 +95,8 @@ function compileView(template, { english, model, assets, messages }, view, mode,
       }
       for (const attribute of node.attrs) {
         if (attribute.name === "href") attribute.value = model.href(attribute.value);
-        if (["href", "src", "srcset", "data-src"].includes(attribute.name)) attribute.value = model.sourceUrl(attribute.value);
+        if (["href", "src", "srcset", "data-src"].includes(attribute.name))
+          attribute.value = model.sourceUrl(attribute.value);
       }
       const icon = attr("data-icon");
       if (icon && node.tagName === "span") {
@@ -104,8 +110,8 @@ function compileView(template, { english, model, assets, messages }, view, mode,
   }
 
   const markup = serialize(visit(document));
-  if (matches !== 1) throw new Error(`dist/index.html cần đúng một data-page="${view}", tìm thấy ${matches}.`);
-  return english ? window.AI_LOCALE.translateMarkup(markup, { ...messages, "Dự án": "Projects" }) : markup;
+  if (matches !== 1) throw new Error(`src/index.html cần đúng một data-page="${view}", tìm thấy ${matches}.`);
+  return english ? translateMarkup(markup, { ...messages, "Dự án": "Projects" }) : markup;
 }
 
 export function prepareTemplate(template, language, scriptsPath, stylesheet) {
@@ -139,15 +145,24 @@ function socialTags({ t, english, title, description, url, siteUrl }) {
     ["og:image:width", "1200"],
     ["og:image:height", "630"],
     ["og:image:alt", t("Cú La Bàn bên cạnh tiêu đề Lộ trình tự học AI")],
-  ].map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}" />`)
-    .concat(`<meta property="og:description" content="${description}" />`,
-      '<meta name="twitter:card" content="summary_large_image" />');
+  ]
+    .map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}" />`)
+    .concat(
+      `<meta property="og:description" content="${description}" />`,
+      '<meta name="twitter:card" content="summary_large_image" />',
+    );
 }
 
-export function renderPage(template, localPath, { path, route }, language, { search = "", siteUrl, scriptGraph } = {}) {
+export function renderPage(
+  template,
+  localPath,
+  { path, route },
+  language,
+  { search = "", siteUrl, scriptGraph, resourceApi } = {},
+) {
   const { english, model } = language;
   const { t } = model;
-  const { title, description, slots } = pageContent(language, path, route);
+  const { title, description, slots } = pageContent(language, path, route, resourceApi);
   const pageTitle = title === t("Lộ trình AI") ? title : t`${title} | Lộ trình AI`;
   const base = localPath ? "../".repeat(localPath.split("/").length) : "./";
   const canonical = route.canonical ?? path;
@@ -163,8 +178,9 @@ export function renderPage(template, localPath, { path, route }, language, { sea
     `<meta name="description" content="${metaDescription}" />`,
     `<title>${escapeHtml(pageTitle)}</title>`,
     `<link rel="canonical" href="${escapeHtml(localUrl(english))}" />`,
-    ...["vi", "en"].map((lang) =>
-      `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(lang === "en"))}" />`),
+    ...["vi", "en"].map(
+      (lang) => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(localUrl(lang === "en"))}" />`,
+    ),
     ...(siteUrl
       ? socialTags({ t, english, title, description: metaDescription, url: localUrl(english), siteUrl })
       : []),
@@ -186,10 +202,12 @@ export function renderPage(template, localPath, { path, route }, language, { sea
   const lang = english ? "en" : "vi";
   const other = english ? "vi" : "en";
   Object.assign(slots, {
-    lang, base, stylesheet: template.stylesheet,
+    lang,
+    base,
+    stylesheet: template.stylesheet,
     "early-navigation": earlyNavigation,
     "menu-position": `<script>(${positionMenu})(document.getElementById("main-nav"), true)</script>
-    <script type="module" async src="${template.runtime}wave-mesh.js"></script>`,
+    <script type="module" async src="${template.runtime}ui/wave-mesh.js"></script>`,
     "other-lang": other,
     "other-name": english ? "Tiếng Việt" : "English",
     "language-url": `${english ? "../" : "en/"}${pathHref(counterpart)}${escapeHtml(search)}`,
@@ -202,7 +220,8 @@ export function renderPage(template, localPath, { path, route }, language, { sea
       ...preloads.map((file) => `<link rel="modulepreload" href="${file}" />`),
     ].join("\n    "),
   });
-  return template.forView(route.view, slots["map-mode"], Boolean(section))
+  return template
+    .forView(route.view, slots["map-mode"], Boolean(section))
     .replace(/\{\{\s*([\w-]+)\s*\}\}/g, (_, name) => {
       if (!Object.hasOwn(slots, name)) throw new Error(`Thiếu nội dung ${path}: ${name}`);
       return slots[name];
@@ -229,10 +248,11 @@ export function renderAlias(target, { legacyFragments, fragment }, search = "") 
 }
 
 export function renderNotFound(base, stylesheet) {
-  const panels = languages.map(({ english, model: { t } }) => {
-    const lang = english ? "en" : "vi";
-    const home = english ? "en/" : "./";
-    return `<section class="not-found-panel" lang="${lang}">
+  const panels = languages
+    .map(({ english, model: { t } }) => {
+      const lang = english ? "en" : "vi";
+      const home = english ? "en/" : "./";
+      return `<section class="not-found-panel" lang="${lang}">
       <h1>${t("Không tìm thấy trang")}</h1>
       <form action="${home}" method="get">
         <label for="not-found-search-${lang}">${t("Tìm kiếm kiến thức")}</label>
@@ -243,7 +263,8 @@ export function renderNotFound(base, stylesheet) {
       </form>
       <a href="${home}">${t("Về lộ trình AI")}</a>
     </section>`;
-  }).join("");
+    })
+    .join("");
 
   return `<!doctype html>
 <html lang="vi">

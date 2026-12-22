@@ -29,14 +29,13 @@ jobs:
       - name: Cài thư viện
         run: npm ci --ignore-scripts
 
-      - name: Kiểm tra dữ liệu lộ trình
-        run: npm run check
+      - name: Kiểm tra dữ liệu, mẫu trang và thư viện tài liệu dùng chung
+        run: npm test
 
-      - name: Kiểm tra thư viện tài liệu dùng chung
-        run: npm run check:uploads
-
-      - name: Kiểm tra cú pháp JavaScript
-        run: find dist scripts tests \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Kiểm tra mã JavaScript và định dạng
+        run: |
+          npm run lint
+          npm run format:check
 
       - name: Tạo các trang với đường dẫn tĩnh
         run: npm run build

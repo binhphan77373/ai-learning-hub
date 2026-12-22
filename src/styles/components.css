@@ -1,0 +1,181 @@
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--blue-line);
+  background: #ffffffb3;
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: var(--blue-strong);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.eyebrow [data-icon] {
+  font-size: 16px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+/* Căn đều phần văn bản, để dòng cuối mỗi đoạn theo lề đầu dòng. */
+:where(.view, .dialog-content, .footer-about)
+  p:not(:where([role], .empty, .empty p, .guide-breadcrumb, .trend-updated, .plan-stats p, .knowledge-label, table p)),
+:where(.study-body, .step-sources, .knowledge-items, .detail-resources, .trend-points) li,
+:where(.detail-list dd, .reading-sequence li span, .guide-summary, .quiz-feedback) {
+  text-align: justify;
+  text-justify: inter-word;
+}
+/* Mã nguồn, bảng và liên kết điều hướng có thể nằm trong danh sách hoặc phần mô tả. */
+:where(.study-body pre, .study-body table, .detail-links) {
+  text-align: start;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+h1 {
+  color: var(--blue-strong);
+}
+/* Giữ tiêu đề màu đặc khi in hoặc dùng chế độ tương phản cao. */
+@media screen and (forced-colors: none) {
+  @supports (background-clip: text) {
+    .editorial-hero h1,
+    .page-intro h1,
+    .map-intro h1,
+    .trends-intro h1 {
+      background: linear-gradient(115deg, var(--blue-strong), #1268e2 2.6em, #5749cb 5.6em, var(--blue) 10em);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.button {
+  min-height: 42px;
+  border-radius: 22px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  font-size: 0.87rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.button [data-icon] {
+  font-size: 19px;
+}
+.primary {
+  background: var(--blue);
+  color: var(--white);
+}
+.primary:not(:disabled):hover {
+  background-color: var(--blue-strong);
+}
+.secondary {
+  --icon-accent: #2478ee;
+  background: var(--white);
+  color: var(--blue);
+  border-color: var(--blue-line);
+}
+.secondary:not(:disabled):hover {
+  background-color: var(--blue-tint);
+  border-color: var(--blue-focus);
+  color: var(--blue-strong);
+}
+.card-icon,
+.search-option-icon {
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  background: var(--wash);
+  border-radius: 12px;
+  flex: none;
+}
+.card-icon [data-icon] svg {
+  stroke-width: 1.85;
+}
+@media screen and (forced-colors: none) {
+  .card-icon,
+  .search-option[aria-selected="true"] .search-option-icon {
+    --icon-accent: #d2f1ff;
+    background: linear-gradient(145deg, var(--tone-accent), var(--tone) 90%);
+    color: var(--white);
+    box-shadow:
+      inset 0 1px 1px #ffffff40,
+      0 3px 7px #0b57d022;
+  }
+}
+:root,
+.tone-blue {
+  --tone: var(--blue);
+  --wash: var(--blue-tint);
+  --tone-accent: #348efe;
+}
+.tone-indigo {
+  --tone: #354dc6;
+  --wash: #e7ecff;
+  --tone-accent: #4685ff;
+}
+.tone-violet {
+  --tone: #5d43c2;
+  --wash: #eeebff;
+  --tone-accent: #9364f9;
+}
+.tone-mint {
+  --tone: #00758c;
+  --wash: #ddf6fe;
+  --tone-accent: #06a4bd;
+}
+.section-heading {
+  margin-bottom: 17px;
+}
+.spreadsheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spreadsheet-actions .button {
+  min-height: 44px;
+  padding: 8px 11px;
+}
+.export-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.export-status:not(:empty) {
+  margin-block: 8px;
+}
+.board-main .export-status {
+  padding-inline: 15px;
+}
+[data-export-format][aria-busy="true"] {
+  cursor: progress;
+  background: var(--blue-tint);
+  border-color: var(--blue-line);
+}
+.section-heading h1 {
+  font-size: 1.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.section-heading p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
