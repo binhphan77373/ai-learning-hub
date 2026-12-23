@@ -1,4 +1,4 @@
-import { moduleHref, projectHref } from "../core/routes.js";
+import { codeExerciseHref, moduleHref, projectHref } from "../core/routes.js";
 import { matches, rankMatches, searchable, searchIndex, searchTerms } from "./search-utils.js";
 
 export function createSearch(model, { $, onModule }, { topics, trends, lessons }) {
@@ -31,7 +31,7 @@ export function createSearch(model, { $, onModule }, { topics, trends, lessons }
   const trendIndex = searchIndex(trends, (trend) =>
     [trend.name, trend.summary, trend.track, ...trend.study.flat()].join(" "),
   );
-  // Dự án trong các kho mã nguồn ở cuối trang Dự án thực hành; kết quả mở thẳng liên kết đầu của dự án.
+  // Bài có sơ đồ mở đúng thẻ thực hành. Các kho khác mở mã nguồn bên ngoài.
   // Dữ liệu này đến sau qua addCodes() để ô tìm kiếm mở được ngay.
   const codeType = { kind: "code", title: t("Dự án có mã nguồn"), items: [], index: () => new Map(), limit: 4 };
   const lessonItems = lessons.map(([id, name, alias, phase]) => ({ id, name, aliases: [alias], phase }));
@@ -106,7 +106,10 @@ export function createSearch(model, { $, onModule }, { topics, trends, lessons }
       return `<a ${attributes} href="ai-engineering/?lesson=${item.id}"><span class="search-option-icon">${icon("terminal")}</span>${text(code(item.id, item.name), item.phase)}</a>`;
     }
     if (kind === "code") {
-      return `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon(item.icon)}</span>${text(code(item.id, item.name), item.detail)}${icon("external")}</a>`;
+      const content = `<span class="search-option-icon">${icon(item.icon)}</span>${text(code(item.id, item.name), item.detail)}`;
+      return item.url
+        ? `<a ${attributes} href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${content}${icon("external")}</a>`
+        : `<a ${attributes} href="${href(codeExerciseHref(item.id))}">${content}</a>`;
     }
     return `<a ${attributes} href="${esc(sourceUrl(item.url))}" target="_blank" rel="noopener noreferrer"><span class="search-option-icon">${icon("book")}</span>${text(esc(item.name), `${t(item.kind)} · ${trackById.get(item.track).name}`)}${icon("external")}</a>`;
   }
@@ -243,7 +246,7 @@ export function createSearch(model, { $, onModule }, { topics, trends, lessons }
       return items.map(({ id, group, name, originalTitle, note, meta, tags, links }) => ({
         id,
         name,
-        url: links[0].url,
+        url: links?.[0].url,
         icon: codeIcon,
         detail: [short, groupName.get(group), ...tags].join(" · "),
         text: [id, name, originalTitle, note, meta, ...tags].join(" "),

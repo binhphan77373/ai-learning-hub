@@ -442,7 +442,9 @@ for (const width of [1366, 375]) {
     await page.click('[data-map-mode="quy-trinh"]');
     await page.selectOption("#map-flow", "rag");
     assert.match(await page.getAttribute('meta[property="og:url"]', "content"), /\/workflows\/rag\/$/);
+    assert.equal(await page.locator(".workflow-example h3").textContent(), "When should a RAG system answer?");
     await page.goBack();
+    assert.equal(await page.locator(".workflow-example").count(), 0);
     await page.goBack();
     await page.waitForSelector('#map-chain[data-goal="ML02"]');
     await page.click("#map-chain summary");
@@ -791,6 +793,93 @@ test("Có thể đọc sơ đồ và mở chuỗi khi tắt JavaScript", async (
   await page.click("[data-open-chain]");
   await page.waitForSelector('.graph-goal[data-module="ML01"]');
   await checkWidth(page);
+});
+
+test("Diagram Design trong thư viện và danh sách bài theo chuyên ngành", async (t) => {
+  const page = await openPage(t, 375);
+  await page.goto(root + "tai-lieu/?q=diagram-design&track=agents");
+  await page.waitForFunction(() => document.querySelectorAll("#resource-cards .card").length === 1);
+  assert.equal(await page.getAttribute("#resource-cards a", "href"), "https://github.com/cathrynlavery/diagram-design");
+  await page.goto(root + "du-an/?q=diagram-design");
+  const catalog = page.locator("#catalog-diagram-design");
+  await page.waitForFunction(() => document.querySelectorAll("#code-catalogs .code-card").length === 3);
+  assert.deepEqual(await catalog.locator(".lesson-id").allTextContents(), ["DD001", "DD002", "DD003"]);
+  await checkWidth(page);
+  await page.selectOption("#project-track", "rag");
+  await page.waitForFunction(() => document.querySelectorAll("#code-catalogs .code-card").length === 1);
+  assert.equal(await catalog.locator(".lesson-id").textContent(), "DD001");
+});
+
+for (const [id, flow, topic] of [
+  ["DD001", "rag", "8 am [1]"],
+  ["DD002", "agents", "tools/call"],
+  ["DD003", "harness", "Retried?"],
+]) {
+  test(`${id} mở từ Ctrl+K, tải đúng mã sơ đồ rồi quay về đúng một bài`, async (t) => {
+    const page = await openPage(t, 375);
+    const card = page.locator("#catalog-diagram-design .code-card");
+    const example = page.locator(".workflow-example");
+    const name = id.toLowerCase();
+    await page.goto(root);
+    await page.keyboard.press("Control+k");
+    await page.fill("#global-search", id);
+    const selected = page.locator('#global-results [aria-selected="true"]');
+    await selected.waitFor();
+    assert.equal(await selected.getAttribute("href"), "du-an/?q=" + id);
+    assert.equal(await selected.getAttribute("target"), null);
+    await page.press("#global-search", "Enter");
+    await page.waitForURL(root + "du-an/?q=" + id);
+    await page.waitForFunction(() => document.querySelectorAll("#code-catalogs .code-card").length === 1);
+    assert.equal(await card.locator(".lesson-id").textContent(), id);
+    const source = await card.locator("[download]").getAttribute("href");
+    assert.equal(source, `assets/docs/${name}-vi.html`);
+    await card.locator("a:not([download])").click();
+    await page.waitForURL(root + "so-do/quy-trinh/" + flow + "/");
+    assert.equal(await example.locator('[download][href$=".html"]').getAttribute("href"), source);
+    await checkWidth(page);
+    await page.click("#language-switch");
+    await page.waitForURL(root + "en/diagrams/workflows/" + flow + "/");
+    await example.locator("img").evaluate((img) => img.decode());
+    assert.equal(await example.locator("img").getAttribute("src"), `../assets/docs/${name}-en.svg`);
+    await checkWidth(page);
+    // Chrome bỏ qua page.route khi tải tệp. Dùng fetch để kiểm tra URL dưới /preview/.
+    const file = example.locator('[download][href$=".html"]');
+    assert.equal(await file.getAttribute("href"), `../assets/docs/${name}-en.html`);
+    const html = await file.evaluate(async (link) => (await fetch(link.href)).text());
+    assert.match(html, /<html lang="en">/);
+    assert.ok(html.includes(topic));
+    assert.ok(html.includes(await readFile(new URL(`assets/docs/${name}-en.svg`, output), "utf8")));
+    assert.doesNotMatch(html, /<script|<link|\bsrc=/i);
+    if (id === "DD003") {
+      const mermaid = example.locator('[download="retry.mmd"]');
+      const text = await mermaid.evaluate(async (link) => (await fetch(link.href)).text());
+      assert.match(text, /retried -->\|No · Retry\| call/);
+      assert.match(text, /retried -->\|Yes\| stop/);
+    }
+    await example.locator(".example-links a:not([target])").click();
+    await page.waitForURL(root + "en/projects/?q=" + id);
+    await page.waitForFunction(() => document.querySelectorAll("#code-catalogs .code-card").length === 1);
+    assert.equal(await card.locator(".lesson-id").textContent(), id);
+    assert.equal(await card.locator("a:not([download])").getAttribute("href"), "diagrams/workflows/" + flow + "/");
+  });
+}
+
+test("Tài liệu và tìm kiếm mở thẳng kho GitHub Visualize", async (t) => {
+  const page = await openPage(t, 375);
+  const repo = "https://github.com/Aaryan1524/Visualize";
+  for (const path of ["tai-lieu/", "en/resources/"]) {
+    await page.goto(root + path + "?q=visualize");
+    const cards = page.locator("#resource-cards .card").filter({ has: page.locator("h2", { hasText: /^Visualize/ }) });
+    await cards.getByText("Visualize", { exact: true }).waitFor();
+    assert.equal(await cards.count(), 1);
+    assert.equal(await cards.locator("a").getAttribute("href"), repo);
+    await checkWidth(page);
+    await page.keyboard.press("Control+k");
+    await page.fill("#global-search", "Visualize");
+    const selected = page.locator('#global-results [aria-selected="true"]');
+    await selected.waitFor();
+    assert.equal(await selected.getAttribute("href"), repo);
+  }
 });
 
 test("Thư viện, tìm kiếm, chi tiết và bộ lọc dự án tải đúng phần dữ liệu", async (t) => {

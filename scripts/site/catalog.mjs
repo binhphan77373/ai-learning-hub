@@ -11,6 +11,7 @@ import {
   topicPath,
 } from "../../src/scripts/core/routes.js";
 import { engineeringCourse } from "./engineering.mjs";
+import { prepareDiagrams } from "./diagram-files.mjs";
 import { docsDir, sourceDir } from "../paths.mjs";
 import { version } from "./assets.mjs";
 import { contentFiles, siteFiles } from "../content/sources.mjs";
@@ -111,7 +112,9 @@ function buildSearch({ knowledge, trends }, english, course) {
 function prepareLanguage(english) {
   const messages = english ? window.AI_UI_EN : undefined;
   const { text: t, html, localize } = window.AI_LOCALE.create(messages, english ? window.AI_CONTENT_EN : undefined);
-  const catalog = localize(data);
+  const files = new Map();
+  const localized = localize(data);
+  const catalog = { ...localized, mapData: prepareDiagrams(localized, english, files) };
   const model = createModel(catalog, createCatalogModel(catalog, { t, html, icons: window.AI_ICONS, english }));
   const languageCode = english ? "en" : "vi";
   const course = engineeringCourse(window.AI_ENGINEERING_SOURCE, catalog.engineering, english);
@@ -129,7 +132,9 @@ function prepareLanguage(english) {
   const assets = Object.entries({ ...splitCatalog(catalog), search: buildSearch(catalog, english, course), codes }).map(
     ([name, data]) => {
       const script = `export default ${JSON.stringify(data)};\n`;
-      return { name, path: `assets/content/${name}-${languageCode}-${version(script)}.js`, script };
+      const path = `assets/content/${name}-${languageCode}-${version(script)}.js`;
+      files.set(path, script);
+      return { name, path };
     },
   );
   return {
@@ -137,6 +142,7 @@ function prepareLanguage(english) {
     messages,
     model,
     assets,
+    files,
     articles: createArticleViews(model),
     maps: createMapViews(model),
     codeCatalogs: codes,

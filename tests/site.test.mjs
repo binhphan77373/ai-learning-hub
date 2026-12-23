@@ -111,6 +111,27 @@ test("Máy chủ phục vụ học liệu, ảnh và module theo URL của websi
   }
 });
 
+test("Bản HTML ngoại tuyến chứa đúng SVG của từng bài Diagram Design", async (t) => {
+  const base = await startServer(t);
+  for (const language of ["vi", "en"]) {
+    for (const code of ["dd001", "dd002", "dd003"]) {
+      const path = `${base}assets/docs/${code}-${language}`;
+      const svg = await fetch(path + ".svg");
+      const html = await fetch(path + ".html");
+      assert.match(svg.headers.get("content-type"), /^image\/svg\+xml/);
+      assert.match(html.headers.get("content-type"), /^text\/html/);
+      const text = await html.text();
+      assert.ok(text.includes(`<html lang="${language}">`));
+      assert.ok(text.includes(`aria-labelledby="${code}-${language}-title ${code}-${language}-desc"`));
+      assert.ok(text.includes(await svg.text()));
+      assert.doesNotMatch(text, /<script|<link|\bsrc=/i);
+    }
+    const mermaid = await fetch(`${base}assets/docs/dd003-${language}.mmd`);
+    assert.match(mermaid.headers.get("content-type"), /^text\/plain/);
+    assert.match(await mermaid.text(), /^flowchart TD/);
+  }
+});
+
 test("Bản serve nén văn bản, trả 304 theo ETag, còn bản dev luôn tải mới", async (t) => {
   const base = await startServer(t, undefined, { dev: false });
   for (const path of ["", "chuyen-nganh/base/", "assets/styles/site-dev.css", "assets/runtime/dev/app.js"]) {

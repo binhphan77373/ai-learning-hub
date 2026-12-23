@@ -1,3 +1,4 @@
+import { diagramFile } from "../core/routes.js";
 import { matches, searchable, searchTerms } from "../search/search-utils.js";
 
 // Các kho dự án có mã nguồn (src/content/code-*.js) cuối trang Dự án thực hành.
@@ -21,7 +22,7 @@ export function compactCatalogs(catalogs, { t }) {
     short,
     icon,
     groups,
-    items: items.map(({ id, group, name, note, meta, tracks, tags, stage, links, work }) => ({
+    items: items.map(({ id, group, name, note, meta, tracks, tags, stage, links, work, flow }) => ({
       id,
       group,
       name,
@@ -29,8 +30,9 @@ export function compactCatalogs(catalogs, { t }) {
       meta,
       tracks,
       work,
+      flow,
       tags: stage ? [...tags, t(stage)] : tags,
-      links,
+      links: flow ? undefined : links,
     })),
   }));
 }
@@ -81,8 +83,15 @@ export function codeMatches(catalogs, { track = "", contents = "", query = "" } 
 const codeCount = (matched) => matched.reduce((total, { items }) => total + items.length, 0);
 
 // Thẻ gọn trên một dòng vì có hàng trăm thẻ: không xuống dòng thừa, không icon SVG lặp lại trên nút.
-function renderCard({ esc, t }, item) {
-  const tags = item.tags.map((tag) => `<span class="source-tag">${esc(tag)}</span>`).join("");
+function cardLinks({ esc, t, href, sourceUrl, english }, item) {
+  if (item.flow) {
+    const file = sourceUrl(diagramFile(item.id, english));
+    const target = href(`so-do/quy-trinh/${item.flow}/`);
+    const view = t("Xem sơ đồ mẫu");
+    const download = t("Tải mã HTML");
+    return `<a class="button secondary" href="${target}" aria-label="${view} · ${item.id}">${view}</a>
+      <a class="code-alt" download href="${file}" aria-label="${download} · ${item.id}">${download}</a>`;
+  }
   const [main, extra] = item.links;
   const label = t(linkLabels[main.kind][0]);
   const guide =
@@ -93,14 +102,17 @@ function renderCard({ esc, t }, item) {
         t(linkLabels[extra.kind][1]),
       )}</a>`
     : guide || `<span class="code-host">${esc(codeHost(main.url))}</span>`;
-  return (
-    `<article class="card code-card">${tags ? `<div class="resource-tags">${tags}</div>` : ""}<h3>${esc(item.name)}</h3>${
-      item.note ? `<p>${esc(item.note)}</p>` : ""
-    }<div class="card-meta"><span class="lesson-id">${item.id}</span>${
-      item.meta ? ` · ${esc(item.meta)}` : ""
-    }</div><div class="card-footer"><a class="button secondary" href="${esc(main.url)}" ${external} ` +
-    `aria-label="${esc(`${label}: ${item.name}`)}">${esc(label)}</a>${second}</div></article>`
-  );
+  return `<a class="button secondary" href="${esc(main.url)}" ${external} aria-label="${esc(`${label}: ${item.name}`)}">${esc(label)}</a>${second}`;
+}
+
+function renderCard(model, item) {
+  const { esc } = model;
+  const tags = item.tags.map((tag) => `<span class="source-tag">${esc(tag)}</span>`).join("");
+  return `<article class="card code-card">${tags ? `<div class="resource-tags">${tags}</div>` : ""}<h3>${esc(item.name)}</h3>${
+    item.note ? `<p>${esc(item.note)}</p>` : ""
+  }<div class="card-meta"><span class="lesson-id">${item.id}</span>${
+    item.meta ? ` · ${esc(item.meta)}` : ""
+  }</div><div class="card-footer">${cardLinks(model, item)}</div></article>`;
 }
 
 const groupKey = (catalog, group) => `${catalog.id}-${group.id}`;

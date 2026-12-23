@@ -38,6 +38,7 @@ The site serves the [Tinos font subsets](../src/styles/fonts.css) locally. A [We
 - Add resources to a `sources` block in [`roadmap.js`](../src/content/roadmap.js). An `@YYYY-MM-DD` line sets the date added for subsequent entries until the next date or the end of the block.
 - Put downloadable files under [`public/assets/docs/`](../public/assets/docs/). For example, the public path for `public/assets/docs/gradient-descent.py` is `assets/docs/gradient-descent.py`.
 - Add a project catalog as `src/content/code-<name>.js`. Follow [the Voicebox catalog](../src/content/code-voicebox.js) for the registration format. [`sources.mjs`](../scripts/content/sources.mjs) discovers these files for translation, validation, and builds.
+- The [Diagram Design exercises](../src/content/code-diagram-design.js) pair each example with a workflow. Edit the text there and in [the English translations](../src/content/content-en.js). The [diagram generator](../scripts/site/diagram-files.mjs) builds the SVG, standalone HTML and optional Mermaid file for each language. Both the development server and the static builds serve the generated files under `assets/docs/`.
 - Run `npm run check` to validate the curriculum, translations, templates, and site server.
 
 ## Check shared links

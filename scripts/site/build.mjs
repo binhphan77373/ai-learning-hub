@@ -46,7 +46,7 @@ export function build(target) {
   writeFileSync(new URL("404.html", output), renderNotFound(base, stylesheet));
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
-    for (const { path, script } of language.assets) writeFileSync(new URL(path, output), script);
+    for (const [path, content] of language.files) writeFileSync(new URL(path, output), content);
     const prepared = prepareTemplate(template, language, runtime, stylesheet, { minifyScript });
     for (const [path, page] of language.pages) {
       const pageDirectory = path ? new URL(`${path}/`, root) : root;

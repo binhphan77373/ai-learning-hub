@@ -45,6 +45,7 @@ export function serve({
     ".html": "text/html; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".mmd": "text/plain; charset=utf-8",
     ".pdf": "application/pdf",
     ".png": "image/png",
     ".svg": "image/svg+xml",
@@ -57,7 +58,7 @@ export function serve({
   const stylesheet = "assets/styles/site-dev.css";
   const runtime = "assets/runtime/dev/";
   let modules = runtimeSources();
-  const contentAssets = new Map(languages.flatMap(({ assets }) => assets.map(({ path, script }) => [path, script])));
+  const contentAssets = new Map(languages.flatMap(({ files }) => [...files]));
   // Bản dev đọc lại mẫu, module và CSS ở mỗi yêu cầu để thấy ngay thay đổi. Bản serve dựng một lần rồi dùng lại.
   const cached = (load) => {
     let value;

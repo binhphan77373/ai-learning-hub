@@ -174,7 +174,7 @@ window.AI_TRENDS = [
   },
   {
     id: "interop",
-    updated: "2026-11-29",
+    updated: "2026-12-23",
     name: "MCP, Agent Skills và A2A",
     track: "agents",
     summary: "Kết nối agent với công cụ, nạp hướng dẫn theo tác vụ và bàn giao công việc giữa dịch vụ.",
@@ -186,7 +186,7 @@ window.AI_TRENDS = [
     practice: "Dùng dữ liệu đơn hàng giả trong P31. Cho MCP tool tra cứu chỉ đọc, dùng một skill để định dạng báo cáo, rồi mô phỏng chuyển báo cáo sang dịch vụ tổng hợp qua A2A. Đo tác động của skill trên cùng tập câu hỏi.",
     modules: ["AG12", "AG02", "AG06"],
     projects: ["P31"],
-    refs: ["mcpspec", "agentsspec", "a2aspec", "skillsbench"],
+    refs: ["mcpspec", "agentsspec", "a2aspec", "skillsbench", "diagramdesign"],
   },
   {
     id: "reasoning",

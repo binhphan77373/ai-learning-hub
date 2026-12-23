@@ -25,10 +25,16 @@
 | Learn AI from scratch | Follow [five foundation stages](https://binhphan77373.github.io/ai-learning-hub/en/start/) from problem framing through deployment. |
 | Prepare for a role | Compare [12 study paths](https://binhphan77373.github.io/ai-learning-hub/en/study-paths/) and see which skills each role uses. |
 | Fill a knowledge gap | Browse [401 modules across 24 specializations](https://binhphan77373.github.io/ai-learning-hub/en/modules/) or look up a topic such as [training performance](https://binhphan77373.github.io/ai-learning-hub/en/specializations/dl/knowledge/training-performance/). |
-| Practice with code | Choose from [41 project briefs](https://binhphan77373.github.io/ai-learning-hub/en/projects/) and explore 1,019 projects with code from nine repositories. |
-| Find a reference | Search [979 resources](https://binhphan77373.github.io/ai-learning-hub/en/resources/?sort=newest) or read [AI trends](https://binhphan77373.github.io/ai-learning-hub/en/trends/) for worked examples. |
+| Practice with code | Choose from [41 project briefs](https://binhphan77373.github.io/ai-learning-hub/en/projects/) and explore 1,022 projects with code from ten repositories. |
+| Find a reference | Search [981 resources](https://binhphan77373.github.io/ai-learning-hub/en/resources/?sort=newest) or read [AI trends](https://binhphan77373.github.io/ai-learning-hub/en/trends/) for worked examples. |
 
 Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> anywhere on the site. Try a module code such as `PY01`, a topic such as `RAG`, or a project code such as `P41`.
+
+Try the [three Diagram Design exercises](https://binhphan77373.github.io/ai-learning-hub/en/projects/?q=diagram-design) with [Cathryn Lavery’s agent skill](https://github.com/cathrynlavery/diagram-design). Each example includes an HTML file with the full SVG source for offline use.
+
+- [DD001](https://binhphan77373.github.io/ai-learning-hub/en/diagrams/workflows/rag/) shows when a RAG system has enough evidence to answer a question.
+- [DD002](https://binhphan77373.github.io/ai-learning-hub/en/diagrams/workflows/agents/) traces an MCP book lookup with two different book IDs.
+- [DD003](https://binhphan77373.github.io/ai-learning-hub/en/diagrams/workflows/harness/) shows when to stop retrying a tool call. Download `retry.mmd` to compare the Mermaid source with the SVG.
 
 ## Build an ML Engineer study plan
 

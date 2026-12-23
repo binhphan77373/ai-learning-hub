@@ -23,6 +23,9 @@ export const viewModules = {
 export const interactiveViews = new Set(Object.keys(viewModules));
 export const topicPath = (topic, english) => `kien-thuc/${english ? topic.englishId : topic.id}`;
 export const projectHref = (id) => `du-an/${id}/`;
+export const codeExerciseHref = (id) => `du-an/?q=${encodeURIComponent(id)}`;
+export const diagramFile = (id, english, extension = "html") =>
+  `assets/docs/${id.toLowerCase()}-${english ? "en" : "vi"}.${extension}`;
 export const moduleHref = (id) => `hoc-phan/${id}/`;
 
 const sectionViews = {

@@ -34,6 +34,7 @@ const trackIds = new Set(tracks.map((track) => track.id));
 const moduleById = new Map(modules.map((module) => [module.id, module]));
 const projectById = new Map(projects.map((project) => [project.id, project]));
 const sourceIds = new Set(resources.map((source) => source.id));
+const flowIds = new Set(flows.map((flow) => flow.id));
 const errors = [];
 
 function finish() {
@@ -161,6 +162,7 @@ const LINK_KINDS = new Set(["code", "colab", "post"]);
 const codeCatalogIds = new Set();
 const codeOrders = new Set();
 const codePrefixes = new Set();
+const exampleFlows = new Set();
 const isHttps = (url) => URL.canParse(url) && new URL(url).protocol === "https:";
 const isText = (value) => typeof value === "string" && value === value.trim();
 const engineering = window.AI_ENGINEERING_SOURCE;
@@ -236,6 +238,15 @@ for (const catalog of codeCatalogs) {
     const where = `Dự án ${item.id} trong ${label}`;
     if (item.id !== `${prefix}${String(index + 1).padStart(3, "0")}`) errors.push(`${where} sai thứ tự mã`);
     if (!groupIds.has(item.group)) errors.push(`${where} thuộc nhóm không có: ${item.group}`);
+    if (item.flow || item.example) {
+      if (!flowIds.has(item.flow)) errors.push(`${where} trỏ tới quy trình không tồn tại: ${item.flow}`);
+      if (exampleFlows.has(item.flow)) errors.push(`${where} trùng ví dụ cho quy trình ${item.flow}`);
+      exampleFlows.add(item.flow);
+      const { title, intro, description, cases, labels } = item.example ?? {};
+      if (![title, intro, description].every((s) => isText(s) && s) || !cases?.length || !labels) {
+        errors.push(`${where} thiếu nội dung sơ đồ mẫu`);
+      }
+    }
     if (item.tracks !== undefined) {
       const group = catalog.groups.find(({ id }) => id === item.group);
       if (
@@ -265,13 +276,15 @@ for (const catalog of codeCatalogs) {
 }
 // Kiểm tra bộ lọc trên dữ liệu rút gọn mà trình duyệt nhận được.
 const codes = compactCatalogs(codeCatalogs, { t: (value) => value });
-for (const [track, expected] of [
-  ["audio", "VB001 VB002 VB003"],
-  ["agents", "VB003"],
+for (const [query, track, expected] of [
+  ["voicebox", "audio", "VB001 VB002 VB003"],
+  ["voicebox", "agents", "VB003"],
+  ["diagram-design", "agents", "DD001 DD002 DD003"],
+  ["diagram design", "rag", "DD001"],
 ]) {
-  const results = codeMatches(codes, { track, query: "voicebox" });
+  const results = codeMatches(codes, { track, query: searchable(query) });
   const ids = results.flatMap(({ items }) => items.map(({ id }) => id)).join(" ");
-  if (ids !== expected) errors.push(`Bộ lọc Voicebox theo ${track} trả về “${ids}”, cần “${expected}”`);
+  if (ids !== expected) errors.push(`Bộ lọc ${query} theo ${track} trả về “${ids}”, cần “${expected}”`);
 }
 for (const key of window.AI_LOCALE.contentStrings([
   window.ROADMAP,
@@ -327,7 +340,6 @@ for (const flow of flows) {
   if (!projectById.has(flow.project)) errors.push(`Quy trình ${flow.id} trỏ tới dự án ${flow.project}`);
   flow.steps.forEach(([, id]) => needModule(id, `Quy trình ${flow.id}`));
 }
-const flowIds = new Set(flows.map((flow) => flow.id));
 for (const trend of trends) {
   const where = `Xu thế ${trend.id}`;
   needTrack(trend.track, where);

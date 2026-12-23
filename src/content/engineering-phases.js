@@ -32,7 +32,7 @@ window.AI_ENGINEERING_PHASES = [
   },
   {
     id: "07", name: "Kiến trúc Transformer", focus: "02", modules: ["DL05", "LM02"], project: "P33",
-    task: "Thêm mặt nạ nhân quả vào cơ chế self-attention. Viết kiểm thử để xác nhận rằng khi đổi token cuối, kết quả ở các vị trí trước đó vẫn giữ nguyên.",
+    task: "Dùng causal mask trong self-attention để mỗi token chỉ nhận thông tin từ chính nó và các token đứng trước. Viết kiểm thử để xác nhận rằng khi đổi token cuối, kết quả ở các vị trí trước đó vẫn giữ nguyên.",
   },
   {
     id: "08", name: "AI tạo sinh", focus: "06", modules: ["GE01", "GE02"], project: "P13",

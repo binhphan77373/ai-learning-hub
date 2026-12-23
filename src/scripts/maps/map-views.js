@@ -1,4 +1,5 @@
 import { ranks as graphRanks } from "./diagram-graph.js";
+import { workflowExample } from "./workflow-example.js";
 import { planQuery } from "../planning/plan-preferences.js";
 import { moduleHref, projectHref, mapRoute } from "../core/routes.js";
 import { pathPlan, pathScopeField } from "../planning/study-plan.js";
@@ -257,6 +258,7 @@ export function createMapViews(model) {
         )}</select></span></label>
       </header>
       ${staticLinks(mapData.flows, "quy-trinh")}
+      ${current.example ? workflowExample(model, current.example) : ""}
       <ol class="map-sequence">${current.steps
         .map(
           ([title, id, description], index) =>

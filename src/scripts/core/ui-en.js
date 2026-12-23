@@ -1,6 +1,10 @@
 "use strict";
 
 window.AI_UI_EN = {
+  "Xem sơ đồ mẫu": "View example",
+  "Tải mã HTML": "Download HTML",
+  "Cách vẽ sơ đồ": "Drawing guide",
+  "Tải mã Mermaid": "Download Mermaid",
   "Đối chiếu kết quả P41": "Check your P41 results",
   "{X0} Chuyên đề học liên tục": "{X0} Continual learning guide",
   "Chọn miền cần phát lại": "Which domains need replay?",
