@@ -12,7 +12,7 @@ import {
   viewModules,
   vietnameseMapPath,
 } from "./core/routes.js";
-import { readFilterQuery, restoreControls, writeQuery } from "./core/url-state.js";
+import { readFilterQuery, restoreBookmark, restoreControls, writeQuery } from "./core/url-state.js";
 
 const $ = (selector) => document.querySelector(selector);
 const siteRoot = new URL(document.baseURI);
@@ -25,9 +25,9 @@ const mainNav = $(".main-nav");
 const languageLink = $("#language-switch");
 const skipLink = $(".skip-link");
 const otherLanguageRoot = new URL(english ? "../" : "en/", siteRoot);
-const context = { $, siteRoot };
 const isPlainClick = (event) =>
   !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+const context = { $, siteRoot, isPlainClick };
 
 let locale;
 let searchCatalog;
@@ -266,6 +266,7 @@ function initEarlyFilters() {
       () => {
         const updates = { [key]: field.value };
         if (view === "resources") updates.page = "";
+        if (view === "projects") updates.catalog = "";
         writeQuery(updates, { replace: key === "q" });
       },
       { signal },
@@ -275,6 +276,8 @@ function initEarlyFilters() {
 }
 
 function init() {
+  restoreBookmark();
+  window.addEventListener("popstate", restoreBookmark);
   const gate = $("#replay-gate");
   if (gate) import("./guides/replay-gate.js").then(({ initReplayGate }) => initReplayGate(gate, languageLink));
   const moduleSearch = $("#module-search");

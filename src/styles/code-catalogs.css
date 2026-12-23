@@ -29,8 +29,8 @@
     contain-intrinsic-block-size: auto 330px;
     overflow-clip-margin: 20px;
   }
-  /* Chiều cao thực của nhóm trước quyết định vị trí liên kết #catalog-… */
-  .code-catalog:is(:target, :has(~ .code-catalog:target)) .code-group {
+  /* Cần biết chiều cao thực của nhóm phía trước để cuộn đến đúng kho. */
+  .code-catalog:is(.is-target, :has(~ .code-catalog.is-target)) .code-group {
     content-visibility: visible;
   }
 }

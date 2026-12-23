@@ -111,8 +111,8 @@ export function serve({
       const alias = findAlias(path, english);
       if (alias) {
         const target = `/${english ? "en/" : ""}${pathHref(alias.destination)}`;
-        if (alias.fragment) {
-          // The browser can preserve an explicit fragment that the HTTP request never includes.
+        if (alias.legacyFragments.length) {
+          // Chỉ trình duyệt mới đọc được phần sau dấu # để bỏ mốc trùng với đường dẫn đích.
           send(request, response, types[".html"], renderAlias(target, alias, url.search));
         } else {
           response.writeHead(308, { Location: target + url.search }).end();

@@ -2,6 +2,26 @@ export function readQuery() {
   return new URL(location.href).searchParams;
 }
 
+// Chỉ chuyển những mốc cũ đã có đường dẫn hoặc tham số tương ứng.
+export function restoreBookmark() {
+  if (!location.hash) return;
+  let id;
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
+  if (!target) return;
+  const url = new URL(location.href);
+  if (target.matches(".knowledge-topic")) url.searchParams.set("topic", target.dataset.topic);
+  else if (target.matches(".code-catalog")) url.searchParams.set("catalog", id.slice("catalog-".length));
+  else if (id === "replay-gate") url.searchParams.set("section", id);
+  else if (id !== document.body.dataset.section) return;
+  url.hash = "";
+  history.replaceState(history.state, "", url);
+}
+
 // Chèn cạnh ô tìm kiếm của bảng để giữ thao tác ngay cả khi app.js tải chậm hoặc bị ngắt.
 export function prepareModuleSearch(write) {
   const field = document.getElementById("module-search");

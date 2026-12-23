@@ -23,9 +23,6 @@ const earlyNavigation = `
           if (!main) return;
           observer.disconnect();
           if (location.href !== currentUrl || document.activeElement !== focused) return;
-          const destination = new URL(currentUrl);
-          destination.hash = "main";
-          if (destination.href !== currentUrl) history.pushState(history.state, "", destination);
           main.focus({ preventScroll: true });
           main.scrollIntoView({ block: "start", behavior: "instant" });
         });
@@ -244,8 +241,8 @@ export function renderPage(
     });
 }
 
-export function renderAlias(target, { english, legacyFragments, fragment }, search = "") {
-  const fallback = escapeHtml(target + search + fragment);
+export function renderAlias(target, { english, legacyFragments }, search = "") {
+  const fallback = escapeHtml(target + search);
   const label = english ? "Continue to AI Roadmap" : "Tiếp tục tới Lộ trình AI";
   return `<!doctype html>
 <html lang="${english ? "en" : "vi"}">
@@ -255,8 +252,7 @@ export function renderAlias(target, { english, legacyFragments, fragment }, sear
 <script>
   let bookmark = location.hash;
   try { bookmark = decodeURIComponent(bookmark); } catch { /* Keep malformed fragments as written. */ }
-  const fragment = !bookmark || ${JSON.stringify(legacyFragments)}.includes(bookmark)
-    ? ${JSON.stringify(fragment)} : location.hash;
+  const fragment = ${JSON.stringify(legacyFragments)}.includes(bookmark) ? "" : location.hash;
   location.replace(${JSON.stringify(target)} + location.search + fragment);
 </script>
 <meta http-equiv="refresh" content="0; url=${fallback}">

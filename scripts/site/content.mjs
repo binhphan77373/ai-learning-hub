@@ -113,7 +113,7 @@ export function pageContent(language, path, route, resourceApi = "") {
     const codeLinks = codeCatalogs
       .map(
         ({ id, short, items }) =>
-          `<a href="${model.href(`du-an/#catalog-${id}`)}">${escapeHtml(short)}</a> (${items.length})`,
+          `<a href="${model.href(`du-an/?catalog=${id}`)}" data-code-catalog="${id}">${escapeHtml(short)}</a> (${items.length})`,
       )
       .join(", ");
     slots["code-link"] = html`Kèm ${codeTotal} dự án có mã nguồn từ các kho: ${codeLinks}`;

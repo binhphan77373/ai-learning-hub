@@ -41,13 +41,15 @@ export function initReplayGate(gate, languageLink) {
     };
   slider.oninput = update;
   // Keep the experiment in view when switching languages from the slider.
-  const originalHash = languageLink.hash;
   languageLink.addEventListener("click", () => {
     const rect = gate.getBoundingClientRect();
-    languageLink.hash = rect.bottom > 0 && rect.top < innerHeight ? gate.id : originalHash;
+    const url = new URL(languageLink.href);
+    if (rect.bottom > 0 && rect.top < innerHeight) url.searchParams.set("section", gate.id);
+    else url.searchParams.delete("section");
+    languageLink.href = url.href;
   });
   window.addEventListener("popstate", restore);
   restore();
   gate.hidden = false;
-  if (location.hash === "#" + gate.id) gate.scrollIntoView({ block: "start", behavior: "instant" });
+  if (readQuery().get("section") === gate.id) gate.scrollIntoView({ block: "start", behavior: "instant" });
 }

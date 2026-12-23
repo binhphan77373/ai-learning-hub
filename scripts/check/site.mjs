@@ -29,6 +29,8 @@ function checkLink(path, base, value) {
   // URL tuyệt đối của chính site (canonical, hreflang, Open Graph) được kiểm tra như liên kết nội bộ.
   if (url.href.startsWith(siteUrl)) url = new URL(url.href.slice(siteUrl.length), root);
   if (url.origin !== root.origin) return;
+  // Giữ liên kết trợ năng để bỏ qua menu khi người đọc tắt JavaScript.
+  assert.ok(!url.hash || url.hash === "#main", `${path} còn dùng liên kết nội bộ có dấu #: ${value}`);
   const relativePath = decodeURIComponent(url.pathname.slice(root.pathname.length));
   const target = url.pathname.endsWith("/") ? `${relativePath}index.html` : relativePath;
   if (relativePath.startsWith("en/")) {
@@ -217,7 +219,7 @@ for (const [oldPath, newPath, section] of [
   const alias = readFileSync(join(output, oldPath, "index.html"), "utf8");
   const target = alias.match(/<meta http-equiv="refresh" content="0; url=([^"]+)">/)?.[1];
   assert.ok(target, `${oldPath} thiếu chuyển hướng khi tắt JavaScript.`);
-  assert.equal(new URL(target, new URL(oldPath, root)).href, new URL(`${newPath}#${section}`, root).href);
+  assert.equal(new URL(target, new URL(oldPath, root)).href, new URL(newPath, root).href);
   const destination = readFileSync(join(output, newPath, "index.html"), "utf8");
   assert.ok(destination.includes(`id="${section}"`), `${newPath} thiếu mốc của bookmark.`);
 }

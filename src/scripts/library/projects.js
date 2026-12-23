@@ -49,20 +49,20 @@ export function renderProjectList(model, shown, { group = true } = {}) {
     .join("");
 }
 
-export function initProjects(model, { $, siteRoot }) {
+export function initProjects(model, { $, siteRoot, isPlainClick }) {
   const { t, projects, projectPlans, projectIndex } = model;
   const fields = { track: $("#project-track"), content: $("#project-contents"), q: $("#project-search") };
   const codeRoot = $("#code-catalogs");
   const codes = codeRoot && createCodeCatalogs(model, { siteRoot }, codeRoot);
   let sequence = 0;
-  // HTML danh sách dự án lần vẽ trước: không ghi lại khi giống hệt, để popstate của link #… không thay phần tử trên trang.
+  // Giữ nguyên các thẻ khi chỉ thay đổi kho đang xem.
   let projectMarkup;
   const paintProjects = (markup) => {
     if (markup === projectMarkup) return;
     $("#project-cards").innerHTML = markup;
     projectMarkup = markup;
   };
-  async function renderProjects() {
+  async function renderProjects(catalog) {
     const run = ++sequence;
     const trackFilter = $("#project-track").value;
     const contents = $("#project-contents").value;
@@ -86,18 +86,35 @@ export function initProjects(model, { $, siteRoot }) {
     if (count.textContent !== countText) count.textContent = countText;
     // Chỉ báo "không tìm thấy" khi các kho mã nguồn bên dưới cũng không còn dự án nào.
     if (!early) paintProjects(shown.length || !codeCount ? renderProjectList(model, shown, { group: !query }) : "");
+    codeRoot?.querySelector(".is-target")?.classList.remove("is-target");
+    const target = catalog && document.getElementById("catalog-" + catalog);
+    if (target) {
+      target.classList.add("is-target");
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 
   for (const [name, field] of Object.entries(fields)) {
     if (codes) field.addEventListener("focus", codes.preload, { once: true });
     field.addEventListener(name === "q" ? "input" : "change", () => {
-      writeQuery({ [name]: field.value }, { replace: name === "q" });
+      writeQuery({ [name]: field.value, catalog: "" }, { replace: name === "q" });
       renderProjects();
     });
   }
   function read() {
-    restoreControls(fields, readFilterQuery());
-    renderProjects();
+    const params = readFilterQuery();
+    restoreControls(fields, params);
+    renderProjects(params.get("catalog"));
+  }
+  for (const link of document.querySelectorAll("[data-code-catalog]")) {
+    link.addEventListener("click", (event) => {
+      if (!isPlainClick(event)) return;
+      event.preventDefault();
+      writeQuery({ catalog: link.dataset.codeCatalog, track: "", content: "", q: "" });
+      read();
+    });
   }
   window.addEventListener("popstate", read);
   // Danh sách mặc định đã có trong HTML, giữ nguyên thẻ đang được đọc hoặc lấy nét.

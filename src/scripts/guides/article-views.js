@@ -96,8 +96,8 @@ export function createArticleViews(model) {
             <nav class="guide-resources" aria-labelledby="${id}-guide-resources">
               <h2 id="${id}-guide-resources">Tài nguyên chuyên ngành</h2>
               <ul>
-                ${research[id] ? html`<li><a href="${href(`chuyen-nganh/${id}/nghien-cuu/#${guideSectionId(id, "nghien-cuu", english)}`)}">${icon("flask")}<span>Nghiên cứu chuyên sâu</span></a></li>` : ""}
-                <li><a href="${href(`chuyen-nganh/${id}/kien-thuc/#${guideSectionId(id, "kien-thuc", english)}`)}">${icon("list")}<span>Bản đồ kiến thức</span></a></li>
+                ${research[id] ? html`<li><a href="${href(`chuyen-nganh/${id}/nghien-cuu/`)}">${icon("flask")}<span>Nghiên cứu chuyên sâu</span></a></li>` : ""}
+                <li><a href="${href(`chuyen-nganh/${id}/kien-thuc/`)}">${icon("list")}<span>Bản đồ kiến thức</span></a></li>
                 <li><a href="${href(`so-do/tien-quyet/${guide.steps.find((step) => step.modules.length).modules[0]}/`)}">${icon("network")}<span>Sơ đồ tiên quyết</span></a></li>
                 <li><a href="${href(`bang-hoc/?track=${id}`)}">${icon("all")}<span>Tra bảng học phần</span></a></li>
               </ul>
@@ -173,11 +173,9 @@ export function createArticleViews(model) {
     </section>`;
   }
 
-  // Bản đồ kiến thức: chủ đề → các mục cần nắm, kèm học phần liên quan. Không có JavaScript, mục lục là
-  // các liên kết neo và mọi chủ đề hiện đầy đủ; guide-controls.js chuyển thành mục lục cạnh khung chi tiết
-  // khi đủ rộng, hoặc danh sách mở từng chủ đề trên màn hình hẹp.
-  const knowledgeTopicId = (id, topic, inEnglish = english) => `${id}-${inEnglish ? topic.englishId : topic.id}`;
-  const knowledgeAnchor = (id, topic) => href(`chuyen-nganh/${id}/#${knowledgeTopicId(id, topic)}`);
+  // Mở tab mới hoặc tắt JavaScript vẫn đến được trang riêng của chủ đề.
+  const knowledgeTopicId = (id, topic) => `${id}-${english ? topic.englishId : topic.id}`;
+  const knowledgeHref = (id, topic) => href(`chuyen-nganh/${id}/${topicPath(topic, english)}/`);
   const knowledgeLabel = (topic, index) =>
     html`<span class="knowledge-number">${String(index + 1).padStart(2, "0")}</span><span class="knowledge-name">${esc(topic.title)}</span><span class="knowledge-count">${topic.items.length} mục</span>`;
 
@@ -202,13 +200,13 @@ export function createArticleViews(model) {
         <nav class="knowledge-toc" aria-label="Danh sách chủ đề"><ol>${topics
           .map(
             (topic, index) =>
-              `<li><a href="${knowledgeAnchor(id, topic)}" data-knowledge-target="${knowledgeTopicId(id, topic)}">${knowledgeLabel(topic, index)}</a></li>`,
+              `<li><a href="${knowledgeHref(id, topic)}" data-knowledge-target="${knowledgeTopicId(id, topic)}">${knowledgeLabel(topic, index)}</a></li>`,
           )
           .join("")}</ol></nav>
         <ol class="knowledge-topics" id="${id}-kien-thuc-list">${topics
           .map(
             (topic, index) => `<li class="knowledge-topic${index ? "" : " is-open"}" id="${knowledgeTopicId(id, topic)}"
-            data-other-topic="${knowledgeTopicId(id, topic, !english)}">
+            data-topic="${english ? topic.englishId : topic.id}" data-other-topic="${english ? topic.id : topic.englishId}">
           <h3 class="knowledge-heading"><button type="button" class="knowledge-trigger" disabled>${knowledgeLabel(topic, index)}</button></h3>
           ${knowledgeDetail(id, topic, topics[index - 1], topics[index + 1])}
         </li>`,
@@ -465,7 +463,7 @@ export function createArticleViews(model) {
           <ul>${jumpLinks
             .map(({ anchor, title }) => {
               const destination = `${articlePath}/${anchor}`;
-              return `<li><a href="${href(destination)}/#${href(destination)}"${section === destination ? ' aria-current="location"' : ""}>${esc(title)}</a></li>`;
+              return `<li><a href="${href(destination)}/"${section === destination ? ' aria-current="location"' : ""}>${esc(title)}</a></li>`;
             })
             .join("")}</ul>
         </nav>
@@ -531,7 +529,7 @@ export function createArticleViews(model) {
   function knowledgeDetail(id, topic, previous, next) {
     const step = (target, direction) =>
       target
-        ? html`<a class="button secondary knowledge-step" rel="${direction < 0 ? "prev" : "next"}" href="${knowledgeAnchor(id, target)}" data-knowledge-step="${direction}">${direction < 0 ? html`<span aria-hidden="true">←</span> Chủ đề trước` : html`Chủ đề sau <span aria-hidden="true">→</span>`}</a>`
+        ? html`<a class="button secondary knowledge-step" rel="${direction < 0 ? "prev" : "next"}" href="${knowledgeHref(id, target)}" data-knowledge-step="${direction}">${direction < 0 ? html`<span aria-hidden="true">←</span> Chủ đề trước` : html`Chủ đề sau <span aria-hidden="true">→</span>`}</a>`
         : "";
     return html`<div class="knowledge-detail" id="${knowledgeTopicId(id, topic)}-chi-tiet">
       <ul class="knowledge-items">${topic.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
@@ -539,7 +537,7 @@ export function createArticleViews(model) {
       ${prerequisiteLinks(topic.modules)}
       <div class="knowledge-actions">
         ${step(previous, -1)}
-        <a class="knowledge-link" href="${href(`chuyen-nganh/${id}/${topicPath(topic, english)}/`)}">Mở trang chủ đề</a>
+        <a class="knowledge-link" href="${knowledgeHref(id, topic)}">Mở trang chủ đề</a>
         ${step(next, 1)}
       </div>
     </div>`;
@@ -550,11 +548,11 @@ export function createArticleViews(model) {
     return html`<article>
       <nav class="guide-breadcrumb" aria-label="Vị trí bài viết">
         <a href="${href(`chuyen-nganh/${id}/`)}">${esc(name)}</a> /
-        <a href="${href(`chuyen-nganh/${id}/kien-thuc/#${guideSectionId(id, "kien-thuc", english)}`)}">Bản đồ kiến thức</a>
+        <a href="${href(`chuyen-nganh/${id}/kien-thuc/`)}">Bản đồ kiến thức</a>
       </nav>
       <header class="guide-header roadmap-pet-host">
         <div class="roadmap-pet-dock"></div>
-        <h1 id="${id}-${english ? topic.englishId : topic.id}">${esc(topic.title)}</h1>
+        <h1 id="${knowledgeTopicId(id, topic)}">${esc(topic.title)}</h1>
       </header>
       <div class="guide-layout">
         <section class="guide-body">

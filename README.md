@@ -38,7 +38,7 @@ Trong **Hướng học**, **Sơ đồ** hoặc **Lộ trình của bạn**, ch�
 | `bang-hoc/?goal=mleng&scope=lean` hoặc `bang-hoc/?path=mleng` | ML Engineer chỉ gồm các học phần cần cho mục tiêu, 20 học phần. |
 | `bang-hoc/?track=ml` | 24 học phần của chuyên ngành Machine Learning. |
 
-Khi lọc **Bản đồ kiến thức**, tải lại trang trong cùng tab sẽ khôi phục từ khóa và chủ đề. Liên kết chia sẻ mở đúng chủ đề và không kèm từ khóa tìm kiếm.
+Khi lọc **Bản đồ kiến thức**, tải lại trang trong cùng tab sẽ khôi phục từ khóa và chủ đề. Liên kết chia sẻ chỉ giữ chủ đề, ví dụ `chuyen-nganh/dl/?topic=hieu-nang-huan-luyen`. Nút **Mở trang chủ đề** dẫn đến trang riêng `chuyen-nganh/dl/kien-thuc/hieu-nang-huan-luyen/`. Các liên kết cũ có dấu `#` vẫn mở đúng chủ đề khi bật JavaScript.
 
 Khi đổi VI/EN, trang giữ chủ đề đang mở trong **Bản đồ kiến thức** và trạng thái mở hoặc đóng của **Chuỗi từ nền tảng**. Có thể sao chép URL để chia sẻ đúng phần đang xem.
 

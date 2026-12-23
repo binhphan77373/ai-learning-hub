@@ -129,7 +129,7 @@ test("Bản serve nén văn bản, trả 304 theo ETag, còn bản dev luôn t�
   assert.equal(legacy.status, 200);
   assert.match(
     await legacy.text(),
-    /<html lang="vi">[^]*url=\/chuyen-nganh\/base\/kien-thuc\/python-cho-he-thong-ai\/#base-python-cho-he-thong-ai"/,
+    /<html lang="vi">[^]*url=\/chuyen-nganh\/base\/kien-thuc\/python-cho-he-thong-ai\/"/,
   );
   const dev = await startServer(t);
   const response = await fetch(dev + "assets/styles/site-dev.css");

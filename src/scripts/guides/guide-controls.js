@@ -1,3 +1,4 @@
+import { readQuery } from "../core/url-state.js";
 import { matches, searchable, searchTerms } from "../search/search-utils.js";
 
 // Khớp với @container trong ui.css: từ độ rộng này, mục lục nằm cạnh khung chi tiết.
@@ -14,7 +15,7 @@ export function initKnowledge(section, t, languageLink) {
   const input = section.querySelector("[data-knowledge-search]");
   const status = section.querySelector("[data-knowledge-status]");
   const wide = () => section.clientWidth >= wideWidth;
-  let current = topics.find((topic) => topic.classList.contains("is-open"));
+  let current;
   let visible = topics;
   let index;
 
@@ -40,21 +41,30 @@ export function initKnowledge(section, t, languageLink) {
     }
     const position = visible.indexOf(current);
     for (const step of current?.querySelectorAll("[data-knowledge-step]") ?? []) {
-      step.hidden = !visible[position + Number(step.dataset.knowledgeStep)];
+      const target = visible[position + Number(step.dataset.knowledgeStep)];
+      step.hidden = !target;
+      if (target) step.href = links.get(target.id).href;
     }
   }
 
+  function topicUrl(href, slug) {
+    const url = new URL(href);
+    url.hash = "";
+    if (slug) url.searchParams.set("topic", slug);
+    else url.searchParams.delete("topic");
+    return url;
+  }
+
   function rememberSelection() {
-    // Chia sẻ đúng chủ đề bằng URL, chỉ khôi phục từ khóa cho lần tải lại ở tab này.
-    const url = new URL(location.href);
-    url.hash = current?.id ?? "";
+    // Từ khóa chỉ được lưu trong tab này. URL chia sẻ giữ chủ đề đang mở trên bản đồ.
+    const url = topicUrl(location.href, current?.dataset.topic);
     history.replaceState({ ...history.state, knowledgeSearch: input.value }, "", url);
+    languageLink.href = topicUrl(languageLink.href, current?.dataset.otherTopic);
   }
 
   function open(topic, { remember = true } = {}) {
     current = topic;
     render();
-    languageLink.hash = topic?.dataset.otherTopic ?? "";
     if (remember) rememberSelection();
   }
 
@@ -131,20 +141,19 @@ export function initKnowledge(section, t, languageLink) {
     rememberSelection();
   });
 
-  function openFromHash() {
-    languageLink.hash = "";
-    let id;
-    try {
-      id = decodeURIComponent(location.hash.slice(1));
-    } catch {
-      return;
+  function restoreSelection() {
+    const slug = readQuery().get("topic");
+    const topic = topics.find((item) => item.dataset.topic === slug);
+    input.value = history.state?.knowledgeSearch ?? "";
+    current = topic ?? topics[0];
+    if (input.value || visible.length !== topics.length) filterTopics();
+    else render();
+    languageLink.href = topicUrl(languageLink.href, topic?.dataset.otherTopic);
+    if (topic && !location.hash) {
+      (wide() ? section : topic).scrollIntoView({ block: "start", behavior: "instant" });
     }
-    const topic = topics.find((item) => item.id === id);
-    if (!topic) return;
-    open(topic, { remember: false });
-    (wide() ? section : topic).scrollIntoView({ block: "start", behavior: "instant" });
   }
-  window.addEventListener("hashchange", openFromHash);
+  window.addEventListener("popstate", restoreSelection);
 
   // Khi chuyển sang khung rộng, luôn có một chủ đề hiện trong khung chi tiết.
   let wasWide = wide();
@@ -155,10 +164,7 @@ export function initKnowledge(section, t, languageLink) {
     else render();
   }).observe(section);
 
-  input.value = history.state?.knowledgeSearch ?? "";
-  if (input.value) filterTopics();
-  else render();
-  openFromHash();
+  restoreSelection();
   section.classList.add("is-ready");
   section.querySelector(".knowledge-controls").hidden = false;
 }

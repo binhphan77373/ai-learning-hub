@@ -167,8 +167,7 @@ export function createCodeCatalogs(model, { siteRoot }, root) {
   const viewKey = ({ track = "", contents = "", query = "" }) => [track, contents, query, ...expanded].join("|");
   let painted = viewKey({});
   const render = (matched, shownState) => {
-    // Không ghi lại HTML khi kết quả không đổi (ví dụ popstate khi bấm link #catalog-…): thay phần tử đích
-    // ngay lúc đó khiến trình duyệt không cuộn tới được.
+    // Giữ nguyên phần tử đích khi chuyển giữa các kho có cùng bộ lọc.
     const key = viewKey(shownState);
     if (key !== painted) {
       root.innerHTML = renderCodeCatalogs(model, matched, expanded);

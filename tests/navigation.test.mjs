@@ -294,14 +294,43 @@ for (const width of [1366, 375]) {
     );
   });
 
+  test(`Link cũ và các nút chuyển chủ đề Deep Learning bỏ dấu # ở ${width}px`, async (t) => {
+    const page = await openPage(t, width);
+    const base = root + "chuyen-nganh/dl/";
+    const topic = "hieu-nang-huan-luyen";
+    const url = base + "?source=share&topic=" + topic;
+    await page.goto(base + "?source=share#dl-" + topic);
+    await page.waitForSelector(".knowledge.is-ready #dl-" + topic + ".is-open");
+    assert.equal(page.url(), url);
+    assert.equal(
+      await page.locator("#language-switch").evaluate((link) => link.href),
+      root + "en/specializations/dl/?source=share&topic=training-performance",
+    );
+    const article = base + "kien-thuc/" + topic + "/";
+    const link = page.locator('[data-knowledge-target="dl-' + topic + '"]');
+    assert.equal(await link.evaluate((a) => a.href), article);
+    await page.click('.is-open [data-knowledge-step="1"]');
+    await page.waitForURL(base + "?source=share&topic=nen-mo-hinh");
+    await page.click('.is-open [data-knowledge-step="-1"]');
+    await page.waitForURL(url);
+    await page.click(".is-open .knowledge-link");
+    await page.waitForURL(article);
+    assert.equal(await page.innerText("h1"), "Hiệu năng huấn luyện");
+    await page.click(".guide-breadcrumb a:last-child");
+    await page.waitForURL(base + "kien-thuc/");
+    await page.waitForSelector(".knowledge.is-ready");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "dl-kien-thuc");
+  });
+
   test(`Lọc chủ đề, tải lại và mở liên kết đã chia sẻ ở ${width}px`, async (t) => {
     const page = await openPage(t, width);
     const base = root + "chuyen-nganh/base/";
     const input = ".knowledge.is-ready [data-knowledge-search]";
     const target = "base-tinh-toan-khoa-hoc";
     await page.goto(base + "#base-cong-cu-lap-trinh");
+    await page.waitForURL(base + "?topic=cong-cu-lap-trinh");
     await page.fill(input, "NumPy");
-    await page.waitForURL(base + "#" + target);
+    await page.waitForURL(base + "?topic=tinh-toan-khoa-hoc");
     await page.reload();
     await page.waitForSelector(".knowledge.is-ready #" + target + ".is-open");
     assert.equal(await page.inputValue(input), "NumPy");
@@ -370,9 +399,9 @@ for (const width of [1366, 375]) {
     await page.waitForSelector(".knowledge.is-ready");
     const vi = "base-cong-cu-lap-trinh";
     await page.click(width < 640 ? "#" + vi + " .knowledge-trigger" : `[data-knowledge-target="${vi}"]`);
-    for (const [id, lang, name] of [
-      ["base-development-tools", "en", "English"],
-      [vi, "vi", "Tiếng Việt"],
+    for (const [id, lang, name, path] of [
+      ["base-development-tools", "en", "English", "en/specializations/base/?topic=development-tools"],
+      [vi, "vi", "Tiếng Việt", "chuyen-nganh/base/?topic=cong-cu-lap-trinh"],
     ]) {
       const link = page.getByRole("link", { name, exact: true });
       assert.equal(await page.locator(".topbar-actions img").count(), 1);
@@ -386,7 +415,7 @@ for (const width of [1366, 375]) {
       await page.waitForSelector(`.is-ready #${id}.is-open`);
       assert.equal(await page.locator("html").getAttribute("lang"), lang);
       assert.equal(await page.locator("#language-switch").getAttribute("hreflang"), lang === "vi" ? "en" : "vi");
-      assert.equal(new URL(page.url()).hash, "#" + id);
+      assert.equal(page.url(), root + path);
       await checkWidth(page);
     }
   });
@@ -422,6 +451,35 @@ for (const width of [1366, 375]) {
     await page.waitForSelector('#map-content.is-ready #map-chain[open][data-goal="ML02"]');
   });
 }
+
+test("Bookmark cũ trong cùng trang và đường dẫn đánh số mở đúng chủ đề", async (t) => {
+  const page = await openPage(t, 1366);
+  const base = root + "chuyen-nganh/dl/";
+  await page.goto(base);
+  await page.waitForSelector(".knowledge.is-ready");
+  await page.evaluate(() => {
+    location.hash = "dl-hieu-nang-huan-luyen";
+  });
+  await page.waitForURL(base + "?topic=hieu-nang-huan-luyen");
+  await page.waitForSelector("#dl-hieu-nang-huan-luyen.is-open");
+  await page.goBack();
+  assert.equal(page.url(), base);
+  await page.goForward();
+  await page.waitForSelector("#dl-hieu-nang-huan-luyen.is-open");
+  await page.goto(base + "kien-thuc-6/?source=share#dl-kien-thuc-6");
+  await page.waitForURL(base + "kien-thuc/hieu-nang-huan-luyen/?source=share");
+  await page.goto(root + "en/chuyen-nganh/dl/kien-thuc-6/#dl-hieu-nang-huan-luyen");
+  await page.waitForURL(root + "en/specializations/dl/knowledge/training-performance/");
+});
+
+test("Khi tắt JavaScript, mục lục vẫn mở trang riêng của chủ đề", async (t) => {
+  const page = await openPage(t, 1366, false);
+  const base = root + "chuyen-nganh/dl/";
+  await page.goto(base);
+  await page.click('[data-knowledge-target="dl-hieu-nang-huan-luyen"]');
+  await page.waitForURL(base + "kien-thuc/hieu-nang-huan-luyen/");
+  assert.equal(await page.innerText("h1"), "Hiệu năng huấn luyện");
+});
 
 test("Điều hướng giữa các bước của dự án bằng chuột và bàn phím", async (t) => {
   const page = await openPage(t, 375);
@@ -685,14 +743,30 @@ test("Danh sách giai đoạn AI Engineering giữ nguyên vị trí khi công c
 test("Liên kết đến kho dự án đặt tiêu đề nhóm dưới thanh menu", async (t) => {
   const page = await openPage(t, 390);
   await page.goto(root + "du-an/");
-  const link = page.locator('.intro-link a[href*="#catalog-"]').nth(4);
-  const target = await link.evaluate((el) => el.hash);
+  const link = page.locator(".intro-link [data-code-catalog]").nth(4);
+  const id = await link.getAttribute("data-code-catalog");
+  const target = "#catalog-" + id;
   await link.tap();
-  await page.waitForURL(root + "du-an/" + target);
+  await page.waitForURL(root + "du-an/?catalog=" + id);
+  await page.waitForSelector(target + ".is-target");
   const catalog = page.locator(target);
   const menu = await page.locator(".topbar").boundingBox();
   const offset = (await catalog.boundingBox()).y - menu.height;
   assert.ok(offset >= 0 && offset < 32, target + " " + offset);
+  await page.goto(root + "en/projects/" + target);
+  await page.waitForSelector(target + ".is-target");
+  assert.equal(page.url(), root + "en/projects/?catalog=" + id);
+});
+
+test("Đổi ngôn ngữ ở bài thực hành vẫn giữ thanh trượt và ngưỡng đã chọn", async (t) => {
+  const page = await openPage(t, 1366);
+  await page.goto(root + "xu-the/continual-learning/?threshold=15#replay-gate");
+  await page.waitForSelector("#replay-gate:visible");
+  await page.click("#language-switch");
+  await page.waitForURL(root + "en/trends/continual-learning/?threshold=15&section=replay-gate");
+  await page.waitForSelector("#replay-gate:visible");
+  assert.equal(await page.inputValue("#replay-gate input"), "15");
+  assert.ok((await page.locator("#replay-gate").boundingBox()).y < page.viewportSize().height);
 });
 
 test("Lựa chọn trong Tài liệu được giữ khi dữ liệu tải xong", async (t) => {

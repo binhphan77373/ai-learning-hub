@@ -46,12 +46,12 @@ export function findAlias(path, english) {
   const route = routes.get(path);
   const section = route?.section;
   const legacyFragments = section ? [`#${section}`] : [];
+  if (section && english) legacyFragments.push(`#${localizedSection(route, true)}`);
   if (route?.topic?.legacy) legacyFragments.push(`#${route.id}-kien-thuc-${route.topic.legacy}`);
   return {
     destination,
     english: english || path === previewPath,
     legacyFragments,
-    fragment: section ? `#${localizedSection(route, english)}` : "",
   };
 }
 
