@@ -1,6 +1,7 @@
 # Tự động build mỗi khi push: kiểm tra dữ liệu lộ trình, kiểm tra cú pháp JavaScript,
 # đóng gói bản build thành artifact ở nhánh khác, hoặc deploy lên GitHub Pages khi push vào nhánh mặc định.
-# Cần bật Settings → Pages → Source: GitHub Actions.
+# Deploy GitHub Pages đang tạm tắt vì site chính chạy trên Vercel. Để bật lại: thêm biến DEPLOY_PAGES=true
+# (Settings → Secrets and variables → Actions → Variables) và chọn Settings → Pages → Source: GitHub Actions.
 name: Build
 
 on:
@@ -60,14 +61,14 @@ jobs:
           retention-days: 14
 
       - name: Chuẩn bị bản deploy cho GitHub Pages
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.DEPLOY_PAGES == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: pages-build
 
   deploy:
     needs: build
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

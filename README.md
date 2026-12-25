@@ -115,7 +115,7 @@ npm run check:build
 npm run check:browser
 ```
 
-The browser tests use Chrome. Set `CHROME_PATH` to a Chrome or Chromium executable if needed. [Vercel](vercel.json) builds and checks `pages-build/` for [the production site](https://www.ai-learning-hub.online/). [GitHub Actions](.github/workflows/build.yml) also publishes this directory to GitHub Pages. Use `npm run build:sites` to build and check `build/` for ChatGPT Sites.
+The browser tests use Chrome. Set `CHROME_PATH` to a Chrome or Chromium executable if needed. [Vercel](vercel.json) builds and checks `pages-build/` for [the production site](https://www.ai-learning-hub.online/). [GitHub Actions](.github/workflows/build.yml) checks every push; publishing to GitHub Pages is paused unless the repository variable `DEPLOY_PAGES` is `true`. Use `npm run build:sites` to build and check `build/` for ChatGPT Sites.
 
 ## Repository guide
 
