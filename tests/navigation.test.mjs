@@ -902,7 +902,7 @@ test("Thêm tệp hoặc liên kết bằng một nút và thấy tài liệu c�
   assert.deepEqual(
     await links.evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.href, node.target])),
     [
-      ["Xem tài liệu", file + "?view", "_blank"],
+      ["Xem tài liệu", file + "?view=1", "_blank"],
       ["Tải xuống", file, ""],
     ],
   );

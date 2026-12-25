@@ -90,16 +90,18 @@ async function fileLink(id, view) {
   if (!item || item.url) return empty(404);
   const { type, disposition } = fileHeaders(item, view);
   // The browser takes the file straight from the bucket, so its traffic counts once and a broken download can resume.
-  // A signed link can last a week at most. Until then a tab left open can reload. Opening the file again within a day
-  // reuses the link, and with it the browser's own copy.
+  // A signed link can last a week at most. Until then a tab left open can reload. Signed as of midnight, the link stays
+  // the same all day, so opening the file again reuses the browser's own copy.
   const command = new GetObjectCommand({
     ...object(id),
     ResponseContentType: type,
     ResponseContentDisposition: disposition,
     ResponseCacheControl: `private, max-age=${7 * day}, immutable`,
   });
-  const Location = await getSignedUrl(storage, command, { expiresIn: 7 * day });
-  return new Response(null, { status: 302, headers: { Location, "Cache-Control": `private, max-age=${day}` } });
+  const signingDate = new Date(new Date().setUTCHours(0, 0, 0, 0));
+  const Location = await getSignedUrl(storage, command, { expiresIn: 7 * day, signingDate });
+  // A browser that remembers this answer keeps acting on it after the API changes, even through a forced reload.
+  return new Response(null, { status: 302, headers: { Location, "Cache-Control": "no-store" } });
 }
 
 async function publish(request, type) {

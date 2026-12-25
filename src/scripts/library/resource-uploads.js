@@ -61,7 +61,7 @@ export function initResourceUploads({ t, tracks, trackById, resources, english }
       info,
       origin: "Cộng đồng",
       kind: "Tài liệu",
-      url: url || file + "?view",
+      url: url || file + "?view=1",
       downloadUrl: url ? "" : file,
       searchText: searchable([name, note, info, track, t("Tài liệu"), t("Cộng đồng")].join(" ")),
     };

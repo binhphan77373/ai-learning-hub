@@ -192,9 +192,17 @@ test("hosted library: anyone can publish, list and download without an account",
   const link = new URL(file.headers.get("Location"));
   assert.ok(link.pathname.endsWith("/" + item.id));
   assert.match(link.searchParams.get("response-content-disposition"), /^attachment;.*\.md$/);
-  // The browser may keep this answer, but must ask again before the signed link expires.
-  const kept = Number(file.headers.get("Cache-Control").match(/max-age=(\d+)/)[1]);
-  assert.ok(kept < Number(link.searchParams.get("X-Amz-Expires")));
+  // The browser asks for the link every time. The link stays the same all day, so the browser can reuse its own copy.
+  assert.equal(file.headers.get("Cache-Control"), "no-store");
+  const linkAt = async (time) => {
+    t.mock.timers.setTime(Date.parse(time));
+    return (await get(item.id)).headers.get("Location");
+  };
+  t.mock.timers.enable({ apis: ["Date"] });
+  const morning = await linkAt("2026-12-25T00:00:00Z");
+  assert.equal(await linkAt("2026-12-25T23:59:59Z"), morning);
+  assert.notEqual(await linkAt("2026-12-26T00:00:00Z"), morning);
+  t.mock.timers.reset();
   assert.equal(objects.get(item.id).toString(), text);
   assert.equal((await get("0".repeat(64))).status, 404);
   // 204 stops EventSource from reconnecting.
