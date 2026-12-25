@@ -26,6 +26,7 @@ const missing = new Map();
 const outdated = new Map();
 function checkLink(path, base, value) {
   let url = new URL(value.replaceAll("&amp;", "&"), base);
+  if (url.pathname === "/_vercel/insights/script.js") return;
   // URL tuyệt đối của chính site (canonical, hreflang, Open Graph) được kiểm tra như liên kết nội bộ.
   if (url.href.startsWith(siteUrl)) url = new URL(url.href.slice(siteUrl.length), root);
   if (url.origin !== root.origin) return;
