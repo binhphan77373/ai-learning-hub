@@ -2,14 +2,14 @@
 
 [AI Learning Hub](../README.md) includes a curated library in every build. Anyone can add a file with **Upload a resource**, without an account, and both the English and Vietnamese pages show it. The production site stores uploads on [Neon](neon.md). This guide covers the Node.js service that `npm run dev` and `npm start` use instead. It keeps a separate library in SQLite, so files you upload locally never appear on the production site.
 
-**Files become public immediately.** Anyone with access to the library can download them. There is no login, moderation queue, or malware scanner. Only publish material you have permission to share, and leave out private information.
+**Files become public immediately.** Anyone with access to the library can view and download them. There is no login, moderation queue, or malware scanner. Only publish material you have permission to share, and leave out private information.
 
 ## Try it locally
 
 1. Follow the [local setup instructions](development.md) and run `npm run dev`.
 2. Open [English Resources](http://127.0.0.1:5173/en/resources/) and [Vietnamese Resources](http://127.0.0.1:5173/tai-lieu/) in separate windows.
 3. Choose **Upload a resource**, select a PDF, UTF-8 text file (`.txt`), or Markdown file (`.md`) up to 10 MB, review the title, and select **Publish**.
-4. Select **Resource origin → Community**. The same file appears in both languages with its original title and description.
+4. Select **Resource origin → Community**. The same file appears in both languages with its original title and description. **View resource** opens it in a new tab, and **Download** saves it.
 
 The server stores file contents and metadata together in `.data/resources.sqlite`. The repository ignores this directory. Run `npm run check:uploads` to test the API against temporary storage.
 
@@ -55,4 +55,4 @@ If you leave `RESOURCE_API_URL` unset, the static site shows the curated library
 
 The [API](../server/resource-uploads.mjs) checks basic file structure and rejects duplicate content. The browser origin list controls which origins may submit uploads. It does not authenticate individual users. Clients behind a reverse proxy may share the same rate limit.
 
-Before opening uploads to the public, plan for file scanning, per-user limits, and a takedown process. To remove a file, back up the database, verify the file ID at the end of its download URL, and remove the matching row from the `uploads` table by `id`.
+Before opening uploads to the public, plan for file scanning, per-user limits, and a takedown process. To remove a file, back up the database, verify the file ID in its download URL, and remove the matching row from the `uploads` table by `id`.

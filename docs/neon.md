@@ -2,7 +2,7 @@
 
 Anyone can open [Tài liệu](https://www.ai-learning-hub.online/tai-lieu/) or [Resources](https://www.ai-learning-hub.online/en/resources/), choose **Tải tài liệu lên** or **Upload a resource**, and publish a file without an account. It appears at the top of the library for everyone who opens the page. A page that is already open picks it up when the reader returns to the tab.
 
-The browser calls the [`resources` Function](../server/neon/resources.mjs). It records each upload in the [`shared_files` table](../server/neon/shared-files.sql) and keeps the files in the private `shared-files` bucket. After every change it also writes the whole list to `index.json` in that bucket. Visitors read that copy, so opening the page never waits for the database to wake up. A download link redirects to a signed bucket link that works for an hour. The local server has [its own SQLite library](resource-uploads.md), so test uploads on your machine never reach the site.
+The browser calls the [`resources` Function](../server/neon/resources.mjs). It records each upload in the [`shared_files` table](../server/neon/shared-files.sql) and keeps the files in the private `shared-files` bucket. After every change it also writes the whole list to `index.json` in that bucket. Visitors read that copy, so opening the page never waits for the database to wake up. **Xem tài liệu** (**View resource**) and **Tải xuống** (**Download**) redirect to a signed bucket link that works for a week. Uploads come from strangers, so browsers open them only as a PDF or plain text. The local server has [its own SQLite library](resource-uploads.md), so test uploads on your machine never reach the site.
 
 ## Deploy the API
 
@@ -35,21 +35,21 @@ Browsers can only use the API from `https://www.ai-learning-hub.online`. To allo
 
 These limits contain abuse but do not identify who uploads. A script can send requests without a browser, and the Function has no client address it can trust for a limit per person.
 
-The Neon Free plan includes 5 GB of outgoing traffic per project each month, about 500 downloads of the largest files. Neon suspends the project for the rest of the month after that. The curated library keeps working, and the page shows that the shared library is unavailable.
+The Neon Free plan includes 5 GB of outgoing traffic per project each month, enough to open or download the largest files about 500 times. Neon suspends the project for the rest of the month after that. The curated library keeps working, and the page shows that the shared library is unavailable.
 
 ## Remove a file
 
-Copy the file's download link from the page and pass it to this command. It accepts several links, and works on the branch in `.env.local`.
+Copy either of the file's links from the page, or the address of its open tab, and pass it to this command. Quote the link, because some contain `&`. The command accepts several links, and works on the branch in `.env.local`.
 
 ```bash
-npm run neon:remove -- <download link>
+npm run neon:remove -- "<link>"
 ```
 
 The file disappears from the list at once, and its link stops working. If you edit the table in the Neon SQL Editor instead, run `npm run neon:remove` without a link to rebuild the list.
 
 ## Verify the deployment
 
-This test needs Chrome. It publishes four small files, downloads one as another visitor, and removes them all. Build with the URL from `neon functions get resources` first.
+This test needs Chrome. It publishes four small files, opens and downloads one as another visitor, and removes them all. Build with the URL from `neon functions get resources` first.
 
 ```bash
 RESOURCE_API_URL=<function URL> npm run build

@@ -2,7 +2,7 @@ import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } fro
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
-import { disposition, maxRequestSize, readUpload } from "../document-content.mjs";
+import { fileHeaders, maxRequestSize, readUpload } from "../document-content.mjs";
 
 const site = "https://www.ai-learning-hub.online";
 // Uploads need no account, and a Function has no client address it can trust. These caps cover all visitors together.
@@ -77,18 +77,23 @@ async function list(request) {
   return known ? new Response(null, { status: 304, headers }) : new Response(body, { headers });
 }
 
-async function download(id) {
+const day = 24 * 3600;
+async function link(id, view) {
   const { body } = await readIndex();
   const file = JSON.parse(body).find((row) => row.id === id);
   if (!file) return empty(404);
+  const { type, disposition } = fileHeaders(file, view);
   // The browser takes the file straight from the bucket, so its traffic counts once and a broken download can resume.
+  // A signed link can last a week at most. Until then a tab left open can reload. Opening the file again within a day
+  // reuses the link, and with it the browser's own copy.
   const command = new GetObjectCommand({
     ...object(id),
-    ResponseContentDisposition: disposition(file),
-    ResponseCacheControl: "private, max-age=3600, immutable",
+    ResponseContentType: type,
+    ResponseContentDisposition: disposition,
+    ResponseCacheControl: `private, max-age=${7 * day}, immutable`,
   });
-  const Location = await getSignedUrl(storage, command, { expiresIn: 3600 });
-  return new Response(null, { status: 302, headers: { Location, "Cache-Control": "private, max-age=3000" } });
+  const Location = await getSignedUrl(storage, command, { expiresIn: 7 * day });
+  return new Response(null, { status: 302, headers: { Location, "Cache-Control": `private, max-age=${day}` } });
 }
 
 async function publish(request, type) {
@@ -130,13 +135,13 @@ async function upload(request) {
 async function route(request, origin) {
   const { method } = request;
   if (origin && origin !== site) return empty(403);
-  const path = new URL(request.url).pathname;
+  const { pathname: path, searchParams } = new URL(request.url);
   if (path === "/" && method === "POST") return origin ? upload(request) : empty(403);
   if (method !== "GET") return empty(405);
   if (path === "/") return list(request);
   // An event stream would keep the Function running for every open tab. 204 tells EventSource not to reconnect.
   if (path === "/events") return empty(204);
-  return /^\/[0-9a-f]{64}$/.test(path) ? download(path.slice(1)) : empty(404);
+  return /^\/[0-9a-f]{64}$/.test(path) ? link(path.slice(1), searchParams.has("view")) : empty(404);
 }
 
 export default async function resources(request) {

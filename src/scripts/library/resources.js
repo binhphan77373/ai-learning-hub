@@ -68,8 +68,9 @@ export function renderResourceCards(model, page, notes) {
     .map((source) => {
       const date = dateFormat.format(new Date(source.addedOn));
       const upload = source.origin === "Cộng đồng";
-      const label = upload ? t("Tải xuống") : t("Mở tài liệu");
       const description = notes?.get(source.id)?.note || source.note;
+      const link = (label, url, behavior) => `<a class="button secondary" href="${esc(sourceUrl(url))}" ${behavior}
+        rel="noopener noreferrer" aria-label="${esc(`${label} ${source.name}`)}">${esc(label)}</a>`;
       return `<article class="card">
       <div class="resource-tags">
         <span class="source-tag">${esc(t(upload ? source.origin : source.kind))}</span>
@@ -78,8 +79,10 @@ export function renderResourceCards(model, page, notes) {
       <h2>${esc(source.name)}</h2>
       ${upload ? `<div class="card-meta">${esc(source.info)}</div>` : ""}
       ${description ? `<p>${esc(description)}</p>` : ""}
-      <div class="card-footer"><a class="button secondary" href="${esc(sourceUrl(source.url))}" ${upload ? "download" : 'target="_blank"'}
-        rel="noopener noreferrer" aria-label="${esc(`${label} ${source.name}`)}">${esc(label)}</a></div>
+      <div class="card-footer">
+        ${link(upload ? t("Xem tài liệu") : t("Mở tài liệu"), source.url, 'target="_blank"')}
+        ${upload ? link(t("Tải xuống"), source.downloadUrl, "download") : ""}
+      </div>
     </article>`;
     })
     .join("");

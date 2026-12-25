@@ -1,4 +1,4 @@
-// Opt-in test of the deployed library: publish files as one visitor, download one as another, then remove them.
+// Opt-in test of the deployed library: publish files as one visitor, open and download one as another, then remove them.
 // Build the site with RESOURCE_API_URL set to the linked branch first. See docs/neon.md.
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
@@ -64,10 +64,13 @@ try {
 
   await reader.reload();
   await card(reader).waitFor();
-  const [download] = await Promise.all([reader.waitForEvent("download"), card(reader).getByRole("link").click()]);
+  const link = (name) => card(reader).getByRole("link", { name });
+  const [opened] = await Promise.all([reader.waitForEvent("popup"), link(/^View/).click()]);
+  assert.equal(await opened.locator("pre").textContent(), first.toString());
+  const [download] = await Promise.all([reader.waitForEvent("download"), link(/^Download/).click()]);
   assert.equal(download.suggestedFilename(), title + ".md");
   assert.ok((await readFile(await download.path())).equals(first));
-  console.log("PASS another visitor sees the file and downloads the same bytes");
+  console.log("PASS another visitor sees the file, opens it and downloads the same bytes");
   assert.deepEqual(errors, []);
 
   const uploads = others.map((bytes) => {

@@ -1,4 +1,4 @@
-import { disposition, maxRequestSize, readUpload } from "./document-content.mjs";
+import { fileHeaders, maxRequestSize, readUpload } from "./document-content.mjs";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -53,7 +53,7 @@ export function createResourceApi({
   const heartbeat = setInterval(notify, 20000).unref();
 
   async function handle(request, response) {
-    const path = request.url.split("?")[0];
+    const [path, query] = request.url.split("?");
     const origin = request.headers.origin;
     const finish = (code, body) => response.writeHead(code).end(body);
     response.setHeader("X-Content-Type-Options", "nosniff");
@@ -91,10 +91,13 @@ export function createResourceApi({
     if (request.method === "GET" && match) {
       const row = download.get(match[1]);
       if (!row) return finish(404);
-      response.setHeader("Content-Type", "application/octet-stream");
+      const view = new URLSearchParams(query).has("view");
+      const { type, disposition } = fileHeaders(JSON.parse(row.metadata), view);
+      response.setHeader("Content-Type", type);
       response.setHeader("Content-Length", row.body.length);
-      response.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
-      response.setHeader("Content-Disposition", disposition(JSON.parse(row.metadata)));
+      response.setHeader("Content-Disposition", disposition);
+      // A sandbox can stop the browser's own PDF viewer.
+      if (!view) response.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
       return finish(200, row.body);
     }
     if (path !== base) return finish(404);

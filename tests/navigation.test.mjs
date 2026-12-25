@@ -894,6 +894,15 @@ test("Tải tài liệu lên bằng một nút và thấy tài liệu của ngư
   await page.click("#upload-submit");
   const first = page.locator("#resource-cards .card h2").first();
   await first.filter({ hasText: "Tệp của tôi" }).waitFor();
+  const links = page.locator("#resource-cards .card").first().getByRole("link");
+  const file = `${api}/${encodeURIComponent("Tệp của tôi")}`;
+  assert.deepEqual(
+    await links.evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.href, node.target])),
+    [
+      ["Xem tài liệu", file + "?view", "_blank"],
+      ["Tải xuống", file, ""],
+    ],
+  );
 
   share("Tệp của người khác");
   const returnToTab = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));

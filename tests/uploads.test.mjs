@@ -181,12 +181,37 @@ test("hosted library: anyone can publish, list and download without an account",
   const link = new URL(file.headers.get("Location"));
   assert.ok(link.pathname.endsWith("/" + item.id));
   assert.match(link.searchParams.get("response-content-disposition"), /^attachment;.*\.md$/);
+  // The browser may keep this answer, but must ask again before the signed link expires.
+  const kept = Number(file.headers.get("Cache-Control").match(/max-age=(\d+)/)[1]);
+  assert.ok(kept < Number(link.searchParams.get("X-Amz-Expires")));
   assert.equal(objects.get(item.id).toString(), text);
   assert.equal((await get("0".repeat(64))).status, 404);
   // 204 stops EventSource from reconnecting.
   assert.equal((await get("events")).status, 204);
   // Reading must not wake the database. Only the upload used it.
   assert.equal(connect.mock.callCount(), 1);
+});
+
+test("both libraries open a file as a PDF or plain text, never as a web page", async (t) => {
+  const local = await library(t);
+  const hosted = await hostedLibrary(t);
+  const page = "<script>alert(1)</script>";
+  for (const [file, bytes, type] of [
+    ["guide.pdf", `%PDF-1.4\n${page}\n%%EOF`, "application/pdf"],
+    ["notes.md", page, "text/plain; charset=utf-8"],
+  ]) {
+    const { id } = await (await local.post({ file, bytes })).json();
+    const shown = await fetch(`${local.url}/${id}?view`);
+    assert.equal(shown.headers.get("Content-Type"), type);
+    assert.match(shown.headers.get("Content-Disposition"), /^inline;/);
+    assert.equal(shown.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(await shown.text(), bytes);
+
+    assert.equal((await hosted.post({ file, bytes })).status, 201);
+    const link = new URL((await hosted.get(id + "?view")).headers.get("Location"));
+    assert.equal(link.searchParams.get("response-content-type"), type);
+    assert.match(link.searchParams.get("response-content-disposition"), /^inline;/);
+  }
 });
 
 test("hosted library: reject bad requests before using the database or storage", async (t) => {

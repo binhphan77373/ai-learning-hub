@@ -35,6 +35,7 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
     const info = [extension.toUpperCase(), fileSize(size, english), trackById.get(track)?.name]
       .filter(Boolean)
       .join(" · ");
+    const url = api + "/" + encodeURIComponent(id);
     return {
       id: "community-" + id,
       name,
@@ -45,7 +46,8 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
       info,
       origin: "Cộng đồng",
       kind: "Tài liệu",
-      url: api + "/" + encodeURIComponent(id),
+      url: url + "?view",
+      downloadUrl: url,
       searchText: searchable([name, note, info, track, t("Tài liệu"), t("Cộng đồng")].join(" ")),
     };
   }
@@ -191,7 +193,7 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
       dialog.close();
       form.reset();
       status.classList.remove("is-error");
-      status.textContent = t("Đã đăng tài liệu. Mọi người đều có thể tải xuống.");
+      status.textContent = t("Đã đăng tài liệu. Mọi người đều có thể xem và tải xuống.");
       update(entries, true);
       setTimeout(() => {
         if (!status.classList.contains("is-error")) status.textContent = "";

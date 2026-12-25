@@ -43,8 +43,11 @@ export async function readUpload(body, contentType, isTrack) {
   };
 }
 
-// Uploads come from strangers, so browsers must save them instead of opening them.
-export function disposition({ extension, name }) {
+// Uploads come from strangers. A browser may show one as a PDF or plain text, but never run it as a web page.
+export function fileHeaders({ extension, name }, view) {
   const filename = [...name.replace(/[^\p{L}\p{M}\p{N} _-]/gu, "_")].slice(0, 60).join("");
-  return `attachment; filename="resource.${extension}"; filename*=UTF-8''${encodeURIComponent(filename)}.${extension}`;
+  const names = `filename="resource.${extension}"; filename*=UTF-8''${encodeURIComponent(filename)}.${extension}`;
+  if (!view) return { type: "application/octet-stream", disposition: "attachment; " + names };
+  const type = extension === "pdf" ? "application/pdf" : "text/plain; charset=utf-8";
+  return { type, disposition: "inline; " + names };
 }
