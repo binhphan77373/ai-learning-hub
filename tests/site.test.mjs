@@ -62,6 +62,26 @@ async function startServer(t, publicDirectory, { dev = true } = {}) {
   return `http://127.0.0.1:${server.address().port}/`;
 }
 
+test("robots.txt trỏ đến sitemap gồm các trang chính tắc của cả hai ngôn ngữ", async (t) => {
+  const base = await startServer(t);
+  const robots = await fetch(base + "robots.txt");
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get("content-type"), /^text\/plain/);
+  const sitemap = (await robots.text()).match(/^Sitemap: (.+)$/m)?.[1];
+  assert.equal(sitemap, base + "sitemap.xml");
+  const response = await fetch(sitemap);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /^application\/xml; charset=utf-8/);
+  const xml = await response.text();
+  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  for (const path of ["", "en/", "xu-the/continual-learning/", "en/trends/continual-learning/"]) {
+    assert.ok(xml.includes(`<loc>${base}${path}</loc>`), path);
+  }
+  for (const path of ["404.html", "en/xu-the/", "xu-the/continual-learning/phan-1/", "api/resources"]) {
+    assert.ok(!xml.includes(`<loc>${base}${path}</loc>`), path);
+  }
+});
+
 test("Máy chủ đọc tên thư mục và học liệu có dấu, khoảng trắng và ký tự đặc biệt", async (t) => {
   const directory = mkdtempSync(join(tmpdir(), "roadmap-public-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -134,7 +154,13 @@ test("Bản HTML ngoại tuyến chứa đúng SVG của từng bài Diagram Des
 
 test("Bản serve nén văn bản, trả 304 theo ETag, còn bản dev luôn tải mới", async (t) => {
   const base = await startServer(t, undefined, { dev: false });
-  for (const path of ["", "chuyen-nganh/base/", "assets/styles/site-dev.css", "assets/runtime/dev/app.js"]) {
+  for (const path of [
+    "",
+    "chuyen-nganh/base/",
+    "sitemap.xml",
+    "assets/styles/site-dev.css",
+    "assets/runtime/dev/app.js",
+  ]) {
     const response = await fetch(base + path, { headers: { "Accept-Encoding": "gzip" } });
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("content-encoding"), "gzip", path);

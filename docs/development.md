@@ -114,3 +114,13 @@ SITE_URL=https://example.com/ai/ npm run check:build
 ```
 
 See [deployment defaults](../scripts/site/config.mjs) and [shared upload configuration](resource-uploads.md) for the remaining settings.
+
+### Submit the sitemap to Google
+
+Each build regenerates [sitemap.xml](https://binhphan77373.github.io/ai-learning-hub/sitemap.xml) from the canonical Vietnamese and English routes. The [generator](../scripts/site/sitemap.mjs) uses the dates shown on AI Trends articles and the newest article date on each Trends index. Pages without a reliable update date omit `lastmod`. Run `npm run dev` to preview the [local sitemap](http://127.0.0.1:5173/sitemap.xml).
+
+Google reads [robots.txt at the host root](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt). The build includes a sitemap directive there for root deployments. The GitHub Pages project lives under `/ai-learning-hub/`, so use Search Console for that deployment.
+
+1. In [Google Search Console](https://search.google.com/search-console/welcome), select or add the URL-prefix property `https://binhphan77373.github.io/ai-learning-hub/`. This covers both languages.
+2. If Google asks for [ownership verification](https://support.google.com/webmasters/answer/9008080), choose **HTML file**. Save the downloaded file unchanged in [`public/`](../public/) and deploy it. Check that the exact URL Google supplied opens the file, then click **Verify**. Keep the file in the repository for future checks.
+3. Open the [Sitemaps report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fbinhphan77373.github.io%2Fai-learning-hub%2F). Enter `sitemap.xml` after the property prefix and click **Submit**. Check the report for the last read date and any errors.

@@ -43,6 +43,7 @@ function checkLink(path, base, value) {
 }
 
 const selfCanonical = new Set();
+const updatedPages = new Map();
 const titles = new Map();
 const descriptions = new Map();
 for (const path of [...pages, "404.html"]) {
@@ -68,6 +69,11 @@ for (const path of [...pages, "404.html"]) {
   const ownUrl = siteUrl + path.replace(/index\.html$/, "");
   if (canonical === ownUrl) {
     selfCanonical.add(ownUrl);
+    if (/<body data-view="trends?"/.test(markup)) {
+      const dates = [...markup.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})"/g)].map(([, date]) => date);
+      assert.ok(dates.length, `${path} thiếu ngày cập nhật.`);
+      updatedPages.set(ownUrl, dates.sort().at(-1));
+    }
     const title = markup.match(/<title>([^<]+)<\/title>/)?.[1];
     assert.ok(title && !titles.has(title), `${path} thiếu tiêu đề hoặc trùng với ${titles.get(title)}: ${title}`);
     titles.set(title, path);
@@ -92,9 +98,16 @@ for (const path of [...pages, "404.html"]) {
 }
 
 // Sitemap gồm đúng các trang tự trỏ canonical về chính mình.
-const sitemap = [...readFileSync(join(output, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) =>
-  loc.replaceAll("&amp;", "&"),
-);
+const xml = readFileSync(join(output, "sitemap.xml"), "utf8");
+const entries = xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>\s*)?<\/url>/g);
+const sitemap = [];
+for (const [, loc, lastmod] of entries) {
+  const url = loc.replaceAll("&amp;", "&");
+  assert.equal(lastmod, updatedPages.get(url), `sitemap.xml sai ngày cập nhật cho ${url}`);
+  sitemap.push(url);
+}
+assert.equal(sitemap.length, xml.match(/<url>/g)?.length, "sitemap.xml có mục không hợp lệ.");
+assert.ok(sitemap.length <= 50_000 && Buffer.byteLength(xml) <= 50 * 1024 * 1024, "Cần chia nhỏ sitemap.xml.");
 assert.equal(new Set(sitemap).size, sitemap.length, "sitemap.xml có URL trùng.");
 for (const loc of sitemap) assert.ok(selfCanonical.has(loc), `sitemap.xml có URL không phải canonical: ${loc}`);
 assert.equal(sitemap.length, selfCanonical.size, "sitemap.xml thiếu trang có canonical.");

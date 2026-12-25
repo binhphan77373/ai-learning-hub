@@ -1,11 +1,11 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
-import { escapeHtml } from "../../src/scripts/core/model.js";
 import { isPublicName, publicDir } from "../paths.mjs";
 import { buildTarget, resourceApiUrl } from "./config.mjs";
 import { combinedStyles, pathHref, readScriptGraph, runtimeSources, sourceHtml, version } from "./assets.mjs";
 import { englishRoutes, findAlias, languages, previewPath, vietnameseAliases } from "./catalog.mjs";
 import { minifyScript, minifyStyles } from "./minify.mjs";
+import { renderRobots, renderSitemap } from "./sitemap.mjs";
 import { prepareTemplate, renderAlias, renderNotFound, renderPage } from "./template.mjs";
 
 function writeAlias(root, path, alias) {
@@ -42,7 +42,6 @@ export function build(target) {
   writeFileSync(new URL(stylesheet, output), css);
   writeFileSync(new URL(".nojekyll", output), "");
   const base = new URL(siteUrl).pathname;
-  const sitemap = [];
   writeFileSync(new URL("404.html", output), renderNotFound(base, stylesheet));
   for (const language of languages) {
     const root = language.english ? new URL("en/", output) : output;
@@ -55,32 +54,20 @@ export function build(target) {
         new URL("index.html", pageDirectory),
         renderPage(prepared, path, page, language, { siteUrl, scriptGraph, resourceApi }),
       );
-      // Trang có canonical trỏ sang trang khác là bản trùng nội dung, không đưa vào sitemap.
-      if (!page.route.canonical)
-        sitemap.push(new URL(`${language.english ? "en/" : ""}${pathHref(path)}`, siteUrl).href);
     }
     for (const path of (language.english ? englishRoutes.aliases : vietnameseAliases).keys()) {
       writeAlias(root, path, findAlias(path, language.english));
     }
   }
   writeAlias(output, previewPath, findAlias(previewPath, false));
-  writeFileSync(
-    new URL("sitemap.xml", output),
-    `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemap.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}
-</urlset>
-`,
-  );
+  const sitemap = renderSitemap(siteUrl);
+  writeFileSync(new URL("sitemap.xml", output), sitemap.xml);
   // Trình thu thập chỉ đọc robots.txt ở gốc tên miền. Bản nằm trong thư mục con (GitHub Pages của dự án)
   // cần khai báo sitemap trong Google Search Console.
   if (base === "/") {
-    writeFileSync(
-      new URL("robots.txt", output),
-      `User-agent: *\nAllow: /\n\nSitemap: ${new URL("sitemap.xml", siteUrl).href}\n`,
-    );
+    writeFileSync(new URL("robots.txt", output), renderRobots(siteUrl));
   }
   console.log(
-    `Đã tạo ${languages[0].pages.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + vietnameseAliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.length} URL cho ${siteUrl} trong ${directory}/.`,
+    `Đã tạo ${languages[0].pages.size + englishRoutes.pages.size} trang Việt–Anh, ${englishRoutes.aliases.size + vietnameseAliases.size + 1} đường dẫn chuyển hướng và sitemap ${sitemap.count} URL cho ${siteUrl} trong ${directory}/.`,
   );
 }

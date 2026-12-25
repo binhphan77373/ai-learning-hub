@@ -11,6 +11,7 @@ import { createResourceApi, uploadOrigins } from "./resource-uploads.mjs";
 import { isPublicName, publicDir } from "../scripts/paths.mjs";
 import { combinedStyles, pathHref, readScriptGraph, runtimeSources, sourceHtml } from "../scripts/site/assets.mjs";
 import { findAlias, languages } from "../scripts/site/catalog.mjs";
+import { renderRobots, renderSitemap } from "../scripts/site/sitemap.mjs";
 import { prepareTemplate, renderAlias, renderNotFound, renderPage } from "../scripts/site/template.mjs";
 
 async function publicFile(root, requestPath) {
@@ -53,6 +54,7 @@ export function serve({
     ".wav": "audio/wav",
     ".webp": "image/webp",
     ".woff2": "font/woff2",
+    ".xml": "application/xml; charset=utf-8",
     ".zip": "application/zip",
   };
   const stylesheet = "assets/styles/site-dev.css";
@@ -69,6 +71,8 @@ export function serve({
   );
   const scriptGraph = cached(() => readScriptGraph(modules));
   const styles = cached(combinedStyles);
+  const siteUrl = () => `http://${host}:${server.address().port}/`;
+  const sitemap = cached(() => renderSitemap(siteUrl()).xml);
   // Bản serve dùng trong mạng nội bộ: nén văn bản bằng gzip, trình duyệt hỏi lại bằng ETag thay vì tải lại cả tệp.
   // ETag yếu (W/) dùng chung cho bản nén và bản gốc. Bản nén của tệp tĩnh được giữ trong bộ nhớ, tối đa khoảng 32 MB.
   const compressed = new Map();
@@ -77,7 +81,7 @@ export function serve({
     const bytes = typeof body === "string" ? Buffer.from(body) : body;
     if (dev) return response.writeHead(200, { "Content-Type": type }).end(bytes);
     const tag = `W/"${createHash("sha256").update(bytes).digest("base64url").slice(0, 22)}"`;
-    const compress = bytes.length >= 1024 && /^(?:text\/|application\/json|image\/svg)/.test(type);
+    const compress = bytes.length >= 1024 && /^(?:text\/|application\/(?:json|xml)|image\/svg)/.test(type);
     const headers = compress ? { ETag: tag, Vary: "Accept-Encoding" } : { ETag: tag };
     if (request.headers["if-none-match"]?.split(/\s*,\s*/).includes(tag)) return response.writeHead(304, headers).end();
     headers["Content-Type"] = type;
@@ -109,6 +113,14 @@ export function serve({
     const route = language.pages.get(path);
     response.setHeader("Cache-Control", dev ? "no-store" : "no-cache");
     try {
+      if (url.pathname === "/sitemap.xml") {
+        send(request, response, types[".xml"], sitemap(), { reuse: true });
+        return;
+      }
+      if (url.pathname === "/robots.txt") {
+        send(request, response, types[".txt"], renderRobots(siteUrl()));
+        return;
+      }
       const alias = findAlias(path, english);
       if (alias) {
         const target = `/${english ? "en/" : ""}${pathHref(alias.destination)}`;
