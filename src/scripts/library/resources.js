@@ -87,20 +87,6 @@ export function renderResourceCards(model, page, notes) {
 
 export function initResources(model, { $ }) {
   const { t, resources, guideReading, resourceIndex } = model;
-  const personal = $("#study-files");
-  personal?.addEventListener("click", async () => {
-    personal.disabled = true;
-    try {
-      const { openStudyFiles } = await import(new URL(personal.dataset.studyModule, document.baseURI).href);
-      openStudyFiles(model.english);
-    } catch {
-      alert(
-        model.english ? "Could not load your files. Please try again." : "Chưa mở được tài liệu. Vui lòng thử lại.",
-      );
-    } finally {
-      personal.disabled = false;
-    }
-  });
   const guided = new Set([...guideReading.values()].flatMap((entries) => [...entries.keys()]));
   const scopeField = $("#resource-scope");
   const fields = {

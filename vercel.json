@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --ignore-scripts",
-  "buildCommand": "npm run build && npm run check:build",
+  "buildCommand": "RESOURCE_API_URL=https://br-dark-sea-bi95fz4j-resources.compute.c-5.ap-southeast-1.aws.neon.tech npm run build && npm run check:build",
   "outputDirectory": "pages-build",
   "trailingSlash": true
 }

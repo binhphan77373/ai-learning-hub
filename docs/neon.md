@@ -1,48 +1,59 @@
-# Personal study files on Neon
+# Public library on Neon
 
-Open [Resources → My files](http://127.0.0.1:5180/en/resources/) or [Tài liệu → Tài liệu của tôi](http://127.0.0.1:5180/tai-lieu/). Sign up with email and a password of at least eight characters. Each account can keep 20 files of up to 4 MiB each. Supported formats are PDF, UTF-8 Markdown and plain text. Select a filename to download it. Deleting a file also removes it from other open sessions.
+Anyone can open [Tài liệu](https://www.ai-learning-hub.online/tai-lieu/) or [Resources](https://www.ai-learning-hub.online/en/resources/), choose **Tải tài liệu lên** or **Upload a resource**, and publish a file without an account. It appears at the top of the library for everyone who opens the page. A page that is already open picks it up when the reader returns to the tab.
 
-The [community library](resource-uploads.md) still uses its own public SQLite service. The personal library never publishes a file to that service.
+The browser calls the [`resources` Function](../server/neon/resources.mjs). It records each upload in the [`shared_files` table](../server/neon/shared-files.sql) and keeps the files in the private `shared-files` bucket. After every change it also writes the whole list to `index.json` in that bucket. Visitors read that copy, so opening the page never waits for the database to wake up. A download link redirects to a signed bucket link that works for an hour. The local server has [its own SQLite library](resource-uploads.md), so test uploads on your machine never reach the site.
 
-## Run the app
+## Deploy the API
 
-With the Neon CLI linked to this project's branch, run the following from the repository root. Use `neon login` and `neon link` first on a new machine. Confirm the project and branch before applying schema or Function changes.
+Link the Neon CLI to this project first (`neon login`, then `neon link`), and check which branch it targets. The plan shows the changes before you apply them. To try a change to the table or the Function first, run the same steps on a separate Neon branch.
 
 ```bash
 npm ci --ignore-scripts
-neon env pull
-npm run build
-npm start
-```
-
-The development server also works with `npm run dev`. The CLI writes the branch configuration to the Git-ignored `.env.local` on this project. Keep it local. If the CLI selected an existing `.env` instead, set those variables in your shell or use `.env.local` for this repository.
-
-## Update the backend
-
-The project already has Auth, Realtime, a private bucket and the `files` Function. Use a separate Neon branch to test migrations. For a linked branch with Realtime enabled, pull that branch's credentials before deploying.
-
-```bash
 neon env pull
 npm run neon:migrate
 neon config plan --env .env.local
 neon deploy --env .env.local
 ```
 
-The migration uses `DATABASE_URL_UNPOOLED`. The Function reuses a `pg` pool on `DATABASE_URL`, verifies Neon Auth JWTs with the branch JWKS, and binds the verified user ID to each query and object key. The `study-files` bucket uses the injected AWS credentials. Only the Function signs Realtime queries with `NEON_REALTIME_SECRET`. Deploy with the updated env file after rotating that secret.
+`neon env pull` writes credentials to `.env.local`, which Git ignores. Keep them out of the static host. The site needs only the public Function URL.
 
-The table has a primary key and no public grants. Realtime requires a table without row-level security. Keep direct table access restricted to the backend. Authorization depends on filtering by the authenticated owner in the sealed query and in the Function.
+## Connect the site
 
-## Deploy the static frontend
+The [Vercel build command](../vercel.json) passes the Function URL to the build as `RESOURCE_API_URL`. Deploy the Function before you push a new URL, because the page reports a connection error until the API answers. `neon functions get resources` prints the URL. Builds without this variable hide the upload button.
 
-Vercel runs `npm run build` and serves `pages-build/`. In the project settings, set these four **public** build variables from the same branch, then rebuild.
+Browsers can only use the API from `https://www.ai-learning-hub.online`. To allow another address, including a Vercel preview, change `site` in the [Function](../server/neon/resources.mjs) and deploy it again.
 
-- `NEON_AUTH_BASE_URL`
-- `NEON_REALTIME_URL`
-- `NEON_BRANCH_ID`
-- `NEON_FUNCTION_HOST_SUFFIX`
+## Limits
 
-The browser downloads the Auth and Realtime bundle when someone opens **My files**. A build without Neon configuration omits the button. Keep database URLs, storage credentials and the Realtime secret out of the static hosting environment. [Allowed origins](../server/neon/origins.mjs) include the canonical www domain and the local development and preview ports. Update this list and redeploy the Function before serving the feature from another origin.
+| Limit | Value |
+| --- | --- |
+| File types | PDF, and UTF-8 text or Markdown (`.txt`, `.md`) |
+| File size | 10 MiB, less 16 KiB for the form fields. Neon refuses larger requests |
+| Library size | 2,000 files or 1 GiB, whichever comes first |
+| Uploads | 60 per hour from all visitors together |
 
-## Verify the integration
+These limits contain abuse but do not identify who uploads. A script can send requests without a browser, and the Function has no client address it can trust for a limit per person.
 
-With Chrome installed and `npm start` running, execute `npm run check:neon` in another terminal. The test uses live services on the currently linked branch and checks its email settings before signing up. It requires password sign-up without verification emails. It creates two temporary users, uploads and downloads a Markdown file, tests isolation, waits for the first subscription to expire, verifies deletion across sessions, then cleans up its data. The ordinary CI tests require no Neon credentials.
+The Neon Free plan includes 5 GB of outgoing traffic per project each month, about 500 downloads of the largest files. Neon suspends the project for the rest of the month after that. The curated library keeps working, and the page shows that the shared library is unavailable.
+
+## Remove a file
+
+Copy the file's download link from the page and pass it to this command. It accepts several links, and works on the branch in `.env.local`.
+
+```bash
+npm run neon:remove -- <download link>
+```
+
+The file disappears from the list at once, and its link stops working. If you edit the table in the Neon SQL Editor instead, run `npm run neon:remove` without a link to rebuild the list.
+
+## Verify the deployment
+
+This test needs Chrome. It publishes four small files, downloads one as another visitor, and removes them all. Build with the URL from `neon functions get resources` first.
+
+```bash
+RESOURCE_API_URL=<function URL> npm run build
+npm run check:neon
+```
+
+`npm run check:uploads` tests the same API offline with stand-ins for the database and bucket.

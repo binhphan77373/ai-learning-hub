@@ -839,6 +839,81 @@ test("Lựa chọn trong Tài liệu được giữ khi dữ liệu tải xong",
   assert.equal(await page.inputValue("#resource-scope"), "featured");
 });
 
+test("Tải tài liệu lên bằng một nút và thấy tài liệu của người khác mà không cần tài khoản", async (t) => {
+  const page = await openPage(t, 1366);
+  const api = "https://files.invalid";
+  const files = [];
+  const share = (name) => {
+    const uploadedAt = Date.now();
+    files.unshift({
+      id: name,
+      name,
+      note: "",
+      track: "ml",
+      extension: "md",
+      size: 9,
+      uploadedAt,
+      addedOn: "2026-12-25",
+    });
+    return files[0];
+  };
+  let lists = 0;
+  let online = true;
+  // Bản build trong CI không có API. Gắn địa chỉ giả vào trang rồi trả lời thay function trên Neon.
+  await page.route(root + "tai-lieu/", async (route) => {
+    const html = await readFile(new URL("tai-lieu/index.html", output), "utf8");
+    await route.fulfill({ contentType: "text/html", body: html.replace(/data-api="[^"]*"/, `data-api="${api}"`) });
+  });
+  await page.route(api + "/**", (route) => {
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "ETag",
+      ETag: `"${files.length}"`,
+    };
+    if (route.request().url().endsWith("/events")) return route.fulfill({ status: 204, headers });
+    if (route.request().method() === "POST") return route.fulfill({ status: 201, headers, json: share("Tệp của tôi") });
+    lists++;
+    return online ? route.fulfill({ headers, json: files }) : route.abort();
+  });
+  await page.clock.install();
+  const closed = page.waitForResponse(api + "/events");
+  await page.goto(root + "tai-lieu/");
+  await closed;
+  assert.equal(await page.locator(".resource-search-row button:visible").count(), 1);
+  // API không có luồng sự kiện thì trang không hỏi lại liên tục.
+  await page.clock.runFor(60000);
+  assert.equal(lists, 1);
+
+  await page.click("#resource-upload");
+  await page.setInputFiles("#upload-form [name=file]", {
+    name: "Tệp_của_tôi.md",
+    mimeType: "",
+    buffer: Buffer.from("# AI"),
+  });
+  assert.equal(await page.inputValue("#upload-form [name=name]"), "Tệp của tôi");
+  await page.click("#upload-submit");
+  const first = page.locator("#resource-cards .card h2").first();
+  await first.filter({ hasText: "Tệp của tôi" }).waitFor();
+
+  share("Tệp của người khác");
+  const returnToTab = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await returnToTab();
+  await first.filter({ hasText: "Tệp của người khác" }).waitFor();
+  assert.equal(lists, 2);
+  // Danh sách không đổi thì trang giữ nguyên các thẻ đang hiện.
+  const shown = await first.elementHandle();
+  await Promise.all([page.waitForResponse(api + "/"), returnToTab()]);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  assert.equal(await shown.evaluate((node) => node.isConnected), true);
+
+  online = false;
+  await returnToTab();
+  await page.locator("#upload-status.is-error").waitFor();
+  online = true;
+  await page.clock.runFor(3000);
+  await page.locator("#upload-status:empty").waitFor({ state: "attached" });
+});
+
 test("Có thể đọc sơ đồ và mở chuỗi khi tắt JavaScript", async (t) => {
   const page = await openPage(t, 375, false);
   await page.goto(root + "so-do/tien-quyet/ML01/");

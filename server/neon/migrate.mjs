@@ -6,8 +6,8 @@ url.searchParams.set("sslmode", "verify-full");
 const db = new Client({ connectionString: url.href });
 await db.connect();
 try {
-  await db.query(readFileSync(new URL("./study-files.sql", import.meta.url), "utf8"));
-  console.log("Applied study-files.sql on", url.hostname);
+  await db.query(readFileSync(new URL("./shared-files.sql", import.meta.url), "utf8"));
+  console.log("Applied shared-files.sql on", url.hostname);
 } finally {
   await db.end();
 }

@@ -1,5 +1,8 @@
 import { searchable } from "../search/search-utils.js";
 
+// Neon refuses request bodies over 10 MiB, and the other form fields need 16 KiB of that.
+export const maxFileSize = 10 * 1024 ** 2 - 16 * 1024;
+
 function fileSize(bytes, english) {
   const megabytes = bytes >= 1024 ** 2;
   const size = megabytes ? bytes / 1024 ** 2 : Math.ceil(bytes / 1024);
@@ -54,20 +57,20 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
   let ready = false;
   let pendingRevision;
   async function refresh() {
-    if (loading || document.hidden) return;
+    if (loading) return;
     loading = true;
     pendingRevision = undefined;
     const previous = entries;
     try {
-      const headers = etag ? { "If-None-Match": etag } : {};
-      const result = await fetch(api, { headers, signal: AbortSignal.timeout(10000) });
-      if (result.status !== 304) {
-        if (!result.ok) throw new Error();
+      const result = await fetch(api, { signal: AbortSignal.timeout(10000) });
+      if (!result.ok) throw new Error();
+      const tag = result.headers.get("ETag");
+      if (!tag || tag !== etag) {
         const list = (await result.json()).map(asResource);
         // A POST may have completed while this request was in flight.
         if (entries !== previous) return;
         entries = list;
-        etag = result.headers.get("ETag");
+        etag = tag;
         update(entries);
       }
       if (status.textContent === offline) status.textContent = "";
@@ -82,13 +85,14 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
     }
   }
   let events;
+  let streaming = Boolean(window.EventSource);
   let lastEvent = 0;
   function subscribe() {
     events?.close();
     lastEvent = 0;
     if (document.hidden) return;
     refresh();
-    if (!window.EventSource) return;
+    if (!streaming) return;
     events = new EventSource(api + "/events");
     events.onmessage = ({ data }) => {
       lastEvent = Date.now();
@@ -97,13 +101,18 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
     };
     events.onerror = () => {
       lastEvent = 0;
+      streaming = events.readyState !== EventSource.CLOSED;
     };
   }
+  // The page preloads the first list. Use it now, even in a background tab, or that tab would open with an old list.
+  refresh();
   subscribe();
   document.addEventListener("visibilitychange", subscribe);
-  // Some proxies buffer event streams. Keep sharing functional when notifications stop.
+  // Some proxies buffer event streams, so poll when notifications stop. The hosted API has no stream:
+  // its list reloads when the reader returns to the tab, and here only to recover from an error.
   setInterval(() => {
-    if (Date.now() - lastEvent > 25000) refresh();
+    if (document.hidden) return;
+    if (streaming ? Date.now() - lastEvent > 25000 : status.textContent === offline) refresh();
   }, 3000);
 
   let suggestedName;
@@ -122,12 +131,12 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
     if (submit.disabled) event.preventDefault();
   });
 
-  const tooLarge = t("Tệp vượt quá 25 MB. Hãy chọn tệp nhỏ hơn.");
+  const tooLarge = t("Tệp vượt quá 10 MB. Hãy chọn tệp nhỏ hơn.");
   const unsupported = t("Hãy chọn tệp PDF hợp lệ hoặc tệp văn bản (.txt, .md) mã hóa UTF-8.");
   function fileError(selected) {
     if (!selected) return t("Hãy chọn một tệp để tải lên.");
     if (!selected.size) return t("Tệp trống. Hãy chọn tệp khác.");
-    if (selected.size > 25 * 1024 ** 2) return tooLarge;
+    if (selected.size > maxFileSize) return tooLarge;
     if (!/\.(pdf|txt|md)$/i.test(selected.name)) return unsupported;
     return "";
   }
@@ -171,7 +180,7 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
     const body = new FormData(form);
     busy(true);
     try {
-      const response = await fetch(api, { method: "POST", body, signal: AbortSignal.timeout(120000) });
+      const response = await fetch(api, { method: "POST", body, signal: AbortSignal.timeout(300000) });
       if (failures[response.status]) {
         error.textContent = failures[response.status];
         return;

@@ -13,7 +13,6 @@ import {
   resourcePageSize,
 } from "../../src/scripts/library/resources.js";
 import { renderEngineering } from "./engineering.mjs";
-import { studyFiles } from "./study-files.mjs";
 
 const pageNames = {
   planner: "Lộ trình của bạn",
@@ -136,10 +135,6 @@ export function pageContent(language, path, route, resourceApi = "") {
       kinds.map((kind) => ({ id: resourceFilterIds.kind[kind], name: t(kind) })),
     );
     slots["resource-api"] = escapeHtml(resourceApi);
-    slots["study-files"] = studyFiles
-      ? `<button type="button" id="study-files" class="button secondary" aria-haspopup="dialog"
-          data-study-module="${model.english ? "../" : ""}${studyFiles.path}">${model.english ? "My files" : "Tài liệu của tôi"}</button>`
-      : "";
     slots["resource-count"] = resourceCountText(t, resources.length);
     slots.resources = renderResourceCards(model, resources.slice(0, resourcePageSize));
   }

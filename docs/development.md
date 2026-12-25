@@ -104,7 +104,7 @@ Run these commands from the project root after installing dependencies.
 | `npm run check:browser` | Playwright navigation tests against the Pages build on mobile and desktop viewports. Set `CHROME_PATH` if Chrome is outside the default location. |
 | `npm run build:sites` | Static [ChatGPT Sites](../.openai/hosting.json) output in `build/` and the corresponding site checks. |
 
-Each build recreates its output directory. Git ignores both directories. The [Build workflow](../.github/workflows/build.yml) runs on push and supports manual runs. It deploys the default branch to GitHub Pages and produces a downloadable artifact for other branches. The [ChatGPT Sites deployment](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/en/) may require sign-in.
+Each build recreates its output directory. Git ignores both directories. The [Build workflow](../.github/workflows/build.yml) runs on push and supports manual runs. It produces a downloadable artifact for branches other than the default. Publishing to GitHub Pages is paused unless the repository variable `DEPLOY_PAGES` is `true`. The [ChatGPT Sites deployment](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/en/) may require sign-in.
 
 Vercel serves [the production site](https://www.ai-learning-hub.online/). The [Vercel configuration](../vercel.json) runs the build and link checks, then serves `pages-build/` with trailing slashes so relative links work on nested pages. In Vercel's [domain settings](https://vercel.com/docs/domains/working-with-domains/add-a-domain), connect `www.ai-learning-hub.online` to Production and redirect `ai-learning-hub.online` to it with HTTP 308. Manage the apex A record and `www` CNAME at Hostinger using the values displayed for this project.
 

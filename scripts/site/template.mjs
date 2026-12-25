@@ -235,6 +235,10 @@ export function renderPage(
     scripts: [
       `<script type="module" src="${template.runtime}app.js" onerror="${template.staticView}"></script>`,
       ...preloads.map((file) => `<link rel="modulepreload" href="${file}" />`),
+      // Danh sách tài liệu chung ở máy chủ khác, nên hỏi ngay thay vì đợi mã của trang chạy xong.
+      ...(slots["resource-api"]
+        ? [`<link rel="preload" as="fetch" href="${slots["resource-api"]}" crossorigin />`]
+        : []),
     ].join("\n    "),
   });
   return template

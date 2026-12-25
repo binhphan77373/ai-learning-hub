@@ -100,9 +100,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [the English site](http://127.0.0.1:5173/en/) or [the Vietnamese site](http://127.0.0.1:5173/). The development server watches source files and stores local resource uploads in `.data/resources.sqlite`.
-
-For private uploads, follow the [Neon setup and verification guide](docs/neon.md). The **My files** button appears when the Neon build variables are available.
+Open [the English site](http://127.0.0.1:5173/en/) or [the Vietnamese site](http://127.0.0.1:5173/). The development server watches source files and stores local resource uploads in `.data/resources.sqlite`. The production site keeps its public uploads on [Neon](docs/neon.md).
 
 ## Build and verify
 
@@ -124,7 +122,7 @@ The browser tests use Chrome. Set `CHROME_PATH` to a Chrome or Chromium executab
 | [`src/content/`](src/content/) | Curriculum, project catalogs, articles, and translations |
 | [`src/index.html`](src/index.html), [`src/scripts/`](src/scripts/), [`src/styles/`](src/styles/) | Shared page template, browser features, and styles |
 | [`public/assets/`](public/assets/) | Lesson files, Python labs, downloads, fonts, and images |
-| [`server/`](server/) | Local server, public SQLite uploads and the Neon Function for personal files |
+| [`server/`](server/) | Local server with SQLite uploads, and the Neon Function behind the public library |
 | [`scripts/`](scripts/), [`tests/`](tests/) | Content imports, static builds, data checks, and browser tests |
 
 Read the [developer guide](docs/development.md) to add a page, update course content, or deploy to another URL. The [shared resource library guide](docs/resource-uploads.md) covers uploads, storage limits, and public access.

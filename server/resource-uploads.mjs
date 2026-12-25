@@ -1,15 +1,12 @@
-import { validContent } from "./document-content.mjs";
-import { createHash } from "node:crypto";
+import { disposition, maxRequestSize, readUpload } from "./document-content.mjs";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join } from "node:path";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 
 const defaultDirectory = fileURLToPath(new URL("../.data/", import.meta.url));
-const maxFileSize = 25 * 1024 ** 2;
-const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 const base = "/api/resources";
 
 export function uploadOrigins() {
@@ -22,34 +19,6 @@ export function uploadOrigins() {
     if (!["http:", "https:"].includes(url.protocol)) throw new Error("Nguồn tải lên cần dùng HTTP hoặc HTTPS.");
     return url.origin;
   });
-}
-
-async function readUpload(request, tracks) {
-  const headers = { "Content-Type": request.headers["content-type"] };
-  const form = await new Response(Readable.toWeb(request), { headers }).formData();
-  const file = form.get("file");
-  const name = form.get("name")?.trim();
-  const note = form.get("note")?.trim() || "";
-  const track = form.get("track") || "";
-  if (
-    !(file instanceof File) ||
-    !file.size ||
-    !name ||
-    name.length > 140 ||
-    note.length > 400 ||
-    (track && !tracks.has(track))
-  )
-    return { error: 400 };
-  if (file.size > maxFileSize) return { error: 413 };
-  const extension = extname(file.name).slice(1).toLowerCase();
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (!validContent(bytes, extension)) return { error: 415 };
-  const id = createHash("sha256").update(bytes).digest("hex");
-  const uploadedAt = Date.now();
-  return {
-    bytes,
-    item: { id, name, note, track, extension, size: file.size, uploadedAt, addedOn: calendar.format(uploadedAt) },
-  };
 }
 
 // Keep the file and its metadata in one transaction. Listing the catalog never reads file bodies.
@@ -94,12 +63,6 @@ export function createResourceApi({
       if (!origins.includes(origin)) return finish(403);
       response.setHeader("Access-Control-Allow-Origin", origin);
     }
-    if (request.method === "OPTIONS") {
-      response.setHeader("Access-Control-Allow-Methods", "GET, POST");
-      response.setHeader("Access-Control-Allow-Headers", "Content-Type, If-None-Match");
-      response.setHeader("Access-Control-Max-Age", "600");
-      return finish(204);
-    }
     if (request.method === "GET" && path === base + "/events") {
       response.writeHead(200, { "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" });
       response.write(`data: ${revision()}\n\n`);
@@ -110,6 +73,7 @@ export function createResourceApi({
     if (request.method === "GET" && path === base) {
       const tag = revision();
       response.setHeader("ETag", tag);
+      response.setHeader("Cache-Control", "no-cache");
       response.setHeader("Access-Control-Expose-Headers", "ETag");
       if (request.headers["if-none-match"] === tag) return finish(304);
       response.setHeader("Content-Type", "application/json");
@@ -127,24 +91,20 @@ export function createResourceApi({
     if (request.method === "GET" && match) {
       const row = download.get(match[1]);
       if (!row) return finish(404);
-      const { extension, name, size } = JSON.parse(row.metadata);
-      const filename = [...name.replace(/[^\p{L}\p{M}\p{N} _-]/gu, "_")].slice(0, 60).join("");
       response.setHeader("Content-Type", "application/octet-stream");
-      response.setHeader("Content-Length", size);
+      response.setHeader("Content-Length", row.body.length);
       response.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
-      response.setHeader(
-        "Content-Disposition",
-        `attachment; filename="resource.${extension}"; filename*=UTF-8''${encodeURIComponent(filename)}.${extension}`,
-      );
+      response.setHeader("Content-Disposition", disposition(JSON.parse(row.metadata)));
       return finish(200, row.body);
     }
     if (path !== base) return finish(404);
     if (request.method !== "POST") return finish(405);
     if (!origin) return finish(403);
-    if (!request.headers["content-type"]?.startsWith("multipart/form-data;")) return finish(415);
+    const type = request.headers["content-type"];
+    if (!type?.startsWith("multipart/form-data;")) return finish(415);
     const length = Number(request.headers["content-length"]);
     if (!length) return finish(411);
-    if (length > maxFileSize + 16 * 1024) return finish(413);
+    if (length > maxRequestSize) return finish(413);
     const address = request.socket.remoteAddress;
     const now = Date.now();
     for (const [ip, limit] of attempts) if (limit.until <= now) attempts.delete(ip);
@@ -155,7 +115,7 @@ export function createResourceApi({
     active++;
     let upload;
     try {
-      upload = await readUpload(request, tracks);
+      upload = await readUpload(Readable.toWeb(request), type, (id) => tracks.has(id));
     } catch {
       return finish(400);
     } finally {

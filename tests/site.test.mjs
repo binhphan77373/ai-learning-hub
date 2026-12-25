@@ -111,6 +111,9 @@ test("Máy chủ phục vụ học liệu, ảnh và module theo URL của websi
   };
   const html = await (await get("en/resources/")).text();
   assert.match(html, /data-api="\/api\/resources"/);
+  const preload = '<link rel="preload" as="fetch" href="/api/resources" crossorigin';
+  assert.ok(html.includes(preload));
+  assert.ok(!(await (await get("en/")).text()).includes(preload));
   assert.deepEqual(await (await get("api/resources")).json(), []);
   for (const path of ["assets/images/flag-vi.svg", "assets/docs/engineering-vi/AE0526.json"]) {
     const bytes = Buffer.from(await (await get(path)).arrayBuffer());

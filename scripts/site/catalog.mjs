@@ -14,7 +14,6 @@ import { engineeringCourse } from "./engineering.mjs";
 import { prepareDiagrams } from "./diagram-files.mjs";
 import { docsDir, sourceDir } from "../paths.mjs";
 import { version } from "./assets.mjs";
-import { studyFiles } from "./study-files.mjs";
 import { contentFiles, siteFiles } from "../content/sources.mjs";
 
 const window = (globalThis.window = {});
@@ -114,7 +113,6 @@ function prepareLanguage(english) {
   const messages = english ? window.AI_UI_EN : undefined;
   const { text: t, html, localize } = window.AI_LOCALE.create(messages, english ? window.AI_CONTENT_EN : undefined);
   const files = new Map();
-  if (studyFiles && !english) files.set(studyFiles.path, studyFiles.code);
   const localized = localize(data);
   const catalog = { ...localized, mapData: prepareDiagrams(localized, english, files) };
   const model = createModel(catalog, createCatalogModel(catalog, { t, html, icons: window.AI_ICONS, english }));
