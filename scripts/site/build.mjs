@@ -62,8 +62,7 @@ export function build(target) {
   writeAlias(output, previewPath, findAlias(previewPath, false));
   const sitemap = renderSitemap(siteUrl);
   writeFileSync(new URL("sitemap.xml", output), sitemap.xml);
-  // Trình thu thập chỉ đọc robots.txt ở gốc tên miền. Bản nằm trong thư mục con (GitHub Pages của dự án)
-  // cần khai báo sitemap trong Google Search Console.
+  // Trình thu thập chỉ đọc robots.txt ở gốc tên miền.
   if (base === "/") {
     writeFileSync(new URL("robots.txt", output), renderRobots(siteUrl));
   }

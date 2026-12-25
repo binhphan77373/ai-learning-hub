@@ -29,7 +29,7 @@ Run the API on a Node.js host with persistent storage. The following example let
 
 ```bash
 RESOURCE_UPLOAD_DIR=/var/lib/ai-roadmap \
-RESOURCE_UPLOAD_ORIGINS=https://binhphan77373.github.io,https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site \
+RESOURCE_UPLOAD_ORIGINS=https://ai-learning-hub.online,https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site \
 PORT=5180 npm run uploads
 ```
 
