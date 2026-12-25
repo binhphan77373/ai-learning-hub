@@ -10,65 +10,65 @@
 </p>
 
 <p align="center">
-  <a href="https://ai-learning-hub.online/en/"><strong>Open in English</strong></a> ·
-  <a href="https://ai-learning-hub.online/">Open in Vietnamese</a> ·
-  <a href="https://ai-learning-hub.online/en/study-plan/">Build a study plan</a> ·
+  <a href="https://www.ai-learning-hub.online/en/"><strong>Open in English</strong></a> ·
+  <a href="https://www.ai-learning-hub.online/">Open in Vietnamese</a> ·
+  <a href="https://www.ai-learning-hub.online/en/study-plan/">Build a study plan</a> ·
   <a href="docs/development.md">Developer guide</a>
 </p>
 
-[![The English roadmap shows where to start and what to build at each stage, from a Python data pipeline to a deployed API.](docs/readme/roadmap.webp)](https://ai-learning-hub.online/en/)
+[![The English roadmap shows where to start and what to build at each stage, from a Python data pipeline to a deployed API.](docs/readme/roadmap.webp)](https://www.ai-learning-hub.online/en/)
 
 ## Choose a starting point
 
 | Your goal | Where to begin |
 | --- | --- |
-| Learn AI from scratch | Follow [five foundation stages](https://ai-learning-hub.online/en/start/) from problem framing through deployment. |
-| Prepare for a role | Compare [12 study paths](https://ai-learning-hub.online/en/study-paths/) and see which skills each role uses. |
-| Fill a knowledge gap | Browse [401 modules across 24 specializations](https://ai-learning-hub.online/en/modules/) or look up a topic such as [training performance](https://ai-learning-hub.online/en/specializations/dl/knowledge/training-performance/). |
-| Practice with code | Choose from [41 project briefs](https://ai-learning-hub.online/en/projects/) and explore 1,022 projects with code from ten repositories. |
-| Find a reference | Search [981 resources](https://ai-learning-hub.online/en/resources/?sort=newest) or read [AI trends](https://ai-learning-hub.online/en/trends/) for worked examples. |
+| Learn AI from scratch | Follow [five foundation stages](https://www.ai-learning-hub.online/en/start/) from problem framing through deployment. |
+| Prepare for a role | Compare [12 study paths](https://www.ai-learning-hub.online/en/study-paths/) and see which skills each role uses. |
+| Fill a knowledge gap | Browse [401 modules across 24 specializations](https://www.ai-learning-hub.online/en/modules/) or look up a topic such as [training performance](https://www.ai-learning-hub.online/en/specializations/dl/knowledge/training-performance/). |
+| Practice with code | Choose from [41 project briefs](https://www.ai-learning-hub.online/en/projects/) and explore 1,022 projects with code from ten repositories. |
+| Find a reference | Search [981 resources](https://www.ai-learning-hub.online/en/resources/?sort=newest) or read [AI trends](https://www.ai-learning-hub.online/en/trends/) for worked examples. |
 
 Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> anywhere on the site. Try a module code such as `PY01`, a topic such as `RAG`, or a project code such as `P41`.
 
-Try the [three Diagram Design exercises](https://ai-learning-hub.online/en/projects/?q=diagram-design) with [Cathryn Lavery’s agent skill](https://github.com/cathrynlavery/diagram-design). Each example includes an HTML file with the full SVG source for offline use.
+Try the [three Diagram Design exercises](https://www.ai-learning-hub.online/en/projects/?q=diagram-design) with [Cathryn Lavery’s agent skill](https://github.com/cathrynlavery/diagram-design). Each example includes an HTML file with the full SVG source for offline use.
 
-- [DD001](https://ai-learning-hub.online/en/diagrams/workflows/rag/) shows when a RAG system has enough evidence to answer a question.
-- [DD002](https://ai-learning-hub.online/en/diagrams/workflows/agents/) traces an MCP book lookup with two different book IDs.
-- [DD003](https://ai-learning-hub.online/en/diagrams/workflows/harness/) shows when to stop retrying a tool call. Download `retry.mmd` to compare the Mermaid source with the SVG.
+- [DD001](https://www.ai-learning-hub.online/en/diagrams/workflows/rag/) shows when a RAG system has enough evidence to answer a question.
+- [DD002](https://www.ai-learning-hub.online/en/diagrams/workflows/agents/) traces an MCP book lookup with two different book IDs.
+- [DD003](https://www.ai-learning-hub.online/en/diagrams/workflows/harness/) shows when to stop retrying a tool call. Download `retry.mmd` to compare the Mermaid source with the SVG.
 
 ## Build an ML Engineer study plan
 
-**Choose a scope.** The ML Engineer path ends with [a customer churn prediction project](https://ai-learning-hub.online/en/projects/P01/). The [20-module plan](https://ai-learning-hub.online/en/study-plan/?goal=mleng&scope=lean) includes every prerequisite for that goal. The [31-module plan](https://ai-learning-hub.online/en/study-plan/?goal=mleng&scope=full) adds the rest of the shared foundations.
+**Choose a scope.** The ML Engineer path ends with [a customer churn prediction project](https://www.ai-learning-hub.online/en/projects/P01/). The [20-module plan](https://www.ai-learning-hub.online/en/study-plan/?goal=mleng&scope=lean) includes every prerequisite for that goal. The [31-module plan](https://www.ai-learning-hub.online/en/study-plan/?goal=mleng&scope=full) adds the rest of the shared foundations.
 
-[![The ML Engineer plan groups 20 modules into four stages and ends with project P01.](docs/readme/study-plan.webp)](https://ai-learning-hub.online/en/study-plan/?goal=mleng&scope=lean)
+[![The ML Engineer plan groups 20 modules into four stages and ends with project P01.](docs/readme/study-plan.webp)](https://www.ai-learning-hub.online/en/study-plan/?goal=mleng&scope=lean)
 
-**Find out what to study first.** Open the [ML01 prerequisite chain](https://ai-learning-hub.online/en/diagrams/prerequisites/ML01/chain/). Once you know NumPy and pandas, you can study data visualization and probability in parallel before starting [Machine Learning Workflows and Baselines](https://ai-learning-hub.online/en/module/ML01/).
+**Find out what to study first.** Open the [ML01 prerequisite chain](https://www.ai-learning-hub.online/en/diagrams/prerequisites/ML01/chain/). Once you know NumPy and pandas, you can study data visualization and probability in parallel before starting [Machine Learning Workflows and Baselines](https://www.ai-learning-hub.online/en/module/ML01/).
 
-[![The ML01 diagram highlights two immediate prerequisites, PY04 for data visualization and MA02 for probability and statistics.](docs/readme/prerequisites.webp)](https://ai-learning-hub.online/en/diagrams/prerequisites/ML01/chain/)
+[![The ML01 diagram highlights two immediate prerequisites, PY04 for data visualization and MA02 for probability and statistics.](docs/readme/prerequisites.webp)](https://www.ai-learning-hub.online/en/diagrams/prerequisites/ML01/chain/)
 
-**Save or share the plan.** In the planner, select **Browse modules** to see the [ordered list](https://ai-learning-hub.online/en/modules/?goal=mleng&scope=lean). Export it to Excel or CSV, or copy the URL to share the same scope and order.
+**Save or share the plan.** In the planner, select **Browse modules** to see the [ordered list](https://www.ai-learning-hub.online/en/modules/?goal=mleng&scope=lean). Export it to Excel or CSV, or copy the URL to share the same scope and order.
 
 ## AI Engineering from Scratch
 
-[Open the course](https://ai-learning-hub.online/en/ai-engineering/) to explore 542 lessons in 20 phases. Follow one of [13 learning paths](https://ai-learning-hub.online/en/ai-engineering/?study=paths) or jump directly to [tokenization](https://ai-learning-hub.online/en/ai-engineering/?lesson=AE1001), [MCP](https://ai-learning-hub.online/en/ai-engineering/?lesson=AE1306), or [the agent loop](https://ai-learning-hub.online/en/ai-engineering/?lesson=AE1401).
+[Open the course](https://www.ai-learning-hub.online/en/ai-engineering/) to explore 542 lessons in 20 phases. Follow one of [13 learning paths](https://www.ai-learning-hub.online/en/ai-engineering/?study=paths) or jump directly to [tokenization](https://www.ai-learning-hub.online/en/ai-engineering/?lesson=AE1001), [MCP](https://www.ai-learning-hub.online/en/ai-engineering/?lesson=AE1306), or [the agent loop](https://www.ai-learning-hub.online/en/ai-engineering/?lesson=AE1401).
 
-[![The learning-rate experiment shows the weight alternating between 4 and −4 while the loss stays at 16.](docs/readme/ai-engineering.webp)](https://ai-learning-hub.online/en/ai-engineering/)
+[![The learning-rate experiment shows the weight alternating between 4 and −4 while the loss stays at 16.](docs/readme/ai-engineering.webp)](https://www.ai-learning-hub.online/en/ai-engineering/)
 
 **Try the slider.** At a learning rate of `0.5`, the weight reaches zero in one step. At `1`, it alternates between 4 and −4. At `1.1`, the swings grow larger with every step. Compare the graph with the output of the [Python example](public/assets/docs/gradient-descent.py).
 
-- **Check your understanding** with [392 quizzes](https://ai-learning-hub.online/en/ai-engineering/?status=quiz) containing 2,358 questions, including 1,847 with explanations.
-- **Write code** with [51 Python exercises](https://ai-learning-hub.online/en/ai-engineering/?study=practice) or follow [79 guided projects](https://ai-learning-hub.online/en/ai-engineering/?study=projects) with starter code, tests, and solutions.
-- **Work offline** with six Python 3.11+ labs. Download the [English ZIP](https://ai-learning-hub.online/assets/docs/ai-engineering-labs.en.zip) or [Vietnamese ZIP](https://ai-learning-hub.online/assets/docs/ai-engineering-labs.zip). The [lab guide](docs/ai-engineering.en.md) includes commands and expected results. No GPU or API key is required.
+- **Check your understanding** with [392 quizzes](https://www.ai-learning-hub.online/en/ai-engineering/?status=quiz) containing 2,358 questions, including 1,847 with explanations.
+- **Write code** with [51 Python exercises](https://www.ai-learning-hub.online/en/ai-engineering/?study=practice) or follow [79 guided projects](https://www.ai-learning-hub.online/en/ai-engineering/?study=projects) with starter code, tests, and solutions.
+- **Work offline** with six Python 3.11+ labs. Download the [English ZIP](https://www.ai-learning-hub.online/assets/docs/ai-engineering-labs.en.zip) or [Vietnamese ZIP](https://www.ai-learning-hub.online/assets/docs/ai-engineering-labs.zip). The [lab guide](docs/ai-engineering.en.md) includes commands and expected results. No GPU or API key is required.
 
 Switch languages without losing your place in a lesson or project. Your browser saves progress and quiz results for both languages on the same site.
 
 ## Experiment with continual learning
 
-When should a model revisit earlier examples? In [project P41](https://ai-learning-hub.online/en/projects/P41/), a classifier trains on four synthetic datasets in sequence. The [interactive experiment](https://ai-learning-hub.online/en/trends/continual-learning/practice/) replays examples from an earlier dataset when its accuracy drops **more than** the threshold.
+When should a model revisit earlier examples? In [project P41](https://www.ai-learning-hub.online/en/projects/P41/), a classifier trains on four synthetic datasets in sequence. The [interactive experiment](https://www.ai-learning-hub.online/en/trends/continual-learning/practice/) replays examples from an earlier dataset when its accuracy drops **more than** the threshold.
 
 In the example below, accuracy drops by 58 percentage points on T1 and 15 points on T3. Both get 90 draws at a threshold of 10. What changes if you raise it to 15?
 
-[![The replay slider is set to 10 points. The table shows 90 draws each for T1 and T3, and none for T2.](docs/readme/replay.webp)](https://ai-learning-hub.online/en/trends/continual-learning/practice/)
+[![The replay slider is set to 10 points. The table shows 90 draws each for T1 and T3, and none for T2.](docs/readme/replay.webp)](https://www.ai-learning-hub.online/en/trends/continual-learning/practice/)
 
 <details>
 <summary><strong>Reveal the answer and run the Python experiment</strong></summary>
@@ -85,7 +85,7 @@ python3 -B -m doctest public/assets/docs/p41-continual-learning.py
 
 Choose a threshold using validation scores, then omit `--validation-only` to evaluate on the held-out test set. As a sanity check, a threshold of 100 should give identical score matrices for all three training strategies.
 
-See [ML14 · Online and Continual Learning](https://ai-learning-hub.online/en/module/ML14/) for the background. The article uses Table 14 of [AI VIET NAM’s 2026 survey](public/assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf) and the [authors’ notebook](https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view) for its TRACE analysis. P41 uses a separate synthetic dataset.
+See [ML14 · Online and Continual Learning](https://www.ai-learning-hub.online/en/module/ML14/) for the background. The article uses Table 14 of [AI VIET NAM’s 2026 survey](public/assets/docs/reading-v1-overview-and-research-directions-continual-learning.pdf) and the [authors’ notebook](https://drive.google.com/file/d/1kLZ9KRHV5nZwgdk0uYrkHwZ6jbhxoe4t/view) for its TRACE analysis. P41 uses a separate synthetic dataset.
 
 </details>
 
@@ -113,7 +113,7 @@ npm run check:build
 npm run check:browser
 ```
 
-The browser tests use Chrome. Set `CHROME_PATH` to a Chrome or Chromium executable if needed. [GitHub Actions](.github/workflows/build.yml) deploys `pages-build/` on pushes to the default branch. Use `npm run build:sites` to build and check `build/` for ChatGPT Sites.
+The browser tests use Chrome. Set `CHROME_PATH` to a Chrome or Chromium executable if needed. [Vercel](vercel.json) builds and checks `pages-build/` for [the production site](https://www.ai-learning-hub.online/). [GitHub Actions](.github/workflows/build.yml) also publishes this directory to GitHub Pages. Use `npm run build:sites` to build and check `build/` for ChatGPT Sites.
 
 ## Repository guide
 

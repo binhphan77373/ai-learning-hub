@@ -2,7 +2,7 @@ import { projectRoot } from "../paths.mjs";
 
 // Trình dựng và bộ kiểm tra phải dùng chung thư mục đầu ra và URL công khai.
 const targets = {
-  pages: { directory: "pages-build", url: "https://ai-learning-hub.online/" },
+  pages: { directory: "pages-build", url: "https://www.ai-learning-hub.online/" },
   sites: { directory: "build", url: "https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/" },
 };
 

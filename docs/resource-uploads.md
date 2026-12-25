@@ -25,17 +25,17 @@ People on that network can open `http://192.168.1.20:5180/en/resources/` while t
 
 ## Connect a static deployment
 
-Run the API on a Node.js host with persistent storage. The following example lets the GitHub Pages and ChatGPT Sites frontends use the same library.
+Run the API on a Node.js host with persistent storage. The following example lets the Vercel and ChatGPT Sites frontends use the same library.
 
 ```bash
 RESOURCE_UPLOAD_DIR=/var/lib/ai-roadmap \
-RESOURCE_UPLOAD_ORIGINS=https://ai-learning-hub.online,https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site \
+RESOURCE_UPLOAD_ORIGINS=https://www.ai-learning-hub.online,https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site \
 PORT=5180 npm run uploads
 ```
 
 1. Grant the service account write access to `RESOURCE_UPLOAD_DIR` and back up the database regularly. The service listens on `127.0.0.1` by default. Set `HOST` to change the bind address.
 2. Route `/api/resources` and its subpaths to the service over HTTPS. Allow request bodies of at least 26 MiB for multipart uploads. Disable proxy buffering on `/api/resources/events` so browsers receive updates promptly. The client also polls if the event stream is unavailable.
-3. Set the GitHub Actions repository variable `RESOURCE_API_URL` to the full API endpoint, for example `https://files.example.org/api/resources`. Run the [Build workflow](../.github/workflows/build.yml) again. For a same-origin API, use `/api/resources`.
+3. In Vercel, set the production environment variable `RESOURCE_API_URL` to the full API endpoint, for example `https://files.example.org/api/resources`, and redeploy. For GitHub Pages, set the same repository variable and run the [Build workflow](../.github/workflows/build.yml) again.
 4. For ChatGPT Sites, supply the same value when building and redeploy the resulting `build/` directory.
 
 ```bash

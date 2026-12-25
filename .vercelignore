@@ -1,0 +1,6 @@
+.env
+.env.*
+.data/
+pages-build/
+build/
+/*.pdf

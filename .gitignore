@@ -2,6 +2,7 @@
 /pages-build/
 /build/
 /node_modules/
+/.vercel/
 
 # Dữ liệu và cấu hình riêng trên máy
 /.data/

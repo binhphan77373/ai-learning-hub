@@ -99,14 +99,14 @@ Run these commands from the project root after installing dependencies.
 | `npm run lint` | ESLint checks on browser, server, build, and test code. |
 | `npm run format:check` | Prettier checks using [the project exclusions](../.prettierignore). Use `npm run format` to apply changes. |
 | `npm test` | Curriculum and course validation, templates, the server, and the upload API with temporary storage. |
-| `npm run build` | Static GitHub Pages output in `pages-build/`, with minified JavaScript and CSS. |
+| `npm run build` | Static output for Vercel and GitHub Pages in `pages-build/`, with minified JavaScript and CSS. |
 | `npm run check:build` | Internal links, redirects, canonical URLs, metadata, and the sitemap in `pages-build/`. |
 | `npm run check:browser` | Playwright navigation tests against the Pages build on mobile and desktop viewports. Set `CHROME_PATH` if Chrome is outside the default location. |
 | `npm run build:sites` | Static [ChatGPT Sites](../.openai/hosting.json) output in `build/` and the corresponding site checks. |
 
-Each build recreates its output directory. Git ignores both directories. The [Build workflow](../.github/workflows/build.yml) runs on push and supports manual runs. It deploys the default branch to [GitHub Pages](https://ai-learning-hub.online/en/) and produces a downloadable artifact for other branches. The [ChatGPT Sites deployment](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/en/) may require sign-in.
+Each build recreates its output directory. Git ignores both directories. The [Build workflow](../.github/workflows/build.yml) runs on push and supports manual runs. It deploys the default branch to GitHub Pages and produces a downloadable artifact for other branches. The [ChatGPT Sites deployment](https://lo-trinh-ai-thuc-hanh.easydingo8.chatgpt.site/en/) may require sign-in.
 
-The Pages site uses `ai-learning-hub.online` at the domain root. Manage the [custom domain in the Pages settings](https://github.com/binhphan77373/ai-learning-hub/settings/pages). GitHub Actions deployments [ignore a repository `CNAME` file](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). The apex A records point to GitHub Pages and the `www` CNAME points to `binhphan77373.github.io`.
+Vercel serves [the production site](https://www.ai-learning-hub.online/). The [Vercel configuration](../vercel.json) runs the build and link checks, then serves `pages-build/` with trailing slashes so relative links work on nested pages. In Vercel's [domain settings](https://vercel.com/docs/domains/working-with-domains/add-a-domain), connect `www.ai-learning-hub.online` to Production and redirect `ai-learning-hub.online` to it with HTTP 308. Manage the apex A record and `www` CNAME at Hostinger using the values displayed for this project.
 
 For another deployment, set `SITE_URL` for both build and verification so canonical URLs, language alternates, social previews, and the sitemap use the same base.
 
@@ -119,10 +119,10 @@ See [deployment defaults](../scripts/site/config.mjs) and [shared upload configu
 
 ### Submit the sitemap to Google
 
-Each build regenerates [sitemap.xml](https://ai-learning-hub.online/sitemap.xml) from the canonical Vietnamese and English routes. The [generator](../scripts/site/sitemap.mjs) uses the dates shown on AI Trends articles and the newest article date on each Trends index. Pages without a reliable update date omit `lastmod`. Run `npm run dev` to preview the [local sitemap](http://127.0.0.1:5173/sitemap.xml).
+Each build regenerates [sitemap.xml](https://www.ai-learning-hub.online/sitemap.xml) from the canonical Vietnamese and English routes. The [generator](../scripts/site/sitemap.mjs) uses the dates shown on AI Trends articles and the newest article date on each Trends index. Pages without a reliable update date omit `lastmod`. Run `npm run dev` to preview the [local sitemap](http://127.0.0.1:5173/sitemap.xml).
 
-The build advertises the sitemap in [robots.txt](https://ai-learning-hub.online/robots.txt) at the domain root. Use Search Console to monitor crawling and indexing on the custom domain.
+The build advertises the sitemap in [robots.txt](https://www.ai-learning-hub.online/robots.txt) at the domain root. Use Search Console to monitor crawling and indexing on the custom domain.
 
-1. In [Google Search Console](https://search.google.com/search-console/welcome), select or add the URL-prefix property `https://ai-learning-hub.online/`. This covers both languages.
+1. In [Google Search Console](https://search.google.com/search-console/welcome), select or add the URL-prefix property `https://www.ai-learning-hub.online/`. This covers both languages.
 2. If Google asks for [ownership verification](https://support.google.com/webmasters/answer/9008080), choose **HTML file**. Save the downloaded file unchanged in [`public/`](../public/) and deploy it. Check that the exact URL Google supplied opens the file, then click **Verify**. Keep the file in the repository for future checks.
-3. Open the [Sitemaps report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fai-learning-hub.online%2F). Enter `sitemap.xml` after the property prefix and click **Submit**. Check the report for the last read date and any errors.
+3. Open the [Sitemaps report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fwww.ai-learning-hub.online%2F). Enter `sitemap.xml` after the property prefix and click **Submit**. Check the report for the last read date and any errors.
