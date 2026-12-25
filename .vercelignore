@@ -1,6 +1,7 @@
 .env
 .env.*
 .data/
+.neon
 pages-build/
 build/
 /*.pdf

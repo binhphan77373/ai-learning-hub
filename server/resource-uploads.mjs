@@ -1,4 +1,4 @@
-import { isUtf8 } from "node:buffer";
+import { validContent } from "./document-content.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
@@ -22,14 +22,6 @@ export function uploadOrigins() {
     if (!["http:", "https:"].includes(url.protocol)) throw new Error("Nguồn tải lên cần dùng HTTP hoặc HTTPS.");
     return url.origin;
   });
-}
-
-function validContent(bytes, extension) {
-  if (extension === "pdf") {
-    return bytes.subarray(0, 5).toString() === "%PDF-" && bytes.subarray(-1024).includes("%%EOF");
-  }
-  if (extension !== "txt" && extension !== "md") return false;
-  return !bytes.includes(0) && isUtf8(bytes) && bytes.toString().trim().length > 0;
 }
 
 async function readUpload(request, tracks) {

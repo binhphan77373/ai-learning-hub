@@ -6,6 +6,7 @@
 
 # Dữ liệu và cấu hình riêng trên máy
 /.data/
+.neon
 .env
 .env.*
 !.env.example

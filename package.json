@@ -21,7 +21,9 @@
     "check:browser": "node --test tests/navigation.test.mjs",
     "translate:en": "node scripts/content/translate-catalog.mjs",
     "import:engineering": "node scripts/content/import-engineering.mjs",
-    "pack:engineering": "python3 scripts/content/pack-engineering.py"
+    "pack:engineering": "python3 scripts/content/pack-engineering.py",
+    "neon:migrate": "node --env-file-if-exists=.env.local server/neon/migrate.mjs",
+    "check:neon": "node --env-file-if-exists=.env.local tests/neon.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -35,7 +37,15 @@
     "prettier": "3.10.3"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@neon/auth": "^0.9.0",
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32",
+    "@neon/functions": "^0.12.0",
+    "@neon/realtime": "^0.3.0",
     "es-module-lexer": "2.3.2",
-    "parse5": "7.3.0"
+    "jose": "^6.3.1",
+    "parse5": "7.3.0",
+    "pg": "^8.23.1"
   }
 }
