@@ -59,7 +59,8 @@
   color: var(--muted);
 }
 .js.has-query .board[aria-busy="true"] {
-  min-height: 65vh;
+  align-content: start;
+  min-height: 100vh;
 }
 :root:not(.js) .board :is(.filters, .spreadsheet-actions, .sidebar) {
   display: none;

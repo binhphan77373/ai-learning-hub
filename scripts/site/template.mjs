@@ -1,11 +1,13 @@
 import { defaultTreeAdapter as tree, parse, parseFragment, serialize } from "parse5";
 import { escapeHtml } from "../../src/scripts/core/model.js";
 import { interactiveViews, localizedSection } from "../../src/scripts/core/routes.js";
+import { preloadStudy, studyKeys } from "../../src/scripts/engineering/engineering.js";
 import { positionMenu, showStaticView, viewAssets } from "../../src/scripts/ui/navigation.js";
 import { liveMesh, meshMotion } from "../../src/scripts/ui/wave-mesh.js";
 import { modulePreloads, pathHref } from "./assets.mjs";
 import { englishRoutes, languages } from "./catalog.mjs";
 import { pageContent } from "./content.mjs";
+import { studyLibrary } from "./engineering.mjs";
 
 const earlyNavigation = `
       // CSS giữ chỗ cho các điều khiển chờ JavaScript để bố cục không bị đẩy khi chúng hiện ra.
@@ -120,13 +122,15 @@ function compileView(template, { english, model, assets, messages, translateMark
 
 // minifyScript chỉ được truyền khi build. Máy chủ cục bộ giữ nguyên mã để dễ đọc khi gỡ lỗi.
 export function prepareTemplate(template, language, scriptsPath, stylesheet, { minifyScript = (code) => code } = {}) {
-  const { english } = language;
+  const { english, model, engineeringSource } = language;
   const root = english ? "../" : "";
   const views = new Map();
+  const study = [studyKeys, studyLibrary(model), engineeringSource.revision.slice(0, 12)];
   return {
     stylesheet: root + stylesheet,
     runtime: root + scriptsPath,
     earlyNavigation: `<script>${minifyScript(earlyNavigation)}</script>`,
+    earlyStudy: `<script>${minifyScript(`(${preloadStudy})(...${JSON.stringify(study)})`)}</script>`,
     menuPosition: `<script>${minifyScript(`(${positionMenu})(document.getElementById("main-nav"), true)`)}</script>`,
     staticView: escapeHtml(minifyScript(`(${showStaticView})()`)),
     forView(view, mode, hasSection) {
@@ -218,7 +222,7 @@ export function renderPage(
     lang,
     base,
     stylesheet: template.stylesheet,
-    "early-navigation": template.earlyNavigation,
+    "early-navigation": template.earlyNavigation + (route.view === "engineering" ? template.earlyStudy : ""),
     "menu-position": `${template.menuPosition}
     <script type="module" async src="${template.runtime}ui/wave-mesh.js" onerror="document.documentElement.classList.remove('mesh-live')"></script>`,
     "other-lang": other,

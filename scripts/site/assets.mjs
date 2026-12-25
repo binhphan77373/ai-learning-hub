@@ -70,8 +70,10 @@ export function readScriptGraph(modules = runtimeSources()) {
 export function modulePreloads(scriptGraph, { view, english, loadsView, loadsKnowledge }) {
   const entries = ["app.js"];
   if (view === "paths") entries.push("planning/paths.js");
-  if (loadsView) entries.push(viewModules[view].file, "core/locale.js");
-  if (loadsView && view !== "engineering") entries.push("ui/icons.js");
+  if (loadsView) {
+    const helper = view === "engineering" ? "engineering/engineering-reader.js" : "ui/icons.js";
+    entries.push(viewModules[view].file, "core/locale.js", helper);
+  }
   if (loadsKnowledge) entries.push("guides/guide-controls.js", "core/locale.js");
   const files = new Set();
   const visit = (file) => {

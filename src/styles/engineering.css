@@ -335,6 +335,17 @@ body[data-view="engineering"] > .roadmap-pet {
   max-width: 1056px;
   margin-inline: auto;
 }
+/* Mở thẳng một bài: ẩn mục lục và giữ chỗ cho bài trong lúc tải để bố cục không bị đẩy. */
+.js.study-pending #ae-overview {
+  display: none;
+}
+.js.study-pending #ae-reader {
+  display: block !important;
+}
+.js.study-pending #ae-reader,
+#ae-reader[aria-busy="true"] {
+  min-height: 100vh;
+}
 .study-top,
 .study-paper {
   border: 1px solid var(--line);
@@ -352,6 +363,9 @@ body[data-view="engineering"] > .roadmap-pet {
   color: var(--blue-strong);
   margin-block: 10px;
   max-width: 36ch;
+}
+#study-title:focus {
+  outline: none;
 }
 .study-top p {
   margin: 8px 0;

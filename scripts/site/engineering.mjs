@@ -27,6 +27,9 @@ export function engineeringCourse(source, phases, english) {
   });
 }
 
+export const studyLibrary = ({ english, sourceUrl }) =>
+  sourceUrl(english ? "assets/docs/engineering/" : "assets/docs/engineering-vi/");
+
 export function renderEngineering(model, course, source) {
   const { esc, t, html, href, icon, sourceUrl, moduleById, projectById } = model;
   const { repo, revision } = source;
@@ -132,5 +135,5 @@ export function renderEngineering(model, course, source) {
   <div id="ae-phases">${phaseList}</div>
   <p class="empty" id="ae-empty" hidden>Không tìm thấy bài học phù hợp. Thử từ khóa khác hoặc xóa bộ lọc.</p>
   </div>
-  <div id="ae-reader" hidden data-library="${sourceUrl(model.english ? "assets/docs/engineering/" : "assets/docs/engineering-vi/")}" data-revision="${revision}" data-repo="${repo}"></div>`;
+  <div id="ae-reader" hidden data-library="${studyLibrary(model)}" data-revision="${revision}" data-repo="${repo}">${word("Đang tải…", "Loading…")}</div>`;
 }

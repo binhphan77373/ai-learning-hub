@@ -52,6 +52,25 @@ function initLab({ t, english }, $) {
   draw();
 }
 
+export const studyKeys = ["study", "lesson", "quiz", "track", "exercise", "work", "step"];
+
+// template.mjs chèn hàm này vào <head>. Khi mở thẳng một bài, mục lục được ẩn trước lần vẽ đầu và dữ liệu
+// tải song song với JavaScript. URL phải trùng với fetchRecord trong engineering-reader.js.
+export function preloadStudy(keys, library, version) {
+  const params = new URLSearchParams(location.search);
+  if (!keys.some((key) => params.has(key))) return;
+  document.documentElement.classList.add("study-pending");
+  const lesson = params.get("lesson");
+  for (const name of /^AE\d{4}$/.test(lesson) ? ["library", lesson] : ["library"]) {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "fetch";
+    link.crossOrigin = "anonymous";
+    link.href = `${library}${name}.json?v=${version}`;
+    document.head.append(link);
+  }
+}
+
 const storageKey = "lo-trinh-ai:ai-engineering:v1";
 export function initEngineering(locale, { $ }) {
   const { t } = locale;
@@ -215,13 +234,13 @@ export function initEngineering(locale, { $ }) {
     }
   }
   loadScores();
-  const studyKeys = ["study", "lesson", "quiz", "track", "exercise", "work", "step"];
   let request;
   let lastLink;
   async function showPage() {
     request?.abort();
     const params = readFilterQuery();
     const active = studyKeys.some((key) => params.has(key));
+    document.documentElement.classList.remove("study-pending");
     overview.hidden = active;
     reader.hidden = !active;
     if (!active) {

@@ -742,6 +742,59 @@ test("Danh sách giai đoạn AI Engineering giữ nguyên vị trí khi công c
   assert.ok(Math.abs((await phases.boundingBox()).y - before.y) < 1);
 });
 
+test("Bảng học phần giữ nguyên vị trí khi kết quả lọc tải xong", async (t) => {
+  const page = await openPage(t, 390);
+  const release = await delayResource(page, "**/assets/content/references-*.js");
+  const main = page.locator(".board-main");
+  let before;
+  try {
+    await page.goto(root + "bang-hoc/?track=ml", { waitUntil: "commit" });
+    await page.waitForSelector(".board [data-view-loading]");
+    before = await main.boundingBox();
+    assert.ok((await page.locator(".footer").boundingBox()).y >= page.viewportSize().height);
+  } finally {
+    release();
+  }
+  await page.waitForSelector(".board:not([aria-busy])");
+  assert.ok(Math.abs((await main.boundingBox()).y - before.y) < 1);
+});
+
+test("Mở thẳng một bài không hiện mục lục và chỉ tải dữ liệu một lần", async (t) => {
+  const page = await openPage(t, 390);
+  const records = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith(".json")) records.push(pathname.split("/").at(-1));
+  });
+  const release = await delayResource(page, "**/runtime/*/engineering/engineering.js");
+  try {
+    await page.goto(root + "en/ai-engineering/?lesson=AE1904", { waitUntil: "commit" });
+    await page.waitForSelector("#ae-reader");
+    assert.equal(await page.innerText("#ae-reader"), "Loading…");
+    assert.ok(await page.locator("#ae-overview").isHidden());
+  } finally {
+    release();
+  }
+  const title = page.locator("#study-title:focus");
+  await title.waitFor();
+  assert.equal(await title.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+  assert.deepEqual(records.sort(), ["AE1904.json", "library.json"]);
+});
+
+test("Mở thẳng một bài vẫn có mục lục khi JavaScript không tải được", async (t) => {
+  const page = await openPage(t, 390);
+  for (const file of ["app.js", "engineering/engineering.js"]) {
+    const pattern = "**/runtime/*/" + file;
+    const offline = (route) => route.abort("internetdisconnected");
+    await page.route(pattern, offline);
+    await page.goto(root + "ai-engineering/?lesson=AE1904");
+    await page.waitForSelector("#page-status");
+    assert.ok(await page.locator("#ae-overview").isVisible(), file);
+    assert.ok(await page.locator("#ae-reader").isHidden(), file);
+    await page.unroute(pattern, offline);
+  }
+});
+
 test("Liên kết đến kho dự án đặt tiêu đề nhóm dưới thanh menu", async (t) => {
   const page = await openPage(t, 390);
   await page.goto(root + "du-an/");
