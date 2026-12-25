@@ -144,7 +144,7 @@ for (const english of [false, true]) {
   const readingPdf = `href="${english ? "../" : ""}${pdfPath}"`;
   const resourcesPage = readPage("tai-lieu/");
   assert.ok(resourcesPage.includes('id="resource-upload"'));
-  assert.ok(resourcesPage.includes(english ? "Upload a resource" : "Tải tài liệu lên"));
+  assert.ok(resourcesPage.includes(english ? "Add a resource" : "Thêm tài liệu"));
   assert.ok(resourcesPage.includes(english ? "No file selected" : "Chưa chọn tệp"));
   assert.ok(resourcesPage.includes(english ? "Community" : "Cộng đồng"));
   assert.ok(resourcesPage.includes('id="resource-sort"'));

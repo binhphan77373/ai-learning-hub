@@ -27,9 +27,18 @@ async function library(t, options = {}) {
     rmSync(directory, { recursive: true, force: true });
   });
   const url = `http://127.0.0.1:${server.address().port}/api/resources`;
-  const post = ({ bytes = text, file = "notes.md", name = "Học máy", track = "ml", note = "", from = origin } = {}) => {
+  const post = ({
+    link,
+    bytes = text,
+    file = "notes.md",
+    name = "Học máy",
+    track = "ml",
+    note = "",
+    from = origin,
+  } = {}) => {
     const body = new FormData();
-    body.set("file", new Blob([bytes]), file);
+    if (link) body.set("url", link);
+    else body.set("file", new Blob([bytes]), file);
     body.set("name", name);
     body.set("note", note);
     body.set("track", track);
@@ -122,8 +131,8 @@ async function hostedLibrary(t) {
   const query = async (sql, values) => {
     if (sql.startsWith("DELETE")) table.rows = table.rows.filter(({ id }) => !values[0].includes(id));
     if (sql.startsWith("INSERT")) {
-      const [id, name, note, track, extension, size, uploadedAt] = values;
-      table.rows = [{ id, name, note, track, extension, size, uploadedAt: Number(uploadedAt) }, ...table.rows];
+      const [id, name, note, track, extension, size, url, uploadedAt] = values;
+      table.rows = [{ id, name, note, track, extension, size, url, uploadedAt: Number(uploadedAt) }, ...table.rows];
     }
     return { rows: table.rows };
   };
@@ -138,6 +147,7 @@ async function hostedLibrary(t) {
   });
   const get = (path = "", headers = {}, method = "GET") => handler(new Request(url + path, { method, headers }));
   const post = async ({
+    link,
     bytes = text,
     file = "notes.md",
     name = "Học máy",
@@ -146,7 +156,8 @@ async function hostedLibrary(t) {
     headers,
   } = {}) => {
     const form = new FormData();
-    form.set("file", new Blob([bytes]), file);
+    if (link) form.set("url", link);
+    else form.set("file", new Blob([bytes]), file);
     form.set("name", name);
     form.set("track", track);
     const encoded = new Response(form);
@@ -214,6 +225,34 @@ test("both libraries open a file as a PDF or plain text, never as a web page", a
   }
 });
 
+test("both libraries publish a link once and refuse unsafe addresses", async (t) => {
+  const local = await library(t);
+  const hosted = await hostedLibrary(t);
+  for (const { post, get } of [
+    { post: local.post, get: (path) => fetch(local.url + path) },
+    { post: hosted.post, get: (path) => hosted.get(path.slice(1)) },
+  ]) {
+    const published = await post({ link: " arxiv.org/abs/1706.03762 " });
+    assert.equal(published.status, 201);
+    const item = await published.json();
+    assert.equal(item.url, "https://arxiv.org/abs/1706.03762");
+    assert.deepEqual(await (await get("")).json(), [item]);
+    assert.equal((await post({ link: item.url, name: "Tên khác" })).status, 409);
+    // There is no file to open or download.
+    assert.equal((await get("/" + item.id)).status, 404);
+    for (const link of [
+      "javascript:alert(1)",
+      "https://user:password@example.com/",
+      "http://localhost/",
+      "http://192.168.1.1/",
+      "https://example.com/" + "a".repeat(1000),
+      "hai từ",
+    ])
+      assert.equal((await post({ link })).status, 400, link);
+  }
+  assert.deepEqual([...hosted.objects.keys()], ["index.json"]);
+});
+
 test("hosted library: reject bad requests before using the database or storage", async (t) => {
   const { get, post, connect, send } = await hostedLibrary(t);
   assert.equal((await get("", { Origin: "https://other.example" })).status, 403);
@@ -250,14 +289,16 @@ test("hosted library: duplicates and shared limits store nothing", async (t) => 
   assert.deepEqual(objects, stored);
 });
 
-test("hosted library: the owner can remove files, and a failed upload is undone", async (t) => {
+test("hosted library: the owner can remove entries, and a failed upload is undone", async (t) => {
   const { get, post, release, remove, send } = await hostedLibrary(t);
   const ids = (rows) => rows.map(({ id }) => id);
   const listed = async () => ids(await (await get()).json());
   const spam = await (await post({ bytes: "spam" })).json();
+  const ad = await (await post({ link: "ads.example" })).json();
   const kept = await (await post()).json();
-  assert.deepEqual(await listed(), [kept.id, spam.id]);
-  assert.deepEqual(ids(await remove([spam.id])), [spam.id]);
+  assert.deepEqual(await listed(), [kept.id, ad.id, spam.id]);
+  // The owner copies either kind of address from the page.
+  assert.deepEqual(ids(await remove([`https://api.example/${spam.id}?view`, ad.url])), [ad.id, spam.id]);
   assert.deepEqual(await listed(), [kept.id]);
   assert.equal((await get(spam.id)).status, 404);
 

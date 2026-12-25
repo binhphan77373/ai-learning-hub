@@ -1,15 +1,15 @@
 # Shared resource library
 
-[AI Learning Hub](../README.md) includes a curated library in every build. Anyone can add a file with **Upload a resource**, without an account, and both the English and Vietnamese pages show it. The production site stores uploads on [Neon](neon.md). This guide covers the Node.js service that `npm run dev` and `npm start` use instead. It keeps a separate library in SQLite, so files you upload locally never appear on the production site.
+[AI Learning Hub](../README.md) includes a curated library in every build. Anyone can add a file or a link with **Add a resource**, without an account, and both the English and Vietnamese pages show it. The production site stores uploads on [Neon](neon.md). This guide covers the Node.js service that `npm run dev` and `npm start` use instead. It keeps a separate library in SQLite, so anything you add locally never appears on the production site.
 
-**Files become public immediately.** Anyone with access to the library can view and download them. There is no login, moderation queue, or malware scanner. Only publish material you have permission to share, and leave out private information.
+**Files and links become public immediately.** Anyone with access to the library can open them. There is no login, moderation queue, or malware scanner. Only publish material you have permission to share, and leave out private information.
 
 ## Try it locally
 
 1. Follow the [local setup instructions](development.md) and run `npm run dev`.
 2. Open [English Resources](http://127.0.0.1:5173/en/resources/) and [Vietnamese Resources](http://127.0.0.1:5173/tai-lieu/) in separate windows.
-3. Choose **Upload a resource**, select a PDF, UTF-8 text file (`.txt`), or Markdown file (`.md`) up to 10 MB, review the title, and select **Publish**.
-4. Select **Resource origin → Community**. The same file appears in both languages with its original title and description. **View resource** opens it in a new tab, and **Download** saves it.
+3. Choose **Add a resource**. Select a PDF, UTF-8 text file (`.txt`), or Markdown file (`.md`) up to 10 MB, or paste a link. Enter or review the title, and select **Publish**.
+4. Select **Resource origin → Community**. The same entry appears in both languages with its original title and description. **View resource** opens a file in a new tab, and **Download** saves it. A link shows the site it leads to and opens with **Open resource**.
 
 The server stores file contents and metadata together in `.data/resources.sqlite`. The repository ignores this directory. Run `npm run check:uploads` to test the API against temporary storage.
 
@@ -49,10 +49,10 @@ If you leave `RESOURCE_API_URL` unset, the static site shows the curated library
 | Limit | Default |
 | --- | --- |
 | File size | 10 MiB, less 16 KiB for the form fields |
-| Storage | 2,000 files or 1 GiB of file data, whichever comes first |
+| Storage | 2,000 entries or 1 GiB of file data, whichever comes first |
 | Upload attempts | 10 per connection address in 10 minutes |
 | Concurrent uploads | 3 across the service |
 
-The [API](../server/resource-uploads.mjs) checks basic file structure and rejects duplicate content. The browser origin list controls which origins may submit uploads. It does not authenticate individual users. Clients behind a reverse proxy may share the same rate limit.
+The [API](../server/resource-uploads.mjs) checks basic file structure, accepts only `http` and `https` links to named sites, and rejects duplicate content. The browser origin list controls which origins may submit uploads. It does not authenticate individual users. Clients behind a reverse proxy may share the same rate limit.
 
-Before opening uploads to the public, plan for file scanning, per-user limits, and a takedown process. To remove a file, back up the database, verify the file ID in its download URL, and remove the matching row from the `uploads` table by `id`.
+Before opening uploads to the public, plan for file scanning, per-user limits, and a takedown process. To remove an entry, back up the database, find its row in the `uploads` table by the file ID in its download URL or by the link in `metadata`, and delete that row.

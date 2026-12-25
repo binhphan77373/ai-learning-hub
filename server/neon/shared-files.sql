@@ -9,4 +9,11 @@ CREATE TABLE IF NOT EXISTS public.shared_files (
   size integer NOT NULL CHECK (size BETWEEN 1 AND 10485760),
   uploaded_at timestamptz NOT NULL
 );
+-- An entry is either a file, with its type and size, or a link to another site.
+ALTER TABLE public.shared_files
+  ALTER COLUMN extension DROP NOT NULL,
+  ALTER COLUMN size DROP NOT NULL,
+  ADD COLUMN IF NOT EXISTS url text CHECK (
+    char_length(url) <= 1000 AND num_nonnulls(url, extension) = 1 AND num_nonnulls(url, size) = 1
+  );
 REVOKE ALL ON public.shared_files FROM PUBLIC;

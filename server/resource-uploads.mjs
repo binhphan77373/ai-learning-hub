@@ -90,9 +90,11 @@ export function createResourceApi({
     const match = path.match(/^\/api\/resources\/([a-f0-9]{64})$/);
     if (request.method === "GET" && match) {
       const row = download.get(match[1]);
-      if (!row) return finish(404);
+      const item = row && JSON.parse(row.metadata);
+      // A link has no file here.
+      if (!item || item.url) return finish(404);
       const view = new URLSearchParams(query).has("view");
-      const { type, disposition } = fileHeaders(JSON.parse(row.metadata), view);
+      const { type, disposition } = fileHeaders(item, view);
       response.setHeader("Content-Type", type);
       response.setHeader("Content-Length", row.body.length);
       response.setHeader("Content-Disposition", disposition);

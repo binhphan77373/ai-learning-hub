@@ -1,7 +1,7 @@
 import { isUtf8 } from "node:buffer";
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
-import { maxFileSize } from "../src/scripts/library/resource-uploads.js";
+import { maxFileSize, webAddress } from "../src/scripts/library/resource-uploads.js";
 
 // The local SQLite service and the Neon Function accept the same uploads.
 export const maxRequestSize = maxFileSize + 16 * 1024;
@@ -18,29 +18,31 @@ function validContent(bytes, extension) {
 export async function readUpload(body, contentType, isTrack) {
   const form = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
   const file = form.get("file");
+  const link = form.get("url");
   const name = form.get("name")?.trim();
   const note = form.get("note")?.trim() || "";
   const track = form.get("track") || "";
-  if (
-    !(file instanceof File) ||
-    !file.size ||
-    !name ||
-    name.length > 140 ||
-    note.length > 400 ||
-    (name + note).includes("\0") ||
-    (track && !isTrack(track))
-  )
+  if (!name || name.length > 140 || note.length > 400 || (name + note).includes("\0") || (track && !isTrack(track)))
     return { error: 400 };
-  if (file.size > maxFileSize) return { error: 413 };
-  const extension = extname(file.name).slice(1).toLowerCase();
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (!validContent(bytes, extension)) return { error: 415 };
+  let bytes;
+  let content;
+  if (link) {
+    const url = webAddress(link);
+    if (!url) return { error: 400 };
+    bytes = Buffer.from(url);
+    content = { url };
+  } else {
+    if (!(file instanceof File) || !file.size) return { error: 400 };
+    if (file.size > maxFileSize) return { error: 413 };
+    const extension = extname(file.name).slice(1).toLowerCase();
+    bytes = Buffer.from(await file.arrayBuffer());
+    if (!validContent(bytes, extension)) return { error: 415 };
+    content = { extension, size: file.size };
+  }
+  // The same file or link always gets the same ID, so it can only be published once.
   const id = createHash("sha256").update(bytes).digest("hex");
   const uploadedAt = Date.now();
-  return {
-    bytes,
-    item: { id, name, note, track, extension, size: file.size, uploadedAt, addedOn: calendar.format(uploadedAt) },
-  };
+  return { bytes, item: { id, name, note, track, ...content, uploadedAt, addedOn: calendar.format(uploadedAt) } };
 }
 
 // Uploads come from strangers. A browser may show one as a PDF or plain text, but never run it as a web page.

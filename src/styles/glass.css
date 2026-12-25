@@ -114,7 +114,7 @@
     .not-found-search input,
     .search-option,
     .search-filters button,
-    :where(#upload-form) input[type="text"],
+    :where(#upload-form) input:not([type="file"]),
     :where(#upload-form) textarea,
     .guide-aside > nav,
     .guide-aside > section,
@@ -572,7 +572,7 @@
   }
   /* Dùng chung mặt kính cho ô tìm kiếm và bộ chọn, kể cả trong hộp thoại. */
   :is(.select-field, .search-field, .search-box, .study-filters input, .not-found-search input),
-  #upload-form input[type="text"],
+  #upload-form input:not([type="file"]),
   #upload-form textarea {
     --light-size: 110px 58px;
     --light-color: #c5f3ffad;
@@ -587,7 +587,7 @@
     padding-inline: 10px;
   }
   :is(.select-field, .search-field, .search-box, .study-filters input):is(:hover, :focus-within):not(:has(:disabled)),
-  #upload-form :is(input[type="text"], textarea):is(:hover, :focus) {
+  #upload-form :is(input:not([type="file"]), textarea):is(:hover, :focus) {
     border-color: var(--blue-focus);
     box-shadow:
       var(--glass-edge),

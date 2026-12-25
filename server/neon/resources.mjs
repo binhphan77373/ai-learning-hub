@@ -6,7 +6,7 @@ import { fileHeaders, maxRequestSize, readUpload } from "../document-content.mjs
 
 const site = "https://www.ai-learning-hub.online";
 // Uploads need no account, and a Function has no client address it can trust. These caps cover all visitors together.
-const maxFiles = 2000;
+const maxEntries = 2000;
 const maxBytes = 1024 ** 3;
 const maxHourly = 60;
 // Each upload is held in memory while it is checked.
@@ -43,7 +43,7 @@ async function change(work) {
     await db.query("BEGIN");
     await db.query("LOCK TABLE public.shared_files IN EXCLUSIVE MODE");
     const { rows } = await db.query(
-      `SELECT id, name, note, track, extension, size,
+      `SELECT id, name, note, track, extension, size, url,
               round(extract(epoch FROM uploaded_at) * 1000)::float8 AS "uploadedAt",
               to_char(uploaded_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS "addedOn"
        FROM public.shared_files ORDER BY uploaded_at DESC, id`,
@@ -59,13 +59,18 @@ async function change(work) {
   }
 }
 
+// Every address of a file contains its ID. A link entry goes by its own address.
+export const matches = ({ id, url }, link) => link === url || link.includes(id);
+
 // `npm run neon:remove` calls this with the owner's credentials. No request reaches it.
-export function remove(ids) {
+export function remove(links) {
   return change(async (db, rows) => {
+    const removed = rows.filter((row) => links.some((link) => matches(row, link)));
+    const ids = removed.map(({ id }) => id);
     await db.query("DELETE FROM public.shared_files WHERE id = ANY($1)", [ids]);
-    await writeIndex(rows.filter(({ id }) => !ids.includes(id)));
+    await writeIndex(rows.filter((row) => !removed.includes(row)));
     await Promise.all(ids.map((id) => storage.send(new DeleteObjectCommand(object(id)))));
-    return rows.filter(({ id }) => ids.includes(id));
+    return removed;
   });
 }
 
@@ -78,11 +83,12 @@ async function list(request) {
 }
 
 const day = 24 * 3600;
-async function link(id, view) {
+async function fileLink(id, view) {
   const { body } = await readIndex();
-  const file = JSON.parse(body).find((row) => row.id === id);
-  if (!file) return empty(404);
-  const { type, disposition } = fileHeaders(file, view);
+  const item = JSON.parse(body).find((row) => row.id === id);
+  // A link entry has no file here.
+  if (!item || item.url) return empty(404);
+  const { type, disposition } = fileHeaders(item, view);
   // The browser takes the file straight from the bucket, so its traffic counts once and a broken download can resume.
   // A signed link can last a week at most. Until then a tab left open can reload. Opening the file again within a day
   // reuses the link, and with it the browser's own copy.
@@ -100,17 +106,19 @@ async function publish(request, type) {
   const isTrack = (id) => /^[a-z]{1,20}$/.test(id);
   const { error, item, bytes } = await readUpload(request.body, type, isTrack).catch(() => ({ error: 400 }));
   if (error) return empty(error);
-  const { id, name, note, track, extension, size, uploadedAt } = item;
+  const { id, name, note, track, extension, size, url, uploadedAt } = item;
   return change(async (db, rows) => {
     if (rows.some((row) => row.id === id)) return empty(409);
     if (rows.filter((row) => row.uploadedAt > uploadedAt - 3_600_000).length >= maxHourly) return empty(429);
-    const used = rows.reduce((total, row) => total + row.size, 0);
-    if (rows.length >= maxFiles || used + size > maxBytes) return empty(507);
-    await storage.send(new PutObjectCommand({ ...object(id), Body: bytes, ContentType: "application/octet-stream" }));
+    const used = rows.reduce((total, row) => total + (row.size ?? 0), 0);
+    if (rows.length >= maxEntries || used + bytes.length > maxBytes) return empty(507);
+    if (!url) {
+      await storage.send(new PutObjectCommand({ ...object(id), Body: bytes, ContentType: "application/octet-stream" }));
+    }
     await db.query(
-      `INSERT INTO public.shared_files (id, name, note, track, extension, size, uploaded_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [id, name, note, track, extension, size, new Date(uploadedAt)],
+      `INSERT INTO public.shared_files (id, name, note, track, extension, size, url, uploaded_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [id, name, note, track, extension, size, url, new Date(uploadedAt)],
     );
     await writeIndex([item, ...rows]);
     return Response.json(item, { status: 201 });
@@ -141,7 +149,7 @@ async function route(request, origin) {
   if (path === "/") return list(request);
   // An event stream would keep the Function running for every open tab. 204 tells EventSource not to reconnect.
   if (path === "/events") return empty(204);
-  return /^\/[0-9a-f]{64}$/.test(path) ? link(path.slice(1), searchParams.has("view")) : empty(404);
+  return /^\/[0-9a-f]{64}$/.test(path) ? fileLink(path.slice(1), searchParams.has("view")) : empty(404);
 }
 
 export default async function resources(request) {

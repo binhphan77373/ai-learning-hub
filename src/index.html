@@ -365,7 +365,7 @@
             </label>
             <button id="resource-upload" class="button primary" type="button" aria-haspopup="dialog"
               aria-controls="upload-dialog" data-api="{{resource-api}}" hidden>
-              <span data-icon="upload"></span>Tải tài liệu lên
+              <span data-icon="upload"></span>Thêm tài liệu
             </button>
           </div>
           <div class="resource-filter-options">
@@ -427,18 +427,19 @@
         </div>
         <dialog id="upload-dialog" aria-labelledby="upload-heading" aria-describedby="upload-public">
           <div class="dialog-bar">
-            <h2 id="upload-heading">Tải tài liệu lên</h2>
+            <h2 id="upload-heading">Thêm tài liệu</h2>
             <button class="icon-button" id="upload-close" type="button" aria-label="Đóng"><span data-icon="close"></span></button>
           </div>
           <form id="upload-form" class="dialog-content" method="post" enctype="multipart/form-data" novalidate>
             <p id="upload-public">Mọi người có thể xem và tải xuống ngay sau khi bạn đăng. Chỉ đăng tài liệu bạn có quyền chia sẻ và không chứa thông tin riêng tư.</p>
             <fieldset>
               <label class="upload-picker">
-                <input class="sr-only" name="file" type="file" accept=".pdf,.txt,.md" required aria-label="Chọn tệp" aria-describedby="upload-types" />
+                <input class="sr-only" name="file" type="file" accept=".pdf,.txt,.md" aria-label="Chọn tệp" aria-describedby="upload-types" />
                 <span class="button secondary">Chọn tệp</span>
                 <span id="upload-filename">Chưa chọn tệp</span>
               </label>
               <p id="upload-types">PDF, TXT hoặc Markdown (.md) · Tối đa 10 MB</p>
+              <label><span>Hoặc dán liên kết</span><input type="url" name="url" placeholder="https://" /></label>
               <label><span>Tên tài liệu</span><input type="text" name="name" maxlength="140" required /></label>
               <label>
                 <span>Chuyên ngành của tài liệu</span>

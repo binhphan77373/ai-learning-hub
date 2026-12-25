@@ -1,8 +1,11 @@
-// Takes files off the site: npm run neon:remove -- <any link to the file, or its ID>...
+// Takes entries off the site: npm run neon:remove -- <link>...
 // Without a link it only rebuilds the public list, for example after an edit in the SQL Editor.
-import { remove } from "./resources.mjs";
+import { matches, remove } from "./resources.mjs";
 
-const ids = process.argv.slice(2).map((link) => link.match(/[0-9a-f]{64}/)?.[0]);
-if (ids.includes(undefined)) throw new Error("Each link must contain a 64-character file ID.");
-for (const { name } of await remove(ids)) console.log("Removed", name);
+const links = process.argv.slice(2);
+const removed = await remove(links);
+for (const link of links) {
+  const entry = removed.find((row) => matches(row, link));
+  console.log(entry ? "Removed " + entry.name : "Not in the library: " + link);
+}
 console.log("The public list is up to date.");

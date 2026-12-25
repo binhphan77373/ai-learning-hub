@@ -1,4 +1,5 @@
-// Opt-in test of the deployed library: publish files as one visitor, open and download one as another, then remove them.
+// Opt-in test of the deployed library: publish files and a link as one visitor, open and download a file as another,
+// then remove them all.
 // Build the site with RESOURCE_API_URL set to the linked branch first. See docs/neon.md.
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
@@ -13,8 +14,9 @@ const { output, siteUrl } = buildTarget();
 const api = functionBaseUrl("resources");
 const title = "Kiểm tra " + randomUUID();
 const files = ["", " 1", " 2", " 3"].map((suffix) => Buffer.from(`# ${title}${suffix}\n`));
+const address = "https://example.com/" + randomUUID();
 // The ID is the content hash. Knowing it up front means a failed run still removes everything.
-const ids = files.map((bytes) => createHash("sha256").update(bytes).digest("hex"));
+const ids = [...files, address].map((content) => createHash("sha256").update(content).digest("hex"));
 const [first, ...others] = files;
 const errors = [];
 const html = await readFile(new URL("tai-lieu/index.html", output), "utf8");
@@ -73,19 +75,20 @@ try {
   console.log("PASS another visitor sees the file, opens it and downloads the same bytes");
   assert.deepEqual(errors, []);
 
-  const uploads = others.map((bytes) => {
+  const uploads = [...others, address].map((content) => {
     const body = new FormData();
-    body.set("file", new Blob([bytes]), "notes.md");
+    if (content === address) body.set("url", address);
+    else body.set("file", new Blob([content]), "notes.md");
     body.set("name", title);
     return fetch(api, { method: "POST", headers: { Origin: new URL(siteUrl).origin }, body });
   });
   for (const { status } of await Promise.all(uploads)) assert.equal(status, 201);
   assert.deepEqual(await listed(), ids);
-  console.log("PASS simultaneous uploads all reach the list");
+  console.log("PASS files and a link sent at the same time all reach the list");
 } finally {
   await browser.close();
   await remove(ids);
 }
 assert.deepEqual(await listed(), []);
 assert.equal((await fetch(`${api}/${ids[0]}`)).status, 404);
-console.log("PASS removed the test files");
+console.log("PASS removed the test entries");

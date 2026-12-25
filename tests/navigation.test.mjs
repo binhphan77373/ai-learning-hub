@@ -839,19 +839,18 @@ test("Lựa chọn trong Tài liệu được giữ khi dữ liệu tải xong",
   assert.equal(await page.inputValue("#resource-scope"), "featured");
 });
 
-test("Tải tài liệu lên bằng một nút và thấy tài liệu của người khác mà không cần tài khoản", async (t) => {
+test("Thêm tệp hoặc liên kết bằng một nút và thấy tài liệu của người khác mà không cần tài khoản", async (t) => {
   const page = await openPage(t, 1366);
   const api = "https://files.invalid";
   const files = [];
-  const share = (name) => {
+  const share = (name, content = { extension: "md", size: 9 }) => {
     const uploadedAt = Date.now();
     files.unshift({
       id: name,
       name,
       note: "",
       track: "ml",
-      extension: "md",
-      size: 9,
+      ...content,
       uploadedAt,
       addedOn: "2026-12-25",
     });
@@ -871,7 +870,11 @@ test("Tải tài liệu lên bằng một nút và thấy tài liệu của ngư
       ETag: `"${files.length}"`,
     };
     if (route.request().url().endsWith("/events")) return route.fulfill({ status: 204, headers });
-    if (route.request().method() === "POST") return route.fulfill({ status: 201, headers, json: share("Tệp của tôi") });
+    if (route.request().method() === "POST") {
+      const link = route.request().postData().includes("www.example.org/bai-bao");
+      const item = link ? share("Bài báo", { url: "https://www.example.org/bai-bao" }) : share("Tệp của tôi");
+      return route.fulfill({ status: 201, headers, json: item });
+    }
     lists++;
     return online ? route.fulfill({ headers, json: files }) : route.abort();
   });
@@ -903,6 +906,26 @@ test("Tải tài liệu lên bằng một nút và thấy tài liệu của ngư
       ["Tải xuống", file, ""],
     ],
   );
+
+  // Dán liên kết thì bỏ tệp vừa chọn cùng tên gợi ý từ tệp đó.
+  await page.click("#resource-upload");
+  await page.setInputFiles("#upload-form [name=file]", { name: "nham.md", mimeType: "", buffer: Buffer.from("# AI") });
+  const tryLink = async (address) => {
+    await page.fill("#upload-form [name=url]", address);
+    await page.click("#upload-submit");
+    return page.textContent("#upload-error");
+  };
+  assert.match(await tryLink("chưa phải liên kết"), /Liên kết chưa đúng/);
+  assert.equal(await page.textContent("#upload-filename"), "Chưa chọn tệp");
+  assert.equal(await page.inputValue("#upload-form [name=name]"), "");
+  assert.match(await tryLink("github.com/cathrynlavery/diagram-design"), /đã có trong thư viện/);
+  await page.fill("#upload-form [name=name]", "Bài báo");
+  await tryLink("www.example.org/bai-bao");
+  await first.filter({ hasText: "Bài báo" }).waitFor();
+  assert.match(await page.locator("#resource-cards .card-meta").first().textContent(), /^example\.org · /);
+  assert.deepEqual(await links.evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.href, node.rel])), [
+    ["Mở tài liệu", "https://www.example.org/bai-bao", "ugc nofollow noopener noreferrer"],
+  ]);
 
   share("Tệp của người khác");
   const returnToTab = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));

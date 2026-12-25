@@ -3,13 +3,25 @@ import { searchable } from "../search/search-utils.js";
 // Neon refuses request bodies over 10 MiB, and the other form fields need 16 KiB of that.
 export const maxFileSize = 10 * 1024 ** 2 - 16 * 1024;
 
+// Anyone can post a link, so accept only ordinary web addresses. People often leave out "https://".
+export function webAddress(text) {
+  try {
+    const address = text.trim();
+    const url = new URL(/^https?:/i.test(address) ? address : "https://" + address);
+    const ordinary = !url.username && !url.password && /\.[a-z][a-z\d-]*$/.test(url.hostname);
+    return ordinary && url.href.length <= 1000 ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function fileSize(bytes, english) {
   const megabytes = bytes >= 1024 ** 2;
   const size = megabytes ? bytes / 1024 ** 2 : Math.ceil(bytes / 1024);
   return size.toLocaleString(english ? "en" : "vi", { maximumFractionDigits: 1 }) + (megabytes ? " MB" : " KB");
 }
 
-export function initResourceUploads({ t, tracks, trackById, english }, $, update) {
+export function initResourceUploads({ t, tracks, trackById, resources, english }, $, update) {
   const open = $("#resource-upload");
   const api = open.dataset.api;
   const origin = $('#resource-origin option[value="community"]');
@@ -21,6 +33,7 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
   const dialog = $("#upload-dialog");
   const form = $("#upload-form");
   const file = form.elements.namedItem("file");
+  const link = form.elements.namedItem("url");
   const title = form.elements.namedItem("name");
   const track = form.elements.namedItem("track");
   const filename = $("#upload-filename");
@@ -31,11 +44,13 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
   const close = $("#upload-close");
   for (const { id, name } of tracks) track.add(new Option(name, id));
 
-  function asResource({ id, name, note, track, extension, size, addedOn, uploadedAt }) {
-    const info = [extension.toUpperCase(), fileSize(size, english), trackById.get(track)?.name]
-      .filter(Boolean)
-      .join(" · ");
-    const url = api + "/" + encodeURIComponent(id);
+  function asResource({ id, name, note, track, extension, size, url, addedOn, uploadedAt }) {
+    // Show where a stranger's link leads.
+    const content = url
+      ? [new URL(url).hostname.replace(/^www\./, "")]
+      : [extension.toUpperCase(), fileSize(size, english)];
+    const info = [...content, trackById.get(track)?.name].filter(Boolean).join(" · ");
+    const file = api + "/" + encodeURIComponent(id);
     return {
       id: "community-" + id,
       name,
@@ -46,8 +61,8 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
       info,
       origin: "Cộng đồng",
       kind: "Tài liệu",
-      url: url + "?view",
-      downloadUrl: url,
+      url: url || file + "?view",
+      downloadUrl: url ? "" : file,
       searchText: searchable([name, note, info, track, t("Tài liệu"), t("Cộng đồng")].join(" ")),
     };
   }
@@ -118,6 +133,10 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
   }, 3000);
 
   let suggestedName;
+  function suggestName(name) {
+    if (title.value.trim() && title.value !== suggestedName) return;
+    title.value = suggestedName = name.trim().slice(0, title.maxLength);
+  }
   open.addEventListener("click", () => {
     form.reset();
     error.textContent = "";
@@ -135,31 +154,38 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
 
   const tooLarge = t("Tệp vượt quá 10 MB. Hãy chọn tệp nhỏ hơn.");
   const unsupported = t("Hãy chọn tệp PDF hợp lệ hoặc tệp văn bản (.txt, .md) mã hóa UTF-8.");
+  const known = t("Tài liệu này đã có trong thư viện.");
   function fileError(selected) {
-    if (!selected) return t("Hãy chọn một tệp để tải lên.");
+    if (!selected) return t("Hãy chọn một tệp hoặc dán liên kết.");
     if (!selected.size) return t("Tệp trống. Hãy chọn tệp khác.");
     if (selected.size > maxFileSize) return tooLarge;
     if (!/\.(pdf|txt|md)$/i.test(selected.name)) return unsupported;
     return "";
   }
+  function linkError() {
+    const address = webAddress(link.value);
+    if (!address) return t("Liên kết chưa đúng hoặc quá dài. Ví dụ: https://arxiv.org/abs/1706.03762");
+    return resources.some(({ url }) => webAddress(url) === address) ? known : "";
+  }
+  // An entry is a file or a link, so choosing one clears the other.
   file.addEventListener("change", () => {
     const selected = file.files[0];
+    link.value = "";
     error.textContent = fileError(selected);
     filename.textContent = selected ? selected.name : t("Chưa chọn tệp");
-    if (!title.value.trim() || title.value === suggestedName) {
-      suggestedName =
-        selected?.name
-          .replace(/\.[^.]*$/, "")
-          .replace(/_/g, " ")
-          .trim()
-          .slice(0, title.maxLength) || "";
-      title.value = suggestedName;
-    }
+    suggestName(selected?.name.replace(/\.[^.]*$/, "").replace(/_/g, " ") ?? "");
+  });
+  link.addEventListener("input", () => {
+    error.textContent = "";
+    if (!file.value) return;
+    file.value = "";
+    filename.textContent = t("Chưa chọn tệp");
+    suggestName("");
   });
   const failures = {
-    400: t("Kiểm tra lại tên tài liệu, chuyên ngành và tệp đã chọn."),
+    400: t("Kiểm tra lại tên tài liệu, chuyên ngành và tệp hoặc liên kết."),
     403: t("Trang này chưa được phép đăng tài liệu."),
-    409: t("Tệp này đã có trong thư viện chung."),
+    409: known,
     413: tooLarge,
     415: unsupported,
     429: t("Có quá nhiều lượt tải lên. Vui lòng thử lại sau."),
@@ -172,8 +198,9 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
-    error.textContent = fileError(file.files[0]);
-    if (error.textContent) return file.focus();
+    const source = link.value.trim() ? link : file;
+    error.textContent = source === link ? linkError() : fileError(file.files[0]);
+    if (error.textContent) return source.focus();
     if (!title.value.trim()) {
       error.textContent = t("Hãy nhập tên tài liệu.");
       return title.focus();
@@ -193,7 +220,7 @@ export function initResourceUploads({ t, tracks, trackById, english }, $, update
       dialog.close();
       form.reset();
       status.classList.remove("is-error");
-      status.textContent = t("Đã đăng tài liệu. Mọi người đều có thể xem và tải xuống.");
+      status.textContent = t("Đã đăng tài liệu. Mọi người đều có thể xem.");
       update(entries, true);
       setTimeout(() => {
         if (!status.classList.contains("is-error")) status.textContent = "";

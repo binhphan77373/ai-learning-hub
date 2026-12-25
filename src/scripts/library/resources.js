@@ -70,7 +70,7 @@ export function renderResourceCards(model, page, notes) {
       const upload = source.origin === "Cộng đồng";
       const description = notes?.get(source.id)?.note || source.note;
       const link = (label, url, behavior) => `<a class="button secondary" href="${esc(sourceUrl(url))}" ${behavior}
-        rel="noopener noreferrer" aria-label="${esc(`${label} ${source.name}`)}">${esc(label)}</a>`;
+        rel="${upload ? "ugc nofollow " : ""}noopener noreferrer" aria-label="${esc(`${label} ${source.name}`)}">${esc(label)}</a>`;
       return `<article class="card">
       <div class="resource-tags">
         <span class="source-tag">${esc(t(upload ? source.origin : source.kind))}</span>
@@ -80,8 +80,8 @@ export function renderResourceCards(model, page, notes) {
       ${upload ? `<div class="card-meta">${esc(source.info)}</div>` : ""}
       ${description ? `<p>${esc(description)}</p>` : ""}
       <div class="card-footer">
-        ${link(upload ? t("Xem tài liệu") : t("Mở tài liệu"), source.url, 'target="_blank"')}
-        ${upload ? link(t("Tải xuống"), source.downloadUrl, "download") : ""}
+        ${link(source.downloadUrl ? t("Xem tài liệu") : t("Mở tài liệu"), source.url, 'target="_blank"')}
+        ${source.downloadUrl ? link(t("Tải xuống"), source.downloadUrl, "download") : ""}
       </div>
     </article>`;
     })
