@@ -20,7 +20,8 @@ export async function readUpload(body, contentType, isTrack) {
   const file = form.get("file");
   const link = form.get("url");
   const name = form.get("name")?.trim();
-  const note = form.get("note")?.trim() || "";
+  // Browsers send each line break as two characters, but the page counts it as one.
+  const note = form.get("note")?.replaceAll("\r\n", "\n").trim() || "";
   const track = form.get("track") || "";
   if (!name || name.length > 140 || note.length > 400 || (name + note).includes("\0") || (track && !isTrack(track)))
     return { error: 400 };

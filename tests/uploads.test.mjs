@@ -152,6 +152,7 @@ async function hostedLibrary(t) {
     file = "notes.md",
     name = "Học máy",
     track = "ml",
+    note = "",
     from = site,
     headers,
   } = {}) => {
@@ -159,6 +160,7 @@ async function hostedLibrary(t) {
     if (link) form.set("url", link);
     else form.set("file", new Blob([bytes]), file);
     form.set("name", name);
+    form.set("note", note);
     form.set("track", track);
     const encoded = new Response(form);
     const body = await encoded.arrayBuffer();
@@ -259,6 +261,18 @@ test("both libraries publish a link once and refuse unsafe addresses", async (t)
       assert.equal((await post({ link })).status, 400, link);
   }
   assert.deepEqual([...hosted.objects.keys()], ["index.json"]);
+});
+
+test("both libraries accept a description of 400 characters that includes line breaks", async (t) => {
+  // Here as in a browser, FormData sends each line break as two characters.
+  const note = "Dòng\n".repeat(79) + "Cuối.";
+  assert.equal(note.length, 400);
+  for (const { post } of [await library(t), await hostedLibrary(t)]) {
+    assert.equal((await post({ note: note + "!" })).status, 400);
+    const published = await post({ note });
+    assert.equal(published.status, 201);
+    assert.equal((await published.json()).note, note);
+  }
 });
 
 test("hosted library: reject bad requests before using the database or storage", async (t) => {
